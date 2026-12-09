@@ -72,6 +72,11 @@
             --accent-primary: #eab308;
             --accent-secondary: #dc2626;
         }
+        body.theme-noon {
+            background-image: radial-gradient(ellipse at top, rgba(251, 191, 36, 0.62), rgba(217, 119, 6, 0.38) 45%, #120902 88%, #050200 100%);
+            --accent-primary: #f59e0b;
+            --accent-secondary: #fbbf24;
+        }
 
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
@@ -147,9 +152,37 @@
 
         /* Subtle Rain Drop Effect */
         @keyframes rainFall {
-            0% { transform: translateY(-10vh); opacity: 0; }
-            20% { opacity: 0.45; }
-            100% { transform: translateY(110vh); opacity: 0; }
+            0% { transform: translateY(-12vh) translateX(0); opacity: 0; }
+            15% { opacity: 0.85; }
+            85% { opacity: 0.85; }
+            100% { transform: translateY(112vh) translateX(-18px); opacity: 0; }
+        }
+        .rain-drop {
+            position: fixed;
+            top: -60px;
+            width: 2px;
+            height: 68px;
+            border-radius: 9999px;
+            background: linear-gradient(to bottom, transparent, rgba(125, 211, 252, 0.35), rgba(186, 230, 253, 0.95));
+            box-shadow: 0 0 6px rgba(56, 189, 248, 0.45);
+            pointer-events: none;
+            z-index: 20;
+            animation: rainFall linear infinite;
+        }
+        @keyframes rainSplash {
+            0% { transform: scale(0.2); opacity: 0.8; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+        .rain-splash {
+            position: fixed;
+            bottom: 8px;
+            width: 14px;
+            height: 4px;
+            border-radius: 9999px;
+            border: 1px solid rgba(125, 211, 252, 0.7);
+            pointer-events: none;
+            z-index: 20;
+            animation: rainSplash 0.7s ease-out infinite;
         }
         .rain-drop {
             position: fixed;
@@ -211,6 +244,56 @@
             animation: petalFall linear infinite;
         }
 
+        /* Noon Sunlight Rays & Shimmer Effect */
+        @keyframes sunPulse {
+            0%, 100% { opacity: 0.82; transform: scale(1) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1.08) rotate(5deg); }
+        }
+        @keyframes sunBeamSweep {
+            0%, 100% { opacity: 0.45; transform: rotate(-28deg) scaleX(0.95); }
+            50% { opacity: 0.85; transform: rotate(-24deg) scaleX(1.08); }
+        }
+        .noon-sun-glow {
+            position: fixed;
+            top: -110px;
+            right: -70px;
+            width: 480px;
+            height: 480px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(254, 249, 195, 0.85) 0%, rgba(253, 224, 71, 0.52) 32%, rgba(245, 158, 11, 0.22) 60%, transparent 76%);
+            pointer-events: none;
+            z-index: 20;
+            animation: sunPulse 5s ease-in-out infinite;
+        }
+        .noon-sun-beam {
+            position: fixed;
+            top: -140px;
+            right: 40px;
+            width: 140px;
+            height: 135vh;
+            transform-origin: top center;
+            background: linear-gradient(to bottom, rgba(254, 240, 138, 0.42), rgba(251, 191, 36, 0.14) 55%, transparent 92%);
+            filter: blur(10px);
+            pointer-events: none;
+            z-index: 20;
+            animation: sunBeamSweep 6s ease-in-out infinite;
+        }
+        @keyframes moteFloat {
+            0% { transform: translateY(10vh) translateX(0) scale(0.8); opacity: 0; }
+            30% { opacity: 0.95; }
+            70% { opacity: 0.85; }
+            100% { transform: translateY(-28vh) translateX(28px) scale(1.25); opacity: 0; }
+        }
+        .noon-mote {
+            position: fixed;
+            border-radius: 9999px;
+            background: radial-gradient(circle, #fef9c3, rgba(251, 191, 36, 0.35));
+            box-shadow: 0 0 12px rgba(253, 224, 71, 0.95);
+            pointer-events: none;
+            z-index: 20;
+            animation: moteFloat linear infinite;
+        }
+
         /* Custom Range Slider */
         input[type="range"] {
             -webkit-appearance: none;
@@ -243,7 +326,16 @@
 <body class="theme-cyberpunk min-h-screen text-zinc-100 selection:bg-purple-500 selection:text-white">
 
     <!-- Rain Ambient Layer -->
-    <div id="rain-layer" class="hidden fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+    <div id="rain-layer" class="hidden fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
+
+    <!-- Noon Sunlight Ambient Layer (Ánh Nắng Buổi Trưa) -->
+    <div id="noon-layer" class="hidden fixed inset-0 pointer-events-none z-20 overflow-hidden">
+        <div class="noon-sun-glow"></div>
+        <div class="noon-sun-beam" style="right: 30px; width: 150px; animation-delay: 0s;"></div>
+        <div class="noon-sun-beam" style="right: 170px; width: 110px; animation-delay: 1.5s;"></div>
+        <div class="noon-sun-beam" style="right: 310px; width: 95px; animation-delay: 3s;"></div>
+        <div id="noon-motes-container" class="fixed inset-0 pointer-events-none"></div>
+    </div>
 
     <!-- Noel Ambient Layer (Snow + Santa Claus & Reindeer) -->
     <div id="noel-layer" class="hidden fixed inset-0 pointer-events-none z-20 overflow-hidden">
@@ -418,7 +510,7 @@
 
             <!-- Join Room Form -->
             <form id="join-room-form" class="flex flex-col sm:flex-row gap-2.5">
-                <input type="text" id="room-code-input" maxlength="6" placeholder="NHẬP MÃ 6 KÝ TỰ"
+                <input type="text" id="room-code-input" maxlength="4" placeholder="NHẬP MÃ (100-500)"
                     class="flex-1 bg-zinc-900/90 border border-zinc-700/80 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 rounded-xl px-4 py-3 text-sm font-mono uppercase tracking-widest text-center text-white placeholder-zinc-500 outline-none transition">
                 <button type="submit" id="join-room-btn" disabled
                     class="py-3 px-5 rounded-xl font-semibold text-sm bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed text-white border border-zinc-700 flex items-center justify-center gap-2 transition active:scale-[0.98]">
@@ -443,23 +535,22 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-bold text-base sm:text-lg text-white">NgheNhacNao SuperGa</h1>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        <button id="theme-secret-trigger" type="button" title="Trạng thái phòng"
+                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 cursor-pointer select-none transition">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                             LIVE
-                        </span>
+                        </button>
                     </div>
-                    <p class="text-xs text-zinc-400">YouTube Sync + SoundCloud + Karaoke + Mini-Games</p>
+                    <p class="text-xs text-zinc-400">YouTube Sync + SoundCloud + Mini-Games</p>
                 </div>
             </div>
 
-            <!-- 9 Deep & Festive Theme Switcher + Room Invite Code & Leave -->
+            <!-- Theme Switcher (Free Colors + Hidden Password-Locked Weather/Festive Effects) & Room Invite Code -->
             <div class="flex items-center flex-wrap gap-2 sm:gap-2.5">
-                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-950/95 border border-zinc-800" title="Đổi màu giao diện">
-                    <span class="text-[10px] text-zinc-400 font-semibold hidden md:inline mr-0.5">Màu nền:</span>
+                <div class="flex items-center flex-wrap gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-950/95 border border-zinc-800" title="Đổi màu giao diện (Đồng bộ cả phòng)">
+                    <span class="text-[10px] text-zinc-400 font-semibold hidden sm:inline mr-0.5">Màu nền:</span>
                     <button type="button" data-theme="cyberpunk" title="Tím Đậm Cyberpunk"
                         class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-purple-700 to-pink-700 ring-2 ring-white transition transform hover:scale-110"></button>
-                    <button type="button" data-theme="rain" title="Xanh Biển Sâu Lofi"
-                        class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-sky-700 to-indigo-900 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
                     <button type="button" data-theme="sunset" title="Cam Cháy Hoàng Hôn"
                         class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-orange-700 to-rose-800 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
                     <button type="button" data-theme="matrix" title="Xanh Rừng Đậm Matrix"
@@ -470,15 +561,35 @@
                         class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-indigo-700 to-violet-950 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
                     <button type="button" data-theme="obsidian" title="Vàng Đồng Đen Huyền Bí"
                         class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-amber-700 to-stone-900 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
-                    <span class="w-px h-3.5 bg-zinc-700 mx-0.5"></span>
-                    <button type="button" data-theme="noel" title="🎄 Giáng Sinh Noel (Tuyết rơi & Ông già Noel)"
-                        class="theme-btn px-1.5 py-0.5 rounded-full bg-gradient-to-r from-red-700 to-emerald-700 text-[10px] leading-none opacity-80 hover:opacity-100 transition transform hover:scale-110">
+                    <span class="w-px h-3.5 bg-zinc-800 mx-0.5"></span>
+                    <!-- Hidden-Trigger Weather & Festive Themes -->
+                    <button type="button" data-theme="rain" data-locked-theme="true" title="🌧️ Mưa Rơi Lofi"
+                        class="theme-btn px-1.5 py-0.5 rounded-full bg-gradient-to-r from-sky-700 to-indigo-800 text-[10px] leading-none opacity-60 hover:opacity-100 transition transform hover:scale-110">
+                        🌧️
+                    </button>
+                    <button type="button" data-theme="noon" data-locked-theme="true" title="☀️ Ánh Nắng Buổi Trưa"
+                        class="theme-btn px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-[10px] leading-none opacity-60 hover:opacity-100 transition transform hover:scale-110">
+                        ☀️
+                    </button>
+                    <button type="button" data-theme="noel" data-locked-theme="true" title="🎄 Giáng Sinh Noel"
+                        class="theme-btn px-1.5 py-0.5 rounded-full bg-gradient-to-r from-red-700 to-emerald-700 text-[10px] leading-none opacity-60 hover:opacity-100 transition transform hover:scale-110">
                         🎄
                     </button>
-                    <button type="button" data-theme="tet" title="🧧 Tết Nguyên Đán (Hoa Mai & Hoa Đào)"
-                        class="theme-btn px-1.5 py-0.5 rounded-full bg-gradient-to-r from-red-700 to-amber-500 text-[10px] leading-none opacity-80 hover:opacity-100 transition transform hover:scale-110">
+                    <button type="button" data-theme="tet" data-locked-theme="true" title="🧧 Tết Nguyên Đán"
+                        class="theme-btn px-1.5 py-0.5 rounded-full bg-gradient-to-r from-red-700 to-amber-500 text-[10px] leading-none opacity-60 hover:opacity-100 transition transform hover:scale-110">
                         🧧
                     </button>
+                </div>
+
+                <!-- Theme Password Unlock Popover -->
+                <div id="theme-password-box" class="hidden flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-950 border border-amber-500/40">
+                    <input type="password" id="theme-pass-input" placeholder="Mật khẩu..."
+                        class="w-24 bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-white outline-none">
+                    <button id="theme-pass-submit" type="button"
+                        class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs">
+                        Mở
+                    </button>
+                    <button id="theme-pass-close" type="button" class="text-zinc-400 hover:text-white text-xs px-1">✕</button>
                 </div>
 
                 <button id="copy-room-btn" title="Sao chép mã phòng để mời bạn bè"
@@ -486,11 +597,6 @@
                     <span class="text-zinc-400 font-sans font-normal hidden sm:inline">Mã:</span>
                     <span id="display-room-code" class="tracking-widest text-white">------</span>
                     <i data-lucide="copy" class="w-3.5 h-3.5 text-purple-400"></i>
-                </button>
-
-                <button id="open-settings-room-btn" title="Cấu hình API"
-                    class="p-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-700/70 transition">
-                    <i data-lucide="settings" class="w-4 h-4"></i>
                 </button>
 
                 <button id="leave-room-btn" title="Rời phòng"
@@ -513,7 +619,9 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-bold">
-                                <i data-lucide="youtube" class="w-4 h-4 text-rose-500"></i>
+                                <svg class="w-4 h-4 text-rose-500 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                                </svg>
                                 <span>Youtube</span>
                             </span>
                         </div>
@@ -765,45 +873,6 @@
             </section>
         </div>
 
-        <!-- KARAOKE / LYRICS SYNCHRONIZED PANEL -->
-        <section class="glass-card rounded-3xl p-4 sm:p-5 relative overflow-hidden">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="mic-2" class="w-4 h-4 text-sky-400"></i>
-                    <h3 class="font-bold text-sm text-white">Lời Bài Hát Đồng Bộ (Karaoke / Lyrics)</h3>
-                    <span id="lyrics-song-label" class="text-[11px] text-sky-300 font-medium truncate max-w-[200px] sm:max-w-xs"></span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <button id="lyrics-auto-fetch-btn" type="button"
-                        class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-semibold flex items-center gap-1 transition">
-                        <i data-lucide="sparkles" class="w-3 h-3"></i>
-                        <span>Tìm lời tự động</span>
-                    </button>
-                    <button id="lyrics-edit-toggle-btn" type="button"
-                        class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 text-[11px] font-medium transition">
-                        Dán lời / Hát chung
-                    </button>
-                </div>
-            </div>
-
-            <!-- Custom Lyrics Input Drawer -->
-            <div id="lyrics-editor-box" class="hidden mt-3 space-y-2">
-                <textarea id="lyrics-custom-textarea" rows="3" placeholder="Dán lời bài hát vào đây để hiển thị đồng bộ cho cả phòng cùng hát..."
-                    class="w-full bg-zinc-900/90 border border-sky-500/30 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 outline-none"></textarea>
-                <div class="flex justify-end gap-2">
-                    <button id="lyrics-save-room-btn" type="button"
-                        class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition">
-                        Đồng bộ lời cho cả phòng
-                    </button>
-                </div>
-            </div>
-
-            <!-- Lyrics Display Feed -->
-            <div id="lyrics-display-box" class="mt-3 max-h-36 overflow-y-auto px-3 py-2 rounded-2xl bg-zinc-950/75 border border-zinc-800/80 text-center space-y-1.5">
-                <p class="text-xs text-zinc-400">Bấm <b>Tìm lời tự động</b> hoặc phát bài hát để xem lời Karaoke cùng bạn bè 🎤</p>
-            </div>
-        </section>
-
         <!-- EXPANDED EMOJI REACTION BAR (LARGE FLOATING ICONS) -->
         <section class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between flex-wrap gap-2">
             <span class="text-xs text-zinc-300 font-semibold flex items-center gap-1.5">
@@ -831,18 +900,23 @@
 
             <!-- Mini-Game Hub Panel (5 cols) -->
             <section class="lg:col-span-5 glass-card rounded-3xl p-4 relative overflow-hidden">
-                <!-- Game Mode Switch Tabs -->
-                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80">
-                    <div class="flex items-center gap-1.5">
+                <!-- Game Mode Switch Tabs (3 Tabs: Caro 15x15, Cờ Vua, Bầu Cua) -->
+                <div class="flex items-center justify-between gap-1.5 pb-2.5 border-b border-zinc-800/80 flex-wrap">
+                    <div class="flex items-center gap-1 flex-wrap">
                         <button id="tab-caro-btn" type="button"
-                            class="px-2.5 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-bold flex items-center gap-1 transition">
-                            <i data-lucide="grid-3x3" class="w-3.5 h-3.5"></i>
-                            <span>Cờ Caro 15x15</span>
+                            class="px-2 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[11px] font-bold flex items-center gap-1 transition">
+                            <i data-lucide="grid-3x3" class="w-3 h-3"></i>
+                            <span>Cờ Caro</span>
+                        </button>
+                        <button id="tab-chess-btn" type="button"
+                            class="px-2 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-[11px] font-semibold flex items-center gap-1 transition">
+                            <i data-lucide="crown" class="w-3 h-3 text-purple-400"></i>
+                            <span>Cờ Vua</span>
                         </button>
                         <button id="tab-wheel-btn" type="button"
-                            class="px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-xs font-semibold flex items-center gap-1 transition">
-                            <i data-lucide="disc" class="w-3.5 h-3.5 text-amber-400"></i>
-                            <span>Bầu Cua Tôm Cá</span>
+                            class="px-2 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-[11px] font-semibold flex items-center gap-1 transition">
+                            <i data-lucide="disc" class="w-3 h-3 text-amber-400"></i>
+                            <span>Bầu Cua</span>
                         </button>
                         <!-- Secret Cheat Trigger (Double-click) -->
                         <span id="caro-secret-trigger" title="Phiên bản"
@@ -938,13 +1012,78 @@
                     </div>
                 </div>
 
-                <!-- GAME 2: BẦU CUA TÔM CÁ (WITH SECRET 2303 RIGGING) -->
+                <!-- GAME 2: CỜ VUA (CHESS 8x8 WITH SECRET 2303 HINTS & FAKE MISCLICK TRAP) -->
+                <div id="game-chess-view" class="hidden mt-2.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <button id="chess-join-white-btn" type="button"
+                            class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-600/60 text-left flex items-center justify-between transition">
+                            <span class="font-bold text-white">♔ Trắng:</span>
+                            <span id="chess-white-name" class="text-zinc-300 truncate max-w-[85px]">Trống</span>
+                        </button>
+                        <button id="chess-join-black-btn" type="button"
+                            class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-purple-500/40 text-left flex items-center justify-between transition">
+                            <span class="font-bold text-purple-300">♚ Đen:</span>
+                            <span id="chess-black-name" class="text-zinc-300 truncate max-w-[85px]">Trống</span>
+                        </button>
+                        <span id="chess-turn-badge" class="px-2 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[10px] font-bold shrink-0">
+                            Lượt: Trắng
+                        </span>
+                        <button id="chess-reset-btn" type="button" title="Ván Cờ Vua mới"
+                            class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700 transition">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Secret Chess Cheat Bar (Only visible after unlocking 2303) -->
+                    <div id="chess-cheat-bar" class="hidden p-2.5 rounded-xl bg-gradient-to-r from-purple-950/85 via-amber-950/80 to-zinc-900 border border-amber-500/45 space-y-2">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-amber-300">⚡ Bí Kíp Cờ Vua (2303)</span>
+                            <span id="chess-cheat-badge" class="text-[10px] text-emerald-300 font-semibold">Bẫy trượt tay: BẬT</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                            <button id="chess-hint-btn" type="button"
+                                class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 font-semibold transition">
+                                💡 Chỉ Nước Đi Tốt Nhất
+                            </button>
+                            <button id="chess-trap-toggle-btn" type="button"
+                                class="py-1.5 px-2 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 font-semibold transition">
+                                🧲 Bẫy Trượt Tay Khi Bị Ăn
+                            </button>
+                        </div>
+                        <p id="chess-cheat-hint" class="text-[10px] text-amber-200/85">Tự động làm đối phương ấn trượt sang ô bên cạnh khi định ăn quân của bạn!</p>
+                    </div>
+
+                    <!-- 8x8 Chess Board Grid -->
+                    <div class="flex justify-center">
+                        <div id="chess-board" class="grid border-2 border-zinc-700 rounded-xl overflow-hidden shadow-inner select-none"
+                            style="grid-template-columns: repeat(8, minmax(0, 1fr)); width: 100%; max-width: 344px; aspect-ratio: 1 / 1;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GAME 3: BẦU CUA TÔM CÁ (WITH SECRET 2303 RIGGING) -->
                 <div id="game-wheel-view" class="hidden mt-3 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
                             <span>🎲 Vòng Quay Bầu Cua Tôm Cá</span>
                         </span>
-                        <span class="text-[11px] text-zinc-400">Đồng bộ phòng</span>
+                        <div class="flex items-center gap-2">
+                            <button id="baucua-cheat-toggle-btn" type="button" title="Mở bảng điều khiển bí mật"
+                                class="text-[11px] text-zinc-500 hover:text-amber-300 transition select-none">
+                                🔑 Đồng bộ phòng
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Secret Bau Cua Password Prompt (Direct inside Bau Cua tab) -->
+                    <div id="baucua-secret-auth" class="hidden p-2.5 rounded-xl bg-zinc-950/95 border border-amber-500/40 flex items-center gap-2">
+                        <input type="password" id="baucua-secret-pass-input" placeholder="Nhập mật khẩu bí mật..."
+                            class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
+                        <button id="baucua-secret-unlock-btn" type="button"
+                            class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs">
+                            Mở
+                        </button>
+                        <button id="baucua-secret-close-auth" type="button" class="text-zinc-400 hover:text-white px-1 text-xs">✕</button>
                     </div>
 
                     <!-- Secret Bau Cua Cheat Panel (Only visible after unlocking 2303) -->
@@ -988,7 +1127,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="font-bold text-xs uppercase tracking-wider text-zinc-300 flex items-center gap-2">
                             <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i>
-                            <span>Đang Nghe Cùng Nhau</span>
+                            <span>Mấy con gà đang nghe</span>
                         </h3>
                         <span id="online-count-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 text-[11px] font-semibold">
                             1 trực tuyến
@@ -1029,6 +1168,11 @@
                 </section>
             </div>
         </div>
+
+        <!-- Footer Copyright -->
+        <footer class="text-center py-3 px-4 text-xs text-zinc-400 border-t border-zinc-800/60 mt-2">
+            - Bản quyền thuộc sở hữu bởi <span class="text-purple-300 font-semibold">Hiếu Đẹp Zai</span>, với sự góp mặt của <span class="text-pink-300 font-semibold">Giê Mi Lai (Gemini)</span>.
+        </footer>
     </div>
 
     <!-- ========================================== -->
@@ -1165,6 +1309,8 @@
             scReady: false,
             scCurrentUrl: "https://soundcloud.com/chillhopdotcom/sets/lofi-hip-hop-beats",
             scCurrentEmbedSrc: "",
+            scLoadedTrackKey: "https://soundcloud.com/chillhopdotcom/sets/lofi-hip-hop-beats",
+            scIsLoadingFrame: false,
             scLastSyncedAt: 0,
             scIgnoreRemoteSync: false,
             scIsSeeking: false,
@@ -1176,7 +1322,8 @@
             isMuted: false,
             wakeLock: null,
             bgKeepAliveStarted: false,
-            lastLyricsQuery: "",
+            effectsUnlocked: false,
+            currentTheme: 'cyberpunk',
             lastFakeLagAt: 0,
             wheelLastSpinAt: 0,
             wheelAngle: 0,
@@ -1196,6 +1343,20 @@
                 selectedOppIdx: -1,
                 dangerCells: [],
                 doubleThreatCells: []
+            },
+            chess: {
+                board: [],
+                turn: 'w',
+                whitePlayer: null,
+                blackPlayer: null,
+                selectedIdx: -1,
+                validMoves: [],
+                lastFrom: -1,
+                lastTo: -1,
+                winner: null,
+                trapEnabled: true,
+                hintFrom: -1,
+                hintTo: -1
             }
         };
 
@@ -1204,10 +1365,17 @@
             lobbyView: document.getElementById('lobby-view'),
             roomView: document.getElementById('room-view'),
             rainLayer: document.getElementById('rain-layer'),
+            noonLayer: document.getElementById('noon-layer'),
+            noonMotesContainer: document.getElementById('noon-motes-container'),
             noelLayer: document.getElementById('noel-layer'),
             noelSnowContainer: document.getElementById('noel-snow-container'),
             tetLayer: document.getElementById('tet-layer'),
             tetPetalsContainer: document.getElementById('tet-petals-container'),
+            themeSecretTrigger: document.getElementById('theme-secret-trigger'),
+            themePasswordBox: document.getElementById('theme-password-box'),
+            themePassInput: document.getElementById('theme-pass-input'),
+            themePassSubmit: document.getElementById('theme-pass-submit'),
+            themePassClose: document.getElementById('theme-pass-close'),
             welcomeOverlay: document.getElementById('welcome-overlay'),
             welcomeTitle: document.getElementById('welcome-title'),
             welcomeSubtitle: document.getElementById('welcome-subtitle'),
@@ -1278,13 +1446,6 @@
             closeScResultsBtn: document.getElementById('close-sc-results-btn'),
             scQueueCount: document.getElementById('sc-queue-count'),
             scQueueList: document.getElementById('sc-queue-list'),
-            lyricsSongLabel: document.getElementById('lyrics-song-label'),
-            lyricsAutoFetchBtn: document.getElementById('lyrics-auto-fetch-btn'),
-            lyricsEditToggleBtn: document.getElementById('lyrics-edit-toggle-btn'),
-            lyricsEditorBox: document.getElementById('lyrics-editor-box'),
-            lyricsCustomTextarea: document.getElementById('lyrics-custom-textarea'),
-            lyricsSaveRoomBtn: document.getElementById('lyrics-save-room-btn'),
-            lyricsDisplayBox: document.getElementById('lyrics-display-box'),
             settingsModal: document.getElementById('settings-modal'),
             openSettingsLobbyBtn: document.getElementById('open-settings-lobby-btn'),
             openSettingsRoomBtn: document.getElementById('open-settings-room-btn'),
@@ -1299,10 +1460,24 @@
             chatForm: document.getElementById('chat-form'),
             chatInput: document.getElementById('chat-input'),
             tabCaroBtn: document.getElementById('tab-caro-btn'),
+            tabChessBtn: document.getElementById('tab-chess-btn'),
             tabWheelBtn: document.getElementById('tab-wheel-btn'),
             caroHeaderControls: document.getElementById('caro-header-controls'),
             gameCaroView: document.getElementById('game-caro-view'),
+            gameChessView: document.getElementById('game-chess-view'),
             gameWheelView: document.getElementById('game-wheel-view'),
+            chessJoinWhiteBtn: document.getElementById('chess-join-white-btn'),
+            chessJoinBlackBtn: document.getElementById('chess-join-black-btn'),
+            chessWhiteName: document.getElementById('chess-white-name'),
+            chessBlackName: document.getElementById('chess-black-name'),
+            chessTurnBadge: document.getElementById('chess-turn-badge'),
+            chessResetBtn: document.getElementById('chess-reset-btn'),
+            chessCheatBar: document.getElementById('chess-cheat-bar'),
+            chessCheatBadge: document.getElementById('chess-cheat-badge'),
+            chessHintBtn: document.getElementById('chess-hint-btn'),
+            chessTrapToggleBtn: document.getElementById('chess-trap-toggle-btn'),
+            chessCheatHint: document.getElementById('chess-cheat-hint'),
+            chessBoard: document.getElementById('chess-board'),
             caroBoard: document.getElementById('caro-board'),
             caroFakelagOverlay: document.getElementById('caro-fakelag-overlay'),
             caroTurnBadge: document.getElementById('caro-turn-badge'),
@@ -1325,6 +1500,11 @@
             cheatMoveOppBtn: document.getElementById('cheat-move-opp-btn'),
             cheatSwapBtn: document.getElementById('cheat-swap-btn'),
             cheatAiBtn: document.getElementById('cheat-ai-btn'),
+            baucuaCheatToggleBtn: document.getElementById('baucua-cheat-toggle-btn'),
+            baucuaSecretAuth: document.getElementById('baucua-secret-auth'),
+            baucuaSecretPassInput: document.getElementById('baucua-secret-pass-input'),
+            baucuaSecretUnlockBtn: document.getElementById('baucua-secret-unlock-btn'),
+            baucuaSecretCloseAuth: document.getElementById('baucua-secret-close-auth'),
             baucuaCheatPanel: document.getElementById('baucua-cheat-panel'),
             baucuaCheatClearBtn: document.getElementById('baucua-cheat-clear-btn'),
             baucuaCheatStatus: document.getElementById('baucua-cheat-status'),
@@ -1338,41 +1518,79 @@
         };
 
         // ------------------------------------------
-        // 2. 9 COLOR & FESTIVE THEMES (NOEL & TET) + SAFARI / SAMSUNG BACKGROUND PLAYBACK
+        // 2. SYNCHRONIZED COLOR & LOCKED FESTIVE/WEATHER THEMES
         // ------------------------------------------
+        const LOCKED_THEMES = new Set(['rain', 'noon', 'noel', 'tet']);
+        const MASTER_SECRET_PASSWORD = '2303';
+
         function applyTheme(themeName) {
+            state.currentTheme = themeName;
             document.body.classList.remove(
                 'theme-cyberpunk', 'theme-rain', 'theme-sunset',
                 'theme-matrix', 'theme-crimson', 'theme-indigo', 'theme-obsidian',
-                'theme-noel', 'theme-tet'
+                'theme-noel', 'theme-tet', 'theme-noon'
             );
             document.body.classList.add(`theme-${themeName}`);
 
             document.querySelectorAll('.theme-btn').forEach(btn => {
-                const isActive = btn.getAttribute('data-theme') === themeName;
+                const btnTheme = btn.getAttribute('data-theme');
+                const isActive = btnTheme === themeName;
+                const isLocked = LOCKED_THEMES.has(btnTheme) && !state.effectsUnlocked;
                 btn.classList.toggle('ring-2', isActive);
                 btn.classList.toggle('ring-white', isActive);
-                btn.classList.toggle('opacity-75', !isActive);
+                btn.classList.toggle('opacity-75', !isActive && !isLocked);
+                btn.classList.toggle('opacity-60', !isActive && isLocked);
             });
 
             // 1. Rain Effect
             if (themeName === 'rain') {
                 els.rainLayer.classList.remove('hidden');
                 if (!els.rainLayer.children.length) {
-                    for (let i = 0; i < 32; i++) {
+                    for (let i = 0; i < 75; i++) {
                         const drop = document.createElement('div');
                         drop.className = 'rain-drop';
-                        drop.style.left = `${Math.random() * 100}%`;
-                        drop.style.animationDuration = `${0.9 + Math.random() * 0.9}s`;
+                        drop.style.left = `${Math.random() * 105}%`;
+                        drop.style.height = `${48 + Math.random() * 42}px`;
+                        drop.style.animationDuration = `${0.65 + Math.random() * 0.65}s`;
                         drop.style.animationDelay = `${Math.random() * 2}s`;
                         els.rainLayer.appendChild(drop);
+                    }
+                    for (let j = 0; j < 18; j++) {
+                        const splash = document.createElement('div');
+                        splash.className = 'rain-splash';
+                        splash.style.left = `${Math.random() * 98}%`;
+                        splash.style.bottom = `${4 + Math.random() * 18}px`;
+                        splash.style.animationDuration = `${0.55 + Math.random() * 0.5}s`;
+                        splash.style.animationDelay = `${Math.random() * 2}s`;
+                        els.rainLayer.appendChild(splash);
                     }
                 }
             } else {
                 els.rainLayer.classList.add('hidden');
             }
 
-            // 2. Noel Snow & Santa Claus + Reindeer Effect
+            // 2. Noon Sunlight Effect (Ánh Nắng Buổi Trưa)
+            if (themeName === 'noon') {
+                els.noonLayer.classList.remove('hidden');
+                if (els.noonMotesContainer && !els.noonMotesContainer.children.length) {
+                    for (let i = 0; i < 40; i++) {
+                        const mote = document.createElement('div');
+                        mote.className = 'noon-mote';
+                        const size = 5 + Math.random() * 8;
+                        mote.style.width = `${size}px`;
+                        mote.style.height = `${size}px`;
+                        mote.style.left = `${Math.random() * 100}%`;
+                        mote.style.top = `${10 + Math.random() * 82}%`;
+                        mote.style.animationDuration = `${3.5 + Math.random() * 4.5}s`;
+                        mote.style.animationDelay = `${Math.random() * 3}s`;
+                        els.noonMotesContainer.appendChild(mote);
+                    }
+                }
+            } else {
+                els.noonLayer.classList.add('hidden');
+            }
+
+            // 3. Noel Snow & Santa Claus + Reindeer Effect
             if (themeName === 'noel') {
                 els.noelLayer.classList.remove('hidden');
                 if (els.noelSnowContainer && !els.noelSnowContainer.children.length) {
@@ -1392,7 +1610,7 @@
                 els.noelLayer.classList.add('hidden');
             }
 
-            // 3. Tet Hoa Mai & Hoa Dao Petals Effect
+            // 4. Tet Hoa Mai & Hoa Dao Petals Effect
             if (themeName === 'tet') {
                 els.tetLayer.classList.remove('hidden');
                 if (els.tetPetalsContainer && !els.tetPetalsContainer.children.length) {
@@ -1413,13 +1631,53 @@
             }
         }
 
+        function unlockAllSecretMenus() {
+            state.effectsUnlocked = true;
+            state.caro.cheatUnlocked = true;
+            if (els.baucuaCheatPanel) els.baucuaCheatPanel.classList.remove('hidden');
+            if (els.chessCheatBar) els.chessCheatBar.classList.remove('hidden');
+            applyTheme(state.currentTheme);
+            renderChessBoard();
+        }
+
+        els.themeSecretTrigger?.addEventListener('click', () => {
+            if (state.effectsUnlocked) {
+                showToast("Hiệu ứng đặc biệt đã được mở khóa sẵn!", "info");
+                return;
+            }
+            els.themePasswordBox.classList.toggle('hidden');
+            if (!els.themePasswordBox.classList.contains('hidden')) {
+                els.themePassInput.focus();
+            }
+        });
+
+        els.themePassClose?.addEventListener('click', () => {
+            els.themePasswordBox.classList.add('hidden');
+        });
+
+        els.themePassSubmit?.addEventListener('click', () => {
+            const pass = els.themePassInput.value.trim();
+            if (pass === MASTER_SECRET_PASSWORD) {
+                els.themePassInput.value = '';
+                els.themePasswordBox.classList.add('hidden');
+                unlockAllSecretMenus();
+                showToast("🔓 Đã mở khóa hiệu ứng Mưa, Nắng Trưa, Noel & Tết!", "success");
+            } else {
+                showToast("Sai mật khẩu mở khóa hiệu ứng!", "error");
+            }
+        });
+
         document.querySelectorAll('.theme-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', async () => {
                 const t = btn.getAttribute('data-theme');
+                if (LOCKED_THEMES.has(t) && !state.effectsUnlocked) {
+                    return;
+                }
                 applyTheme(t);
                 const labels = {
                     cyberpunk: '🟣 Tím Đậm Cyberpunk',
-                    rain: '🌧️ Xanh Biển Sâu Lofi',
+                    rain: '🌧️ Mưa Rơi Lofi',
+                    noon: '☀️ Ánh Nắng Buổi Trưa',
                     sunset: '🔥 Cam Cháy Hoàng Hôn',
                     matrix: '🟢 Xanh Rừng Đậm Matrix',
                     crimson: '❤️ Đỏ Huyết Dụ Đậm',
@@ -1428,7 +1686,12 @@
                     noel: '🎄 Giáng Sinh Noel (Tuyết rơi & Ông già Noel)',
                     tet: '🧧 Tết Nguyên Đán (Hoa Mai & Hoa Đào)'
                 };
-                showToast(`Đã đổi màu nền: ${labels[t] || t}`, 'info');
+                showToast(`Đã đổi màu nền cả phòng: ${labels[t] || t}`, 'info');
+                if (state.roomId && currentUser) {
+                    try {
+                        await updateDoc(getRoomDocRef(state.roomId), { roomTheme: t });
+                    } catch (e) {}
+                }
             });
         });
 
@@ -1590,10 +1853,8 @@
         });
 
         function generateRoomCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let code = '';
-            for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
-            return code;
+            const num = Math.floor(Math.random() * (500 - 100 + 1)) + 100;
+            return String(num);
         }
 
         function parseYouTubeId(url) {
@@ -1859,6 +2120,7 @@
                 await setDoc(getRoomDocRef(roomId), {
                     roomId: roomId,
                     hostId: userId,
+                    roomTheme: state.currentTheme || 'cyberpunk',
                     currentTrack: initialTrack,
                     ytQueue: [],
                     soundCloudTrack: {
@@ -1900,8 +2162,8 @@
             if (!validName) return;
 
             const code = els.roomCodeInput.value.trim().toUpperCase();
-            if (code.length < 4) {
-                showToast("Vui lòng nhập mã phòng hợp lệ.", "error");
+            if (code.length < 3) {
+                showToast("Vui lòng nhập mã phòng hợp lệ (từ 100 đến 500).", "error");
                 return;
             }
 
@@ -1951,6 +2213,8 @@
             setTimeout(() => {
                 initYouTubePlayerInstance();
                 initSoundCloudWidget();
+                if (!state.chess.board.length) state.chess.board = createInitialChessBoard();
+                renderChessBoard();
                 drawLuckyWheel(0);
             }, 150);
 
@@ -2026,20 +2290,26 @@
                 syncPlaybackEngine(data, trackChanged);
                 renderYouTubeQueue(Array.isArray(data.ytQueue) ? data.ytQueue : []);
 
+                if (data.roomTheme && data.roomTheme !== state.currentTheme) {
+                    applyTheme(data.roomTheme);
+                }
+
                 if (data.soundCloudTrack && data.soundCloudTrack.url) {
                     syncSoundCloudFromRoom(data.soundCloudTrack, false);
                 }
                 renderSoundCloudQueue(Array.isArray(data.scQueue) ? data.scQueue : []);
 
-                if (data.roomLyrics && data.roomLyrics.text) {
-                    els.lyricsSongLabel.textContent = `• ${data.roomLyrics.title || ''}`;
-                    renderLyricsLines(data.roomLyrics.text);
-                }
-
                 if (data.caroGame) {
                     syncCaroFromRoom(data.caroGame);
                 } else {
                     renderCaroBoard();
+                }
+
+                if (data.chessGame) {
+                    syncChessFromRoom(data.chessGame);
+                } else {
+                    if (!state.chess.board.length) state.chess.board = createInitialChessBoard();
+                    renderChessBoard();
                 }
 
                 if (data.luckyWheel && data.luckyWheel.spunAt && data.luckyWheel.spunAt !== state.wheelLastSpinAt) {
@@ -2422,8 +2692,100 @@
         });
 
         // ------------------------------------------
-        // 7B. SOUNDCLOUD WIDGET API ENGINE + FULL SYNC + QUEUE
+        // 7B. SOUNDCLOUD WIDGET API & SYNCHRONIZED QUEUE ENGINE
         // ------------------------------------------
+        function initSoundCloudWidget() {
+            if (state.scWidget) return;
+            if (!window.SC || !window.SC.Widget || !els.scWidgetIframe) {
+                setTimeout(initSoundCloudWidget, 300);
+                return;
+            }
+            state.scWidget = window.SC.Widget(els.scWidgetIframe);
+
+            state.scWidget.bind(window.SC.Widget.Events.READY, () => {
+                state.scReady = true;
+                state.scWidget.setVolume(state.isMuted ? 0 : state.localVolume);
+                if (state.roomData?.soundCloudTrack?.url) {
+                    syncSoundCloudFromRoom(state.roomData.soundCloudTrack, false);
+                }
+            });
+
+            state.scWidget.bind(window.SC.Widget.Events.PLAY, () => {
+                scIsPlayingState = true;
+                els.scPlayIcon.setAttribute('data-lucide', 'pause');
+                els.scPlayLabel.textContent = 'Tạm dừng';
+                lucide.createIcons();
+
+                state.scWidget.getCurrentSound((sound) => {
+                    const title = sound?.title || els.scTrackTitle.textContent;
+                    if (sound && sound.title) {
+                        els.scTrackTitle.textContent = sound.title;
+                    }
+                    if (!state.scIgnoreRemoteSync && state.roomId && currentUser) {
+                        state.scWidget.getPosition((posMs) => {
+                            pushSoundCloudStateToRoom(state.scCurrentUrl, state.scCurrentEmbedSrc, title, true, (posMs || 0) / 1000);
+                        });
+                    }
+                });
+            });
+
+            state.scWidget.bind(window.SC.Widget.Events.PAUSE, () => {
+                scIsPlayingState = false;
+                els.scPlayIcon.setAttribute('data-lucide', 'play');
+                els.scPlayLabel.textContent = 'Phát tiếp';
+                lucide.createIcons();
+
+                if (!state.scIgnoreRemoteSync && state.roomId && currentUser) {
+                    const title = els.scTrackTitle.textContent;
+                    state.scWidget.getPosition((posMs) => {
+                        pushSoundCloudStateToRoom(state.scCurrentUrl, state.scCurrentEmbedSrc, title, false, (posMs || 0) / 1000);
+                    });
+                }
+            });
+
+            state.scWidget.bind(window.SC.Widget.Events.FINISH, () => {
+                const scQueue = Array.isArray(state.roomData?.scQueue) ? state.roomData.scQueue : [];
+                if (scQueue.length > 0) {
+                    playNextSoundCloudFromQueue(false);
+                }
+            });
+        }
+
+        function extractSoundCloudUrl(rawText) {
+            if (!rawText) return '';
+            const urlMatch = rawText.match(/https?:\/\/[^\s"'<>]+/i);
+            let url = urlMatch ? urlMatch[0] : rawText.trim();
+            url = url.replace(/[),.;]+$/, '');
+            url = url.replace(/^https?:\/\/m\.soundcloud\.com/i, 'https://soundcloud.com');
+            return url;
+        }
+
+        async function fetchSoundCloudOEmbed(rawUrl) {
+            const cleanUrl = extractSoundCloudUrl(rawUrl);
+            try {
+                const oembedEndpoint = `https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(cleanUrl)}`;
+                const res = await fetch(oembedEndpoint);
+                if (res.ok) {
+                    const data = await res.json();
+                    let embedSrc = '';
+                    if (data.html) {
+                        const srcMatch = data.html.match(/src="([^"]+)"/i);
+                        if (srcMatch && srcMatch[1]) {
+                            embedSrc = srcMatch[1].replace(/&amp;/g, '&');
+                            if (!embedSrc.includes('color=')) embedSrc += '&color=%23f97316';
+                            if (!embedSrc.includes('show_teaser=')) embedSrc += '&show_teaser=false';
+                        }
+                    }
+                    return {
+                        title: data.title || '',
+                        author: data.author_name || 'SoundCloud',
+                        embedSrc: embedSrc
+                    };
+                }
+            } catch (e) {}
+            return null;
+        }
+
         function getExpectedSoundCloudPosition(scData) {
             if (!scData) return 0;
             const basePos = Number(scData.position || 0);
@@ -2432,124 +2794,240 @@
             return basePos + elapsedSec;
         }
 
-        function bindSoundCloudWidgetEvents(widget) {
-            widget.bind(window.SC.Widget.Events.READY, () => {
-                state.scReady = true;
-                widget.setVolume(state.isMuted ? 0 : state.localVolume);
-                const scData = state.roomData?.soundCloudTrack;
-                if (scData) {
-                    const targetSec = getExpectedSoundCloudPosition(scData);
-                    if (targetSec > 1) {
-                        setTimeout(() => widget.seekTo(targetSec * 1000), 300);
+        async function pushSoundCloudStateToRoom(url, embedSrc, title, isPlaying, positionSec = 0) {
+            if (!state.roomId || !currentUser) return;
+            const now = Date.now();
+            state.scLastSyncedAt = now;
+            try {
+                await updateDoc(getRoomDocRef(state.roomId), {
+                    soundCloudTrack: {
+                        url: url,
+                        embedSrc: embedSrc || '',
+                        title: title || url,
+                        isPlaying: Boolean(isPlaying),
+                        position: Number(positionSec || 0),
+                        addedBy: state.nickname,
+                        updatedAt: now
                     }
-                    if (scData.isPlaying !== false) widget.play();
+                });
+            } catch (err) {}
+        }
+
+        function loadSoundCloudPlayerFrame(trackUrl, embedSrc, autoPlay = true, displayTitle = '', startPosSec = 0) {
+            const cleanUrl = extractSoundCloudUrl(trackUrl);
+            const nextKey = embedSrc || cleanUrl;
+            if (state.scIsLoadingFrame && state.scLoadedTrackKey === nextKey) return;
+
+            state.scCurrentUrl = cleanUrl;
+            state.scCurrentEmbedSrc = embedSrc || '';
+            state.scLoadedTrackKey = nextKey;
+            state.scIsLoadingFrame = true;
+            state.scIgnoreRemoteSync = true;
+
+            if (displayTitle) els.scTrackTitle.textContent = displayTitle;
+
+            let finalSrc = '';
+            if (embedSrc) {
+                finalSrc = embedSrc.replace(/auto_play=(true|false)/i, `auto_play=${autoPlay}`);
+                if (!/auto_play=/i.test(finalSrc)) finalSrc += `&auto_play=${autoPlay}`;
+            } else {
+                const stripQueryUrl = cleanUrl.includes('on.soundcloud.com') ? cleanUrl : cleanUrl.split('?')[0];
+                finalSrc = `https://w.soundcloud.com/player/?url=${encodeURIComponent(stripQueryUrl)}&color=%23f97316&auto_play=${autoPlay}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`;
+            }
+
+            if (state.scReady && state.scWidget && !embedSrc) {
+                try {
+                    state.scWidget.load(cleanUrl, {
+                        auto_play: autoPlay,
+                        color: '#f97316',
+                        hide_related: true,
+                        show_comments: false,
+                        show_user: true,
+                        show_reposts: false,
+                        show_teaser: false,
+                        callback: () => {
+                            state.scIsLoadingFrame = false;
+                            state.scWidget.setVolume(state.isMuted ? 0 : state.localVolume);
+                            if (startPosSec > 1) state.scWidget.seekTo(startPosSec * 1000);
+                            if (autoPlay) state.scWidget.play();
+                            setTimeout(() => { state.scIgnoreRemoteSync = false; }, 1000);
+                        }
+                    });
+                    return;
+                } catch (e) {}
+            }
+
+            const newIframe = document.createElement('iframe');
+            newIframe.id = 'sc-widget-iframe';
+            newIframe.width = '100%';
+            newIframe.height = '205';
+            newIframe.scrolling = 'no';
+            newIframe.frameBorder = 'no';
+            newIframe.allow = 'autoplay; encrypted-media';
+            newIframe.src = finalSrc;
+
+            els.scWidgetWrapper.innerHTML = '';
+            els.scWidgetWrapper.appendChild(newIframe);
+            els.scWidgetIframe = newIframe;
+
+            state.scWidget = null;
+            state.scReady = false;
+            setTimeout(() => {
+                initSoundCloudWidget();
+                state.scIsLoadingFrame = false;
+                if (startPosSec > 1 && state.scWidget) {
+                    setTimeout(() => state.scWidget?.seekTo(startPosSec * 1000), 1200);
                 }
-            });
+                setTimeout(() => { state.scIgnoreRemoteSync = false; }, 1200);
+            }, 600);
+        }
 
-            widget.bind(window.SC.Widget.Events.PLAY, () => {
-                scIsPlayingState = true;
-                els.scPlayIcon.setAttribute('data-lucide', 'pause');
-                els.scPlayLabel.textContent = 'Đang phát';
-                lucide.createIcons();
+        async function syncSoundCloudFromRoom(scData, forceReload = false) {
+            if (!scData || !scData.url) return;
+            const cleanRoomUrl = extractSoundCloudUrl(scData.url);
+            const incomingKey = scData.embedSrc || cleanRoomUrl;
+            const isSameLoadedTrack = state.scLoadedTrackKey === incomingKey || extractSoundCloudUrl(state.scCurrentUrl) === cleanRoomUrl;
 
-                widget.getCurrentSound((sound) => {
-                    const title = sound?.title || els.scTrackTitle.textContent;
-                    if (sound && sound.title) els.scTrackTitle.textContent = sound.title;
-                    if (!state.scIgnoreRemoteSync && state.roomId && currentUser) {
-                        widget.getPosition((posMs) => {
-                            pushSoundCloudStateToRoom(state.scCurrentUrl, title, true, '', (posMs || 0) / 1000);
-                        });
+            const isNewUpdate = scData.updatedAt && scData.updatedAt !== state.scLastSyncedAt;
+            if (!forceReload && !isNewUpdate && isSameLoadedTrack) return;
+
+            state.scLastSyncedAt = scData.updatedAt || Date.now();
+            const shouldPlay = scData.isPlaying !== false;
+            const targetPosSec = getExpectedSoundCloudPosition(scData);
+            const displayTitle = scData.title || cleanRoomUrl;
+
+            els.scTrackTitle.textContent = displayTitle;
+            els.scPlayIcon.setAttribute('data-lucide', shouldPlay ? 'pause' : 'play');
+            els.scPlayLabel.textContent = shouldPlay ? 'Tạm dừng' : 'Phát tiếp';
+            lucide.createIcons();
+
+            if (!isSameLoadedTrack || forceReload) {
+                let resolvedEmbed = scData.embedSrc || '';
+                let resolvedTitle = displayTitle;
+                if (!resolvedEmbed) {
+                    const meta = await fetchSoundCloudOEmbed(cleanRoomUrl);
+                    if (meta) {
+                        if (meta.embedSrc) resolvedEmbed = meta.embedSrc;
+                        if (meta.title) resolvedTitle = `${meta.title}${meta.author ? ' - ' + meta.author : ''}`;
+                    }
+                }
+                loadSoundCloudPlayerFrame(cleanRoomUrl, resolvedEmbed, shouldPlay, resolvedTitle, targetPosSec);
+            } else if (state.scReady && state.scWidget) {
+                state.scIgnoreRemoteSync = true;
+                state.scWidget.getPosition((posMs) => {
+                    const curSec = (posMs || 0) / 1000;
+                    if (Math.abs(curSec - targetPosSec) > 2.8) {
+                        state.scWidget.seekTo(targetPosSec * 1000);
+                        els.scSyncDriftStatus.textContent = 'Đang bắt nhịp...';
+                    } else {
+                        els.scSyncDriftStatus.textContent = 'Đã đồng bộ';
+                    }
+                });
+                if (shouldPlay) state.scWidget.play();
+                else state.scWidget.pause();
+                setTimeout(() => { state.scIgnoreRemoteSync = false; }, 700);
+            }
+        }
+
+        els.scPlayPauseBtn.addEventListener('click', () => {
+            if (state.scReady && state.scWidget) state.scWidget.toggle();
+        });
+
+        els.scSyncNowBtn.addEventListener('click', () => {
+            if (state.roomData?.soundCloudTrack) {
+                syncSoundCloudFromRoom(state.roomData.soundCloudTrack, true);
+                showToast("Đã đồng bộ lại nhịp phát SoundCloud với phòng!", "info");
+            }
+        });
+
+        els.scSeekSlider.addEventListener('input', () => {
+            state.scIsSeeking = true;
+            els.scSeekSlider.style.setProperty('--progress', `${els.scSeekSlider.value}%`);
+        });
+
+        els.scSeekSlider.addEventListener('change', async () => {
+            state.scIsSeeking = false;
+            if (!state.scReady || !state.scWidget || state.scDurationSec <= 0) return;
+            const newPosSec = (Number(els.scSeekSlider.value) / 100) * state.scDurationSec;
+            state.scWidget.seekTo(newPosSec * 1000);
+            if (state.roomId && currentUser) {
+                const isPlayingNow = Boolean(state.roomData?.soundCloudTrack?.isPlaying ?? scIsPlayingState);
+                await pushSoundCloudStateToRoom(state.scCurrentUrl, state.scCurrentEmbedSrc, els.scTrackTitle.textContent, isPlayingNow, newPosSec);
+            }
+        });
+
+        els.scNextBtn.addEventListener('click', () => playNextSoundCloudFromQueue(true));
+
+        function renderSoundCloudQueue(queue) {
+            els.scQueueCount.textContent = `${queue.length} bài chờ`;
+            if (!queue.length) {
+                els.scQueueList.innerHTML = `<p class="text-[11px] text-zinc-500 text-center py-2">Dán link hoặc tìm bài rồi bấm <b>Phát tiếp</b> để xếp hàng mà không làm ngắt bài SoundCloud hiện tại.</p>`;
+                return;
+            }
+            els.scQueueList.innerHTML = queue.map((item, idx) => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-zinc-900/90 border border-orange-500/20">
+                    <div class="min-w-0 flex items-center gap-2">
+                        <span class="text-[10px] font-mono text-orange-400 font-bold">#${idx + 1}</span>
+                        <span class="text-xs text-zinc-200 truncate">${escapeHtml(item.title || item.url)}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-scq-play="${idx}" title="Phát ngay" class="p-1 rounded bg-orange-500/20 hover:bg-orange-500/40 text-orange-300">
+                            <i data-lucide="play" class="w-3 h-3"></i>
+                        </button>
+                        <button type="button" data-scq-del="${idx}" title="Xóa khỏi hàng chờ" class="p-1 rounded bg-zinc-800 hover:bg-rose-500/30 text-zinc-400 hover:text-rose-300">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+
+            els.scQueueList.querySelectorAll('[data-scq-play]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const idx = Number(btn.getAttribute('data-scq-play'));
+                    const q = [...(state.roomData?.scQueue || [])];
+                    const [selected] = q.splice(idx, 1);
+                    if (selected) {
+                        await updateDoc(getRoomDocRef(state.roomId), { scQueue: q });
+                        await playSoundCloudDirect(selected.url, selected.title);
                     }
                 });
             });
 
-            widget.bind(window.SC.Widget.Events.PAUSE, () => {
-                scIsPlayingState = false;
-                els.scPlayIcon.setAttribute('data-lucide', 'play');
-                els.scPlayLabel.textContent = 'Phát / Dừng';
-                lucide.createIcons();
-
-                if (!state.scIgnoreRemoteSync && state.roomId && currentUser) {
-                    widget.getPosition((posMs) => {
-                        pushSoundCloudStateToRoom(state.scCurrentUrl, els.scTrackTitle.textContent, false, '', (posMs || 0) / 1000);
-                    });
-                }
-            });
-
-            widget.bind(window.SC.Widget.Events.FINISH, () => {
-                const scQueue = Array.isArray(state.roomData?.scQueue) ? state.roomData.scQueue : [];
-                if (scQueue.length > 0) playNextSoundCloudFromQueue();
+            els.scQueueList.querySelectorAll('[data-scq-del]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const idx = Number(btn.getAttribute('data-scq-del'));
+                    const q = [...(state.roomData?.scQueue || [])];
+                    q.splice(idx, 1);
+                    await updateDoc(getRoomDocRef(state.roomId), { scQueue: q });
+                });
             });
         }
 
-        function initSoundCloudWidget() {
-            if (state.scWidget) return;
-            if (!window.SC || !window.SC.Widget) {
-                setTimeout(initSoundCloudWidget, 300);
+        async function addSoundCloudToQueue(scUrl, customTitle = '') {
+            if (!state.roomId || !currentUser) return;
+            const cleanUrl = extractSoundCloudUrl(scUrl);
+            let titleToUse = customTitle;
+            if (!titleToUse) {
+                const meta = await fetchSoundCloudOEmbed(cleanUrl);
+                titleToUse = meta?.title ? `${meta.title}${meta.author ? ' - ' + meta.author : ''}` : cleanUrl;
+            }
+            const q = [...(state.roomData?.scQueue || [])];
+            q.push({ url: cleanUrl, title: titleToUse, addedBy: state.nickname });
+            await updateDoc(getRoomDocRef(state.roomId), { scQueue: q });
+            showToast(`Đã thêm "${titleToUse}" vào hàng chờ SoundCloud!`, "success");
+        }
+
+        async function playNextSoundCloudFromQueue(manualTrigger = false) {
+            if (!state.roomId || !currentUser) return;
+            const q = [...(state.roomData?.scQueue || [])];
+            if (!q.length) {
+                if (manualTrigger) showToast("Hàng chờ SoundCloud đang trống!", "info");
                 return;
             }
-            const iframe = document.getElementById('sc-widget-iframe');
-            if (!iframe) return;
-            state.scWidget = window.SC.Widget(iframe);
-            bindSoundCloudWidgetEvents(state.scWidget);
-        }
-
-        function extractSoundCloudUrlFromText(rawInput) {
-            if (!rawInput) return '';
-            const urlMatch = rawInput.match(/https?:\/\/(?:m\.|on\.|www\.)?soundcloud\.com\/[^\s"'<>]+/i);
-            let extracted = urlMatch ? urlMatch[0] : rawInput.trim();
-            extracted = extracted.replace(/[.,;!?)]+$/, '');
-            try {
-                const u = new URL(extracted);
-                if (u.hostname.toLowerCase() === 'm.soundcloud.com') u.hostname = 'soundcloud.com';
-                const secretToken = u.searchParams.get('secret_token');
-                const baseClean = `${u.origin}${u.pathname}`.replace(/\/+$/, '');
-                return secretToken ? `${baseClean}?secret_token=${encodeURIComponent(secretToken)}` : baseClean;
-            } catch (e) {
-                return extracted.split('?')[0].replace('//m.soundcloud.com/', '//soundcloud.com/');
-            }
-        }
-
-        async function resolveSoundCloudUrl(rawInput) {
-            let clean = extractSoundCloudUrlFromText(rawInput);
-            if (/on\.soundcloud\.com/i.test(clean)) {
-                const proxies = [
-                    `https://api.allorigins.win/get?url=${encodeURIComponent(clean)}`,
-                    `https://corsproxy.io/?${encodeURIComponent(clean)}`
-                ];
-                for (const pUrl of proxies) {
-                    try {
-                        const res = await fetch(pUrl);
-                        if (!res.ok) continue;
-                        const rawText = await res.text();
-                        let decodedText = rawText;
-                        try {
-                            const json = JSON.parse(rawText);
-                            if (json && json.contents) decodedText = json.contents;
-                        } catch (e) {}
-                        decodedText = decodedText.replace(/\\u0026/g, '&').replace(/\\\//g, '/');
-                        const match = decodedText.match(/https:\/\/(?:www\.|m\.)?soundcloud\.com\/[a-zA-Z0-9_.-]+\/(?:sets\/)?[a-zA-Z0-9_.-]+(?:\?secret_token=[a-zA-Z0-9_-]+)?/);
-                        if (match && !match[0].includes('/discover') && !match[0].includes('/search') && !match[0].includes('/pages')) {
-                            clean = extractSoundCloudUrlFromText(match[0]);
-                            break;
-                        }
-                    } catch (e) {}
-                }
-            }
-            return clean;
-        }
-
-        async function fetchSoundCloudOEmbed(scUrl) {
-            try {
-                const res = await fetch(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(scUrl)}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    const srcMatch = data.html?.match(/src="([^"]+)"/);
-                    const rawEmbedSrc = srcMatch ? srcMatch[1].replace(/&amp;/g, '&') : null;
-                    return { title: data.title || scUrl, author: data.author_name || 'SoundCloud', embedSrc: rawEmbedSrc };
-                }
-            } catch (e) {}
-            return null;
+            const nextTrack = q.shift();
+            await updateDoc(getRoomDocRef(state.roomId), { scQueue: q });
+            await playSoundCloudDirect(nextTrack.url, nextTrack.title);
         }
 
         async function searchSoundCloudTracks(queryText) {
@@ -2558,6 +3036,7 @@
                 (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
             ];
             const searchPageUrl = `https://soundcloud.com/search/sounds?q=${encodeURIComponent(queryText)}`;
+
             for (const wrapProxy of corsProxies) {
                 try {
                     const controller = new AbortController();
@@ -2590,250 +3069,51 @@
             return [];
         }
 
-        async function pushSoundCloudStateToRoom(url, title, isPlaying, embedSrc = '', positionSec = 0) {
-            if (!state.roomId || !currentUser) return;
-            const now = Date.now();
-            state.scLastSyncedAt = now;
-            const finalEmbedSrc = embedSrc || state.scCurrentEmbedSrc || '';
-            state.scCurrentEmbedSrc = finalEmbedSrc;
-            try {
-                await updateDoc(getRoomDocRef(state.roomId), {
-                    soundCloudTrack: {
-                        url: url,
-                        embedSrc: finalEmbedSrc,
-                        title: title || url,
-                        isPlaying: Boolean(isPlaying),
-                        position: Number(positionSec || 0),
-                        addedBy: state.nickname,
-                        updatedAt: now
-                    }
-                });
-            } catch (err) {}
-        }
-
-        async function syncSoundCloudFromRoom(scData, forceReload = false) {
-            if (!scData || !scData.url) return;
-            const cleanRoomUrl = extractSoundCloudUrlFromText(scData.url);
-            const isNewUpdate = scData.updatedAt && scData.updatedAt !== state.scLastSyncedAt;
-            const urlChanged = state.scCurrentUrl !== cleanRoomUrl;
-            if (!forceReload && !isNewUpdate && !urlChanged) return;
-
-            state.scLastSyncedAt = scData.updatedAt || Date.now();
-            state.scCurrentUrl = cleanRoomUrl;
-            const shouldPlay = scData.isPlaying !== false;
-            const displayTitle = scData.title || cleanRoomUrl;
-            const targetPosSec = getExpectedSoundCloudPosition(scData);
-
-            els.scTrackTitle.textContent = displayTitle;
-            els.scPlayIcon.setAttribute('data-lucide', shouldPlay ? 'pause' : 'play');
-            els.scPlayLabel.textContent = shouldPlay ? 'Đang phát' : 'Phát / Dừng';
-            lucide.createIcons();
-
-            if (urlChanged || forceReload) {
-                let embedToUse = scData.embedSrc || '';
-                if (!embedToUse) {
-                    const resolved = await resolveSoundCloudUrl(cleanRoomUrl);
-                    const oembed = await fetchSoundCloudOEmbed(resolved);
-                    if (oembed?.embedSrc) embedToUse = oembed.embedSrc;
-                }
-                loadSoundCloudUrl(cleanRoomUrl, shouldPlay, displayTitle, embedToUse);
-            } else if (state.scReady && state.scWidget) {
-                state.scIgnoreRemoteSync = true;
-                state.scWidget.getPosition((curMs) => {
-                    const drift = Math.abs((curMs || 0) / 1000 - targetPosSec);
-                    if (drift > 2.5) {
-                        state.scWidget.seekTo(targetPosSec * 1000);
-                        els.scSyncDriftStatus.textContent = 'Đang bắt nhịp...';
-                    } else {
-                        els.scSyncDriftStatus.textContent = 'Đã đồng bộ';
-                    }
-                });
-                if (shouldPlay) state.scWidget.play();
-                else state.scWidget.pause();
-                setTimeout(() => { state.scIgnoreRemoteSync = false; }, 600);
-            }
-        }
-
-        function loadSoundCloudUrl(url, autoPlay = true, customTitle = '', customEmbedSrc = '') {
-            const cleanUrl = extractSoundCloudUrlFromText(url);
-            state.scCurrentUrl = cleanUrl;
-            if (customEmbedSrc) state.scCurrentEmbedSrc = customEmbedSrc;
-            state.scIgnoreRemoteSync = true;
-            state.scReady = false;
-            state.scWidget = null;
-
-            if (customTitle) els.scTrackTitle.textContent = customTitle;
-
-            let embedSrc = customEmbedSrc || state.scCurrentEmbedSrc || '';
-            if (embedSrc) {
-                embedSrc = embedSrc
-                    .replace(/&amp;/g, '&')
-                    .replace(/auto_play=(true|false)/i, `auto_play=${autoPlay}`)
-                    .replace(/visual=true/i, 'visual=false');
-                if (!embedSrc.includes('auto_play=')) embedSrc += `&auto_play=${autoPlay}`;
-            } else {
-                embedSrc = `https://w.soundcloud.com/player/?url=${encodeURIComponent(cleanUrl)}&color=%23f97316&auto_play=${autoPlay}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`;
-            }
-
-            els.scWidgetWrapper.innerHTML = `
-                <iframe id="sc-widget-iframe" width="100%" height="205" scrolling="no" frameborder="no" allow="autoplay; encrypted-media"
-                    src="${embedSrc}">
-                </iframe>
-            `;
-            els.scWidgetIframe = document.getElementById('sc-widget-iframe');
-
-            setTimeout(() => {
-                initSoundCloudWidget();
-                setTimeout(() => { state.scIgnoreRemoteSync = false; }, 1200);
-            }, 250);
-        }
-
-        async function resolveSoundCloudItem(scUrl, customTitle = '') {
-            const rawCleaned = extractSoundCloudUrlFromText(scUrl);
-            let oembed = await fetchSoundCloudOEmbed(rawCleaned);
-            let resolvedUrl = rawCleaned;
-            if (!oembed || !oembed.embedSrc) {
-                resolvedUrl = await resolveSoundCloudUrl(rawCleaned);
-                oembed = await fetchSoundCloudOEmbed(resolvedUrl);
-            }
-            const titleToUse = oembed?.title || ((customTitle && !/soundcloud\.com/i.test(customTitle)) ? customTitle : resolvedUrl);
-            const embedSrcToUse = oembed?.embedSrc || '';
-            return { url: resolvedUrl, title: titleToUse, embedSrc: embedSrcToUse, addedBy: state.nickname };
-        }
-
         async function playSoundCloudDirect(scUrl, customTitle = '') {
-            const item = await resolveSoundCloudItem(scUrl, customTitle);
-            loadSoundCloudUrl(item.url, true, item.title, item.embedSrc);
-            await pushSoundCloudStateToRoom(item.url, item.title, true, item.embedSrc, 0);
-            showToast(`Đang phát SoundCloud: ${item.title}`, "success");
-        }
+            const cleanUrl = extractSoundCloudUrl(scUrl);
+            let titleToUse = customTitle;
+            let embedSrc = '';
 
-        async function addSoundCloudToQueue(scUrl, customTitle = '') {
-            if (!state.roomId || !currentUser) return;
-            const item = await resolveSoundCloudItem(scUrl, customTitle);
-            const currentQueue = Array.isArray(state.roomData?.scQueue) ? [...state.roomData.scQueue] : [];
-            currentQueue.push({ id: crypto.randomUUID(), ...item });
-            await updateDoc(getRoomDocRef(state.roomId), { scQueue: currentQueue });
-            showToast(`Đã thêm "${item.title}" vào phát tiếp (SoundCloud)!`, "success");
-        }
-
-        async function playNextSoundCloudFromQueue(manual = false) {
-            if (!state.roomId || !currentUser) return;
-            const currentQueue = Array.isArray(state.roomData?.scQueue) ? [...state.roomData.scQueue] : [];
-            if (currentQueue.length === 0) {
-                if (manual) showToast("Hàng chờ phát tiếp SoundCloud đang trống!", "info");
-                return;
+            const meta = await fetchSoundCloudOEmbed(cleanUrl);
+            if (meta) {
+                if (meta.embedSrc) embedSrc = meta.embedSrc;
+                if (meta.title && (!titleToUse || titleToUse.includes('http'))) {
+                    titleToUse = `${meta.title}${meta.author ? ' - ' + meta.author : ''}`;
+                }
             }
-            const nextItem = currentQueue.shift();
-            await updateDoc(getRoomDocRef(state.roomId), { scQueue: currentQueue });
-            loadSoundCloudUrl(nextItem.url, true, nextItem.title, nextItem.embedSrc || '');
-            await pushSoundCloudStateToRoom(nextItem.url, nextItem.title, true, nextItem.embedSrc || '', 0);
-            showToast(`⏭️ Phát tiếp SoundCloud: ${nextItem.title}`, "success");
+            if (!titleToUse) titleToUse = cleanUrl;
+
+            loadSoundCloudPlayerFrame(cleanUrl, embedSrc, true, titleToUse, 0);
+            await pushSoundCloudStateToRoom(cleanUrl, embedSrc, titleToUse, true, 0);
+            showToast(`Đang phát SoundCloud: ${titleToUse}`, "success");
         }
 
-        function renderSoundCloudQueue(queue) {
-            els.scQueueCount.textContent = `${queue.length} bài chờ`;
-            if (!queue.length) {
-                els.scQueueList.innerHTML = `<p class="text-[11px] text-zinc-500 text-center py-2">Dán link hoặc tìm bài rồi bấm <b>Phát tiếp</b> để xếp hàng mà không làm ngắt bài SoundCloud hiện tại.</p>`;
-                return;
-            }
-            els.scQueueList.innerHTML = queue.map((item, idx) => `
-                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-zinc-900/90 border border-orange-500/20 text-xs">
-                    <div class="min-w-0 flex-1">
-                        <p class="font-semibold text-zinc-100 truncate">${idx + 1}. ${escapeHtml(item.title)}</p>
-                        <p class="text-[10px] text-zinc-400 truncate">Thêm bởi ${escapeHtml(item.addedBy || 'Thành viên')}</p>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-sc-q-play="${idx}" title="Phát ngay bài này"
-                            class="p-1.5 rounded-lg bg-orange-600/20 hover:bg-orange-600 text-orange-300 hover:text-white transition">
-                            <i data-lucide="play" class="w-3 h-3"></i>
-                        </button>
-                        <button type="button" data-sc-q-del="${idx}" title="Xóa khỏi phát tiếp"
-                            class="p-1.5 rounded-lg bg-zinc-800 hover:bg-rose-600/30 text-zinc-400 hover:text-rose-300 transition">
-                            <i data-lucide="trash-2" class="w-3 h-3"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-            lucide.createIcons();
-
-            els.scQueueList.querySelectorAll('[data-sc-q-play]').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const idx = Number(btn.getAttribute('data-sc-q-play'));
-                    const q = [...(state.roomData?.scQueue || [])];
-                    const [picked] = q.splice(idx, 1);
-                    if (picked) {
-                        await updateDoc(getRoomDocRef(state.roomId), { scQueue: q });
-                        loadSoundCloudUrl(picked.url, true, picked.title, picked.embedSrc || '');
-                        await pushSoundCloudStateToRoom(picked.url, picked.title, true, picked.embedSrc || '', 0);
-                    }
-                });
-            });
-
-            els.scQueueList.querySelectorAll('[data-sc-q-del]').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const idx = Number(btn.getAttribute('data-sc-q-del'));
-                    const q = [...(state.roomData?.scQueue || [])];
-                    q.splice(idx, 1);
-                    await updateDoc(getRoomDocRef(state.roomId), { scQueue: q });
-                });
-            });
-        }
-
-        els.scPlayPauseBtn.addEventListener('click', () => {
-            if (state.scReady && state.scWidget) state.scWidget.toggle();
+        els.closeScResultsBtn.addEventListener('click', () => {
+            els.scSearchResultsContainer.classList.add('hidden');
         });
-
-        els.scSyncNowBtn.addEventListener('click', () => {
-            if (!state.roomData?.soundCloudTrack) return;
-            syncSoundCloudFromRoom(state.roomData.soundCloudTrack, true);
-            showToast("Đã đồng bộ lại nhịp phát SoundCloud với phòng!", "info");
-        });
-
-        els.scSeekSlider.addEventListener('input', () => {
-            state.scIsSeeking = true;
-            els.scSeekSlider.style.setProperty('--progress', `${els.scSeekSlider.value}%`);
-        });
-
-        els.scSeekSlider.addEventListener('change', async () => {
-            state.scIsSeeking = false;
-            if (!state.roomId || !state.roomData?.soundCloudTrack || !currentUser || state.scDurationSec <= 0) return;
-            const newPosSec = (Number(els.scSeekSlider.value) / 100) * state.scDurationSec;
-            if (state.scReady && state.scWidget) {
-                state.scIgnoreRemoteSync = true;
-                state.scWidget.seekTo(newPosSec * 1000);
-                setTimeout(() => { state.scIgnoreRemoteSync = false; }, 600);
-            }
-            const scData = state.roomData.soundCloudTrack;
-            await pushSoundCloudStateToRoom(scData.url, scData.title, scData.isPlaying !== false, scData.embedSrc || '', newPosSec);
-        });
-
-        els.scNextBtn.addEventListener('click', () => playNextSoundCloudFromQueue(true));
 
         els.scQueueAddBtn.addEventListener('click', async () => {
             const raw = els.scUrlInput.value.trim();
             if (!raw) {
-                showToast("Hãy nhập tên bài hoặc dán link SoundCloud trước!", "info");
+                showToast("Hãy nhập link hoặc từ khóa SoundCloud trước!", "info");
                 return;
             }
-            if (/soundcloud\.com|on\.soundcloud\.com|m\.soundcloud\.com/i.test(raw)) {
+            if (/soundcloud\.com|on\.soundcloud\.com/i.test(raw)) {
                 els.scUrlInput.value = '';
-                await addSoundCloudToQueue(raw, raw);
+                await addSoundCloudToQueue(raw);
             } else {
                 els.scForm.dispatchEvent(new Event('submit'));
             }
         });
-
-        els.closeScResultsBtn.addEventListener('click', () => els.scSearchResultsContainer.classList.add('hidden'));
 
         els.scForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const raw = els.scUrlInput.value.trim();
             if (!raw) return;
 
-            if (/soundcloud\.com|on\.soundcloud\.com|m\.soundcloud\.com/i.test(raw)) {
+            if (/soundcloud\.com|on\.soundcloud\.com/i.test(raw)) {
                 els.scUrlInput.value = '';
-                await playSoundCloudDirect(raw, raw);
+                await playSoundCloudDirect(raw, '');
                 return;
             }
 
@@ -2848,17 +3128,17 @@
                 els.scSearchStatus.innerHTML = `<i data-lucide="cloud" class="w-3.5 h-3.5 text-orange-400"></i><span>Tìm thấy ${results.length} bài trên SoundCloud</span>`;
                 els.scSearchResultsList.innerHTML = results.map((item, idx) => `
                     <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800/90 border border-orange-500/25 transition">
-                        <div class="min-w-0 flex-1">
-                            <p class="text-xs font-semibold text-zinc-100 truncate">${escapeHtml(item.title)}</p>
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold text-zinc-100 line-clamp-1">${escapeHtml(item.title)}</p>
                             <p class="text-[10px] text-zinc-400 truncate">${escapeHtml(item.artist)}</p>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex items-center gap-1 shrink-0">
                             <button type="button" data-sc-play="${idx}"
-                                class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-orange-600 to-amber-600 text-white text-[11px] font-semibold">
+                                class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-orange-600 to-amber-600 text-white text-[10px] font-semibold">
                                 Phát ngay
                             </button>
-                            <button type="button" data-sc-addq="${idx}"
-                                class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-orange-600/30 text-orange-200 border border-orange-500/40 text-[11px] font-semibold">
+                            <button type="button" data-sc-queue="${idx}"
+                                class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-orange-500/30 text-orange-200 border border-orange-500/30 text-[10px] font-semibold">
                                 + Phát tiếp
                             </button>
                         </div>
@@ -2872,17 +3152,95 @@
                         if (track) playSoundCloudDirect(track.url, track.title);
                     });
                 });
-                els.scSearchResultsList.querySelectorAll('[data-sc-addq]').forEach(btn => {
+                els.scSearchResultsList.querySelectorAll('[data-sc-queue]').forEach(btn => {
                     btn.addEventListener('click', () => {
-                        const track = results[Number(btn.getAttribute('data-sc-addq'))];
+                        const track = results[Number(btn.getAttribute('data-sc-queue'))];
                         if (track) addSoundCloudToQueue(track.url, track.title);
                     });
                 });
             } else {
-                els.scSearchStatus.innerHTML = `<i data-lucide="cloud" class="w-3.5 h-3.5 text-orange-400"></i><span class="text-orange-200">Hãy dán trực tiếp link SoundCloud (soundcloud.com/...) vào ô bên trên rồi bấm Phát ngay hoặc Phát tiếp!</span>`;
+                els.scSearchStatus.innerHTML = `<i data-lucide="cloud" class="w-3.5 h-3.5 text-orange-400"></i><span class="text-orange-200">Không quét được từ khóa tự động — hãy dán trực tiếp link SoundCloud vào ô trên!</span>`;
                 lucide.createIcons();
             }
         });
+
+        // ------------------------------------------
+        // 7B-2. YOUTUBE QUEUE & SEARCH HANDLERS
+        // ------------------------------------------
+        function renderYouTubeQueue(queue) {
+            els.ytQueueCount.textContent = `${queue.length} bài chờ`;
+            if (!queue.length) {
+                els.ytQueueList.innerHTML = `<p class="text-[11px] text-zinc-500 text-center py-2">Dán link hoặc tìm bài rồi bấm <b>Phát tiếp</b> để xếp hàng mà không ngắt nhạc đang nghe.</p>`;
+                return;
+            }
+            els.ytQueueList.innerHTML = queue.map((item, idx) => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-zinc-900/90 border border-purple-500/20">
+                    <div class="min-w-0 flex items-center gap-2">
+                        <span class="text-[10px] font-mono text-purple-400 font-bold">#${idx + 1}</span>
+                        <span class="text-xs text-zinc-200 truncate">${escapeHtml(item.title || item.url)}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-ytq-play="${idx}" title="Phát ngay" class="p-1 rounded bg-purple-500/20 hover:bg-purple-500/40 text-purple-300">
+                            <i data-lucide="play" class="w-3 h-3"></i>
+                        </button>
+                        <button type="button" data-ytq-del="${idx}" title="Xóa khỏi hàng chờ" class="p-1 rounded bg-zinc-800 hover:bg-rose-500/30 text-zinc-400 hover:text-rose-300">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+
+            els.ytQueueList.querySelectorAll('[data-ytq-play]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const idx = Number(btn.getAttribute('data-ytq-play'));
+                    const q = [...(state.roomData?.ytQueue || [])];
+                    const [selected] = q.splice(idx, 1);
+                    if (selected) {
+                        await updateDoc(getRoomDocRef(state.roomId), { ytQueue: q });
+                        await playTrackImmediately(selected);
+                    }
+                });
+            });
+
+            els.ytQueueList.querySelectorAll('[data-ytq-del]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const idx = Number(btn.getAttribute('data-ytq-del'));
+                    const q = [...(state.roomData?.ytQueue || [])];
+                    q.splice(idx, 1);
+                    await updateDoc(getRoomDocRef(state.roomId), { ytQueue: q });
+                });
+            });
+        }
+
+        async function addYouTubeToQueue(trackObj) {
+            if (!state.roomId || !currentUser) return;
+            const cleanTrack = {
+                type: trackObj.type || 'youtube',
+                url: trackObj.url,
+                youtubeId: trackObj.youtubeId || null,
+                title: trackObj.title || 'Bài hát YouTube',
+                artist: trackObj.artist || 'YouTube',
+                cover: trackObj.cover || 'https://placehold.co/200x200/18181b/a855f7?text=Music',
+                addedBy: state.nickname
+            };
+            const q = [...(state.roomData?.ytQueue || [])];
+            q.push(cleanTrack);
+            await updateDoc(getRoomDocRef(state.roomId), { ytQueue: q });
+            showToast(`Đã thêm "${cleanTrack.title}" vào hàng chờ phát tiếp!`, "success");
+        }
+
+        async function playNextYouTubeFromQueue(manualTrigger = false) {
+            if (!state.roomId || !currentUser) return;
+            const q = [...(state.roomData?.ytQueue || [])];
+            if (!q.length) {
+                if (manualTrigger) showToast("Hàng chờ YouTube đang trống!", "info");
+                return;
+            }
+            const nextTrack = q.shift();
+            await updateDoc(getRoomDocRef(state.roomId), { ytQueue: q });
+            await playTrackImmediately(nextTrack);
+        }
 
         async function playTrackImmediately(trackObj) {
             if (!state.roomId || !currentUser) return;
@@ -2915,105 +3273,24 @@
             }
         }
 
-        async function addYouTubeToQueue(trackObj) {
-            if (!state.roomId || !currentUser) return;
-            try {
-                const currentQueue = Array.isArray(state.roomData?.ytQueue) ? [...state.roomData.ytQueue] : [];
-                currentQueue.push({
-                    id: crypto.randomUUID(),
-                    type: trackObj.type || 'youtube',
-                    url: trackObj.url,
-                    youtubeId: trackObj.youtubeId || null,
-                    title: trackObj.title || 'Video YouTube',
-                    artist: trackObj.artist || 'YouTube',
-                    cover: trackObj.cover || 'https://placehold.co/200x200/18181b/a855f7?text=Music',
-                    addedBy: state.nickname
-                });
-                await updateDoc(getRoomDocRef(state.roomId), { ytQueue: currentQueue });
-                showToast(`Đã thêm "${trackObj.title}" vào phát tiếp (giữ nguyên bài hiện tại)!`, "success");
-            } catch (err) {
-                showToast("Không thể thêm vào hàng chờ.", "error");
-            }
-        }
+        els.trackUrlInput.addEventListener('input', () => {
+            els.clearSearchBtn.classList.toggle('hidden', els.trackUrlInput.value.trim().length === 0);
+        });
 
-        async function playNextYouTubeFromQueue(manual = false) {
-            if (!state.roomId || !currentUser) return;
-            const currentQueue = Array.isArray(state.roomData?.ytQueue) ? [...state.roomData.ytQueue] : [];
-            if (currentQueue.length === 0) {
-                if (manual) showToast("Hàng chờ phát tiếp YouTube đang trống!", "info");
-                return;
-            }
-            const nextTrack = currentQueue.shift();
-            await updateDoc(getRoomDocRef(state.roomId), {
-                ytQueue: currentQueue,
-                currentTrack: nextTrack,
-                isPlaying: true,
-                position: 0,
-                updatedAt: Date.now()
-            });
-            showToast(`⏭️ Phát tiếp YouTube: ${nextTrack.title}`, "success");
-        }
+        els.clearSearchBtn.addEventListener('click', () => {
+            els.trackUrlInput.value = '';
+            els.clearSearchBtn.classList.add('hidden');
+            els.ytSearchResultsContainer.classList.add('hidden');
+        });
 
-        function renderYouTubeQueue(queue) {
-            els.ytQueueCount.textContent = `${queue.length} bài chờ`;
-            if (!queue.length) {
-                els.ytQueueList.innerHTML = `<p class="text-[11px] text-zinc-500 text-center py-2">Dán link hoặc tìm bài rồi bấm <b>Phát tiếp</b> để xếp hàng mà không ngắt nhạc đang nghe.</p>`;
-                return;
-            }
-            els.ytQueueList.innerHTML = queue.map((item, idx) => `
-                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-zinc-900/90 border border-purple-500/20 text-xs">
-                    <div class="flex items-center gap-2 min-w-0 flex-1">
-                        <img src="${item.cover}" onerror="this.src='https://placehold.co/80x60/18181b/a855f7?text=YT'" class="w-9 h-6 rounded object-cover shrink-0">
-                        <div class="min-w-0">
-                            <p class="font-semibold text-zinc-100 truncate">${idx + 1}. ${escapeHtml(item.title)}</p>
-                            <p class="text-[10px] text-zinc-400 truncate">Thêm bởi ${escapeHtml(item.addedBy || 'Thành viên')}</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-yt-q-play="${idx}" title="Phát ngay bài này"
-                            class="p-1.5 rounded-lg bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white transition">
-                            <i data-lucide="play" class="w-3 h-3"></i>
-                        </button>
-                        <button type="button" data-yt-q-del="${idx}" title="Xóa khỏi phát tiếp"
-                            class="p-1.5 rounded-lg bg-zinc-800 hover:bg-rose-600/30 text-zinc-400 hover:text-rose-300 transition">
-                            <i data-lucide="trash-2" class="w-3 h-3"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-            lucide.createIcons();
-
-            els.ytQueueList.querySelectorAll('[data-yt-q-play]').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const idx = Number(btn.getAttribute('data-yt-q-play'));
-                    const q = [...(state.roomData?.ytQueue || [])];
-                    const [picked] = q.splice(idx, 1);
-                    if (picked) {
-                        await updateDoc(getRoomDocRef(state.roomId), {
-                            ytQueue: q,
-                            currentTrack: picked,
-                            isPlaying: true,
-                            position: 0,
-                            updatedAt: Date.now()
-                        });
-                    }
-                });
-            });
-
-            els.ytQueueList.querySelectorAll('[data-yt-q-del]').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    const idx = Number(btn.getAttribute('data-yt-q-del'));
-                    const q = [...(state.roomData?.ytQueue || [])];
-                    q.splice(idx, 1);
-                    await updateDoc(getRoomDocRef(state.roomId), { ytQueue: q });
-                });
-            });
-        }
+        els.closeSearchResultsBtn.addEventListener('click', () => {
+            els.ytSearchResultsContainer.classList.add('hidden');
+        });
 
         els.ytQueueAddBtn.addEventListener('click', async () => {
             const rawInput = els.trackUrlInput.value.trim();
             if (!rawInput) {
-                showToast("Hãy nhập tên bài hoặc dán link YouTube trước!", "info");
+                showToast("Hãy nhập link hoặc từ khóa YouTube trước!", "info");
                 return;
             }
             if (isDirectUrl(rawInput)) {
@@ -3029,18 +3306,6 @@
                 els.addTrackForm.dispatchEvent(new Event('submit'));
             }
         });
-
-        els.trackUrlInput.addEventListener('input', () => {
-            els.clearSearchBtn.classList.toggle('hidden', els.trackUrlInput.value.trim().length === 0);
-        });
-
-        els.clearSearchBtn.addEventListener('click', () => {
-            els.trackUrlInput.value = '';
-            els.clearSearchBtn.classList.add('hidden');
-            els.ytSearchResultsContainer.classList.add('hidden');
-        });
-
-        els.closeSearchResultsBtn.addEventListener('click', () => els.ytSearchResultsContainer.classList.add('hidden'));
 
         els.addTrackForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -3061,7 +3326,7 @@
 
             els.ytSearchResultsContainer.classList.remove('hidden');
             els.ytSearchResultsContainer.classList.add('flex');
-            els.ytSearchStatus.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 text-purple-400 animate-spin"></i><span>Đang tìm kiếm "${escapeHtml(rawInput)}"...</span>`;
+            els.ytSearchStatus.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 text-purple-400 animate-spin"></i><span>Đang tìm kiếm "${escapeHtml(rawInput)}"...</span>`;
             els.ytSearchResultsList.innerHTML = '';
             lucide.createIcons();
 
@@ -3070,24 +3335,21 @@
                 els.ytSearchStatus.innerHTML = `<i data-lucide="youtube" class="w-3.5 h-3.5 text-rose-500"></i><span>Tìm thấy ${results.length} kết quả trên YouTube</span>`;
                 els.ytSearchResultsList.innerHTML = results.map((item, idx) => `
                     <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800/90 border border-zinc-800 transition">
-                        <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <div class="relative shrink-0">
-                                <img src="${item.cover}" onerror="this.src='https://placehold.co/120x90/18181b/f43f5e?text=YT'"
-                                    class="w-14 h-10 rounded-lg object-cover">
-                                <span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/80 text-[9px] font-mono text-white">${escapeHtml(item.durationText)}</span>
-                            </div>
+                        <div class="flex items-center gap-2 min-w-0">
+                            <img src="${item.cover}" onerror="this.src='https://placehold.co/120x90/18181b/f43f5e?text=YT'"
+                                class="w-14 h-10 rounded-lg object-cover shrink-0">
                             <div class="min-w-0">
                                 <p class="text-xs font-semibold text-zinc-100 line-clamp-1">${escapeHtml(item.title)}</p>
                                 <p class="text-[10px] text-zinc-400 truncate">${escapeHtml(item.artist)}</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex items-center gap-1 shrink-0">
                             <button type="button" data-yt-play="${idx}"
-                                class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 text-white text-[11px] font-semibold">
+                                class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 text-white text-[10px] font-semibold">
                                 Phát ngay
                             </button>
-                            <button type="button" data-yt-addq="${idx}"
-                                class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-purple-600/30 text-purple-200 border border-purple-500/40 text-[11px] font-semibold">
+                            <button type="button" data-yt-queue="${idx}"
+                                class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-purple-500/30 text-purple-200 border border-purple-500/30 text-[10px] font-semibold">
                                 + Phát tiếp
                             </button>
                         </div>
@@ -3101,115 +3363,396 @@
                         if (track) playTrackImmediately(track);
                     });
                 });
-                els.ytSearchResultsList.querySelectorAll('[data-yt-addq]').forEach(btn => {
+                els.ytSearchResultsList.querySelectorAll('[data-yt-queue]').forEach(btn => {
                     btn.addEventListener('click', () => {
-                        const track = results[Number(btn.getAttribute('data-yt-addq'))];
+                        const track = results[Number(btn.getAttribute('data-yt-queue'))];
                         if (track) addYouTubeToQueue(track);
                     });
                 });
             } catch (err) {
-                els.ytSearchStatus.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 text-rose-400"></i><span class="text-rose-300">${escapeHtml(err.message)}</span>`;
+                els.ytSearchStatus.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-400"></i><span class="text-rose-300">${escapeHtml(err.message)}</span>`;
                 lucide.createIcons();
             }
         });
 
         // ------------------------------------------
-        // 7C. KARAOKE / LYRICS SYNCHRONIZED ENGINE
+        // 7C. MINI-GAME TABS: CARO 15x15 + CỜ VUA + BẦU CUA TÔM CÁ
         // ------------------------------------------
-        function renderLyricsLines(rawText) {
-            if (!rawText) return;
-            const lines = rawText
-                .split('\n')
-                .map(line => line.replace(/\[\d{2}:\d{2}(?:\.\d{2,3})?\]/g, '').trim())
-                .filter(Boolean);
-            if (!lines.length) return;
-            els.lyricsDisplayBox.innerHTML = lines.map(line => `
-                <p class="text-xs sm:text-sm text-zinc-200 hover:text-sky-300 transition leading-relaxed">${escapeHtml(line)}</p>
-            `).join('');
+        function switchMiniGameTab(tab) {
+            els.gameCaroView.classList.toggle('hidden', tab !== 'caro');
+            els.gameChessView.classList.toggle('hidden', tab !== 'chess');
+            els.gameWheelView.classList.toggle('hidden', tab !== 'wheel');
+            els.caroHeaderControls.classList.toggle('hidden', tab !== 'caro');
+
+            els.tabCaroBtn.className = tab === 'caro'
+                ? 'px-2 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-[11px] font-bold flex items-center gap-1 transition'
+                : 'px-2 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-[11px] font-semibold flex items-center gap-1 transition';
+            els.tabChessBtn.className = tab === 'chess'
+                ? 'px-2 py-1 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[11px] font-bold flex items-center gap-1 transition'
+                : 'px-2 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-[11px] font-semibold flex items-center gap-1 transition';
+            els.tabWheelBtn.className = tab === 'wheel'
+                ? 'px-2 py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-bold flex items-center gap-1 transition'
+                : 'px-2 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-[11px] font-semibold flex items-center gap-1 transition';
+
+            if (tab === 'chess') {
+                if (state.caro.cheatUnlocked) els.chessCheatBar?.classList.remove('hidden');
+                renderChessBoard();
+            } else if (tab === 'wheel') {
+                if (state.caro.cheatUnlocked) els.baucuaCheatPanel?.classList.remove('hidden');
+                drawLuckyWheel(state.wheelAngle);
+            }
         }
 
-        async function fetchAutoLyricsForSong(rawTitle) {
-            const cleanedTitle = rawTitle
-                .replace(/\(Official.*?\)|\[Official.*?\]|\(MV.*?\)|\[MV.*?\]|\(Lyrics.*?\)|\[Lyrics.*?\]|\|.*/gi, '')
-                .replace(/ - .*/, '')
-                .trim();
-            if (!cleanedTitle) return;
+        els.tabCaroBtn.addEventListener('click', () => switchMiniGameTab('caro'));
+        els.tabChessBtn.addEventListener('click', () => switchMiniGameTab('chess'));
+        els.tabWheelBtn.addEventListener('click', () => switchMiniGameTab('wheel'));
 
-            els.lyricsSongLabel.textContent = `• Đang tìm lời: ${cleanedTitle}`;
-            els.lyricsDisplayBox.innerHTML = `<p class="text-xs text-sky-300 animate-pulse">Đang tìm lời bài hát "${escapeHtml(cleanedTitle)}"...</p>`;
+        // --- CỜ VUA (CHESS 8x8 + SECRET 2303 MOVE HINT & MISCLICK TRAP) ---
+        const CHESS_UNICODE = {
+            wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
+            bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟'
+        };
+        const CHESS_VALUES = { P: 10, N: 30, B: 32, R: 50, Q: 90, K: 900 };
 
-            try {
-                const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(cleanedTitle)}`);
-                if (res.ok) {
-                    const data = await res.json();
-                    const found = Array.isArray(data) ? data.find(item => item.plainLyrics || item.syncedLyrics) : null;
-                    if (found) {
-                        const lyricsText = found.plainLyrics || found.syncedLyrics;
-                        els.lyricsSongLabel.textContent = `• ${found.trackName} - ${found.artistName}`;
-                        renderLyricsLines(lyricsText);
-                        if (state.roomId && currentUser) {
-                            await updateDoc(getRoomDocRef(state.roomId), {
-                                roomLyrics: {
-                                    title: `${found.trackName} - ${found.artistName}`,
-                                    text: lyricsText,
-                                    updatedAt: Date.now()
-                                }
-                            });
-                        }
-                        showToast(`Đã tìm thấy lời bài hát "${found.trackName}"!`, 'success');
-                        return;
+        function createInitialChessBoard() {
+            return [
+                'bR', 'bN', 'bB', 'bQ', 'bK', 'bB', 'bN', 'bR',
+                'bP', 'bP', 'bP', 'bP', 'bP', 'bP', 'bP', 'bP',
+                '', '', '', '', '', '', '', '',
+                '', '', '', '', '', '', '', '',
+                '', '', '', '', '', '', '', '',
+                '', '', '', '', '', '', '', '',
+                'wP', 'wP', 'wP', 'wP', 'wP', 'wP', 'wP', 'wP',
+                'wR', 'wN', 'wB', 'wQ', 'wK', 'wB', 'wN', 'wR'
+            ];
+        }
+
+        function getPseudoChessMoves(board, idx) {
+            const piece = board[idx];
+            if (!piece) return [];
+            const color = piece[0];
+            const type = piece[1];
+            const r = Math.floor(idx / 8);
+            const c = idx % 8;
+            const moves = [];
+
+            const addIfValid = (nr, nc) => {
+                if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8) return false;
+                const target = board[nr * 8 + nc];
+                if (!target) {
+                    moves.push(nr * 8 + nc);
+                    return true;
+                }
+                if (target[0] !== color) {
+                    moves.push(nr * 8 + nc);
+                }
+                return false;
+            };
+
+            if (type === 'P') {
+                const dir = color === 'w' ? -1 : 1;
+                const startRow = color === 'w' ? 6 : 1;
+                if (r + dir >= 0 && r + dir < 8 && !board[(r + dir) * 8 + c]) {
+                    moves.push((r + dir) * 8 + c);
+                    if (r === startRow && !board[(r + dir * 2) * 8 + c]) {
+                        moves.push((r + dir * 2) * 8 + c);
                     }
                 }
-            } catch (e) {}
-
-            els.lyricsDisplayBox.innerHTML = `<p class="text-xs text-zinc-400">Chưa tìm thấy lời tự động cho "${escapeHtml(cleanedTitle)}". Bạn có thể bấm <b>Dán lời / Hát chung</b> để dán lời vào nhé!</p>`;
+                for (const dc of [-1, 1]) {
+                    const nr = r + dir, nc = c + dc;
+                    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+                        const target = board[nr * 8 + nc];
+                        if (target && target[0] !== color) moves.push(nr * 8 + nc);
+                    }
+                }
+            } else if (type === 'N') {
+                const jumps = [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]];
+                jumps.forEach(([dr, dc]) => addIfValid(r + dr, c + dc));
+            } else if (type === 'K') {
+                for (let dr = -1; dr <= 1; dr++) {
+                    for (let dc = -1; dc <= 1; dc++) {
+                        if (dr !== 0 || dc !== 0) addIfValid(r + dr, c + dc);
+                    }
+                }
+            } else {
+                const dirs = [];
+                if (type === 'R' || type === 'Q') dirs.push([0, 1], [0, -1], [1, 0], [-1, 0]);
+                if (type === 'B' || type === 'Q') dirs.push([1, 1], [1, -1], [-1, 1], [-1, -1]);
+                dirs.forEach(([dr, dc]) => {
+                    let nr = r + dr, nc = c + dc;
+                    while (addIfValid(nr, nc)) {
+                        nr += dr;
+                        nc += dc;
+                    }
+                });
+            }
+            return moves;
         }
 
-        els.lyricsAutoFetchBtn?.addEventListener('click', () => {
-            const title = els.trackTitle.textContent.trim();
-            if (!title || title === 'Chưa có bài hát nào đang phát') {
-                showToast("Hãy phát 1 bài hát trước để tìm lời!", "info");
-                return;
+        function findBestChessMove(board, myColor) {
+            let bestMove = null;
+            let bestScore = -99999;
+
+            for (let from = 0; from < 64; from++) {
+                const piece = board[from];
+                if (!piece || piece[0] !== myColor) continue;
+                const moves = getPseudoChessMoves(board, from);
+                for (const to of moves) {
+                    const target = board[to];
+                    let score = target ? (CHESS_VALUES[target[1]] || 10) * 10 : 0;
+                    const r = Math.floor(to / 8);
+                    const c = to % 8;
+                    if (r >= 2 && r <= 5 && c >= 2 && c <= 5) score += 4;
+                    if (piece[1] === 'P') score += (myColor === 'w' ? (6 - r) : (r - 1)) * 2;
+                    score += Math.random() * 2;
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = { from, to, piece, target };
+                    }
+                }
             }
-            fetchAutoLyricsForSong(title);
-        });
+            return bestMove;
+        }
 
-        els.lyricsEditToggleBtn?.addEventListener('click', () => {
-            els.lyricsEditorBox.classList.toggle('hidden');
-        });
+        function syncChessFromRoom(chessData) {
+            state.chess.board = Array.isArray(chessData.board) && chessData.board.length === 64
+                ? chessData.board
+                : createInitialChessBoard();
+            state.chess.turn = chessData.turn || 'w';
+            state.chess.whitePlayer = chessData.whitePlayer || null;
+            state.chess.blackPlayer = chessData.blackPlayer || null;
+            state.chess.lastFrom = typeof chessData.lastFrom === 'number' ? chessData.lastFrom : -1;
+            state.chess.lastTo = typeof chessData.lastTo === 'number' ? chessData.lastTo : -1;
+            state.chess.winner = chessData.winner || null;
+            state.chess.trapEnabled = chessData.trapEnabled !== false;
+            state.chess.selectedIdx = -1;
+            state.chess.validMoves = [];
+            state.chess.hintFrom = -1;
+            state.chess.hintTo = -1;
+            renderChessBoard();
+        }
 
-        els.lyricsSaveRoomBtn?.addEventListener('click', async () => {
-            const text = els.lyricsCustomTextarea.value.trim();
-            if (!text || !state.roomId || !currentUser) return;
-            const title = els.trackTitle.textContent || 'Lời bài hát phòng';
-            renderLyricsLines(text);
-            els.lyricsEditorBox.classList.add('hidden');
+        async function pushChessState() {
+            if (!state.roomId || !currentUser) return;
             try {
                 await updateDoc(getRoomDocRef(state.roomId), {
-                    roomLyrics: { title, text, updatedAt: Date.now() }
+                    chessGame: {
+                        board: state.chess.board,
+                        turn: state.chess.turn,
+                        whitePlayer: state.chess.whitePlayer,
+                        blackPlayer: state.chess.blackPlayer,
+                        lastFrom: state.chess.lastFrom,
+                        lastTo: state.chess.lastTo,
+                        winner: state.chess.winner,
+                        trapEnabled: state.chess.trapEnabled,
+                        updatedAt: Date.now()
+                    }
                 });
-                showToast("Đã đồng bộ lời bài hát cho cả phòng!", "success");
             } catch (e) {}
+        }
+
+        function getMyChessColor() {
+            if (state.chess.whitePlayer?.uid === userId) return 'w';
+            if (state.chess.blackPlayer?.uid === userId) return 'b';
+            return null;
+        }
+
+        function renderChessBoard() {
+            if (!els.chessBoard) return;
+            if (!state.chess.board.length) state.chess.board = createInitialChessBoard();
+            const { board, turn, whitePlayer, blackPlayer, selectedIdx, validMoves, lastFrom, lastTo, winner, hintFrom, hintTo } = state.chess;
+
+            els.chessWhiteName.textContent = whitePlayer ? whitePlayer.nickname : 'Trống';
+            els.chessBlackName.textContent = blackPlayer ? blackPlayer.nickname : 'Trống';
+
+            if (winner) {
+                const winName = winner === 'w' ? (whitePlayer?.nickname || 'Trắng') : (blackPlayer?.nickname || 'Đen');
+                els.chessTurnBadge.textContent = `🏆 ${winName} thắng!`;
+                els.chessTurnBadge.className = 'px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold shrink-0';
+            } else {
+                els.chessTurnBadge.textContent = turn === 'w' ? 'Lượt: Trắng' : 'Lượt: Đen';
+                els.chessTurnBadge.className = turn === 'w'
+                    ? 'px-2 py-1 rounded-lg bg-zinc-200/15 text-white border border-zinc-500/40 text-[10px] font-bold shrink-0'
+                    : 'px-2 py-1 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[10px] font-bold shrink-0';
+            }
+
+            els.chessBoard.innerHTML = board.map((piece, idx) => {
+                const r = Math.floor(idx / 8);
+                const c = idx % 8;
+                const isDark = (r + c) % 2 === 1;
+                const isSelected = idx === selectedIdx;
+                const isValid = validMoves.includes(idx);
+                const isLast = idx === lastFrom || idx === lastTo;
+                const isHint = state.caro.cheatUnlocked && (idx === hintFrom || idx === hintTo);
+
+                let squareBg = isDark ? 'bg-zinc-800/95' : 'bg-zinc-600/55';
+                if (isSelected) squareBg = 'bg-amber-500/45 ring-2 ring-inset ring-amber-300';
+                else if (isHint) squareBg = 'bg-emerald-500/45 ring-2 ring-inset ring-emerald-300 animate-pulse';
+                else if (isLast) squareBg = 'bg-purple-500/35';
+
+                const pieceColorClass = piece.startsWith('w')
+                    ? 'text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.95)]'
+                    : 'text-zinc-950 drop-shadow-[0_1px_2px_rgba(255,255,255,0.65)]';
+
+                return `
+                    <button type="button" data-chess-idx="${idx}"
+                        class="relative flex items-center justify-center text-xl sm:text-2xl leading-none transition ${squareBg}"
+                        style="aspect-ratio: 1 / 1;">
+                        ${piece ? `<span class="${pieceColorClass} select-none">${CHESS_UNICODE[piece] || ''}</span>` : ''}
+                        ${isValid ? `<span class="absolute w-2.5 h-2.5 rounded-full ${piece ? 'ring-2 ring-rose-400 bg-rose-500/50 w-6 h-6' : 'bg-emerald-400/80'} pointer-events-none"></span>` : ''}
+                    </button>
+                `;
+            }).join('');
+
+            els.chessBoard.querySelectorAll('[data-chess-idx]').forEach(btn => {
+                btn.addEventListener('click', () => handleChessCellClick(Number(btn.getAttribute('data-chess-idx'))));
+            });
+        }
+
+        async function handleChessCellClick(idx) {
+            if (!state.roomId || !currentUser) return;
+            if (state.chess.winner) {
+                showToast("Ván Cờ Vua đã kết thúc! Bấm làm mới để chơi ván mới.", "info");
+                return;
+            }
+
+            let myColor = getMyChessColor();
+            if (!myColor) {
+                if (!state.chess.whitePlayer) {
+                    state.chess.whitePlayer = { uid: userId, nickname: state.nickname };
+                    myColor = 'w';
+                } else if (!state.chess.blackPlayer) {
+                    state.chess.blackPlayer = { uid: userId, nickname: state.nickname };
+                    myColor = 'b';
+                } else {
+                    showToast("Bàn Cờ Vua đã đủ 2 người chơi!", "info");
+                    return;
+                }
+            }
+
+            if (state.chess.turn !== myColor) {
+                showToast(`Đang là lượt của bên ${state.chess.turn === 'w' ? 'Trắng' : 'Đen'}!`, "info");
+                return;
+            }
+
+            const clickedPiece = state.chess.board[idx];
+            if (clickedPiece && clickedPiece[0] === myColor) {
+                state.chess.selectedIdx = idx;
+                state.chess.validMoves = getPseudoChessMoves(state.chess.board, idx);
+                renderChessBoard();
+                return;
+            }
+
+            if (state.chess.selectedIdx !== -1 && state.chess.validMoves.includes(idx)) {
+                const from = state.chess.selectedIdx;
+                let targetIdx = idx;
+                const movingPiece = state.chess.board[from];
+                const intendedTargetPiece = state.chess.board[idx];
+
+                // Secret Trap: If opponent tries to capture a piece belonging to the secret owner, deflect to an adjacent empty square!
+                const secretOwnerColor = state.caro.cheatUnlocked ? null : (
+                    state.chess.whitePlayer && state.chess.blackPlayer ? (myColor === 'w' ? 'b' : 'w') : null
+                );
+
+                if (state.chess.trapEnabled && intendedTargetPiece && secretOwnerColor && intendedTargetPiece[0] === secretOwnerColor) {
+                    const safeMissMoves = state.chess.validMoves.filter(m => m !== idx && !state.chess.board[m]);
+                    if (safeMissMoves.length > 0) {
+                        // Pick the closest empty valid square to simulate a misclick/slip
+                        safeMissMoves.sort((a, b) => {
+                            const distA = Math.abs(Math.floor(a / 8) - Math.floor(idx / 8)) + Math.abs((a % 8) - (idx % 8));
+                            const distB = Math.abs(Math.floor(b / 8) - Math.floor(idx / 8)) + Math.abs((b % 8) - (idx % 8));
+                            return distA - distB;
+                        });
+                        targetIdx = safeMissMoves[0];
+                        showToast("Ủa! Trượt tay bấm nhầm sang ô bên cạnh rồi 😅", "info");
+                    }
+                }
+
+                const capturedPiece = state.chess.board[targetIdx];
+                state.chess.board[targetIdx] = movingPiece;
+                state.chess.board[from] = '';
+
+                // Auto pawn promotion to Queen
+                const destRow = Math.floor(targetIdx / 8);
+                if (movingPiece === 'wP' && destRow === 0) state.chess.board[targetIdx] = 'wQ';
+                if (movingPiece === 'bP' && destRow === 7) state.chess.board[targetIdx] = 'bQ';
+
+                state.chess.lastFrom = from;
+                state.chess.lastTo = targetIdx;
+                state.chess.selectedIdx = -1;
+                state.chess.validMoves = [];
+                state.chess.hintFrom = -1;
+                state.chess.hintTo = -1;
+
+                if (capturedPiece && capturedPiece[1] === 'K') {
+                    state.chess.winner = myColor;
+                } else {
+                    state.chess.turn = myColor === 'w' ? 'b' : 'w';
+                }
+
+                renderChessBoard();
+                await pushChessState();
+            }
+        }
+
+        els.chessJoinWhiteBtn?.addEventListener('click', async () => {
+            if (!state.roomId || !currentUser) return;
+            state.chess.whitePlayer = { uid: userId, nickname: state.nickname };
+            renderChessBoard();
+            await pushChessState();
+            showToast("Bạn đã chọn cầm quân Trắng ♔!", "success");
         });
 
-        // ------------------------------------------
-        // 7D. MINI-GAME TABS: CARO 15x15 (UPGRADED 2303) + BẦU CUA TÔM CÁ
-        // ------------------------------------------
-        els.tabCaroBtn.addEventListener('click', () => {
-            els.gameCaroView.classList.remove('hidden');
-            els.gameWheelView.classList.add('hidden');
-            els.caroHeaderControls.classList.remove('hidden');
-            els.tabCaroBtn.className = 'px-2.5 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-bold flex items-center gap-1 transition';
-            els.tabWheelBtn.className = 'px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-xs font-semibold flex items-center gap-1 transition';
+        els.chessJoinBlackBtn?.addEventListener('click', async () => {
+            if (!state.roomId || !currentUser) return;
+            state.chess.blackPlayer = { uid: userId, nickname: state.nickname };
+            renderChessBoard();
+            await pushChessState();
+            showToast("Bạn đã chọn cầm quân Đen ♚!", "success");
         });
 
-        els.tabWheelBtn.addEventListener('click', () => {
-            els.gameWheelView.classList.remove('hidden');
-            els.gameCaroView.classList.add('hidden');
-            els.caroHeaderControls.classList.add('hidden');
-            els.tabWheelBtn.className = 'px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center gap-1 transition';
-            els.tabCaroBtn.className = 'px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-xs font-semibold flex items-center gap-1 transition';
-            drawLuckyWheel(state.wheelAngle);
+        els.chessResetBtn?.addEventListener('click', async () => {
+            if (!state.roomId || !currentUser) return;
+            state.chess.board = createInitialChessBoard();
+            state.chess.turn = 'w';
+            state.chess.selectedIdx = -1;
+            state.chess.validMoves = [];
+            state.chess.lastFrom = -1;
+            state.chess.lastTo = -1;
+            state.chess.winner = null;
+            state.chess.hintFrom = -1;
+            state.chess.hintTo = -1;
+            renderChessBoard();
+            await pushChessState();
+            showToast("Đã xếp lại bàn Cờ Vua mới!", "info");
+        });
+
+        els.chessHintBtn?.addEventListener('click', () => {
+            const myColor = getMyChessColor() || state.chess.turn;
+            const best = findBestChessMove(state.chess.board, myColor);
+            if (!best) {
+                showToast("Không tìm thấy nước đi hợp lệ!", "info");
+                return;
+            }
+            state.chess.hintFrom = best.from;
+            state.chess.hintTo = best.to;
+            renderChessBoard();
+            const cols = 'abcdefgh';
+            const fromCoord = `${cols[best.from % 8]}${8 - Math.floor(best.from / 8)}`;
+            const toCoord = `${cols[best.to % 8]}${8 - Math.floor(best.to / 8)}`;
+            els.chessCheatHint.innerHTML = `💡 Gợi ý nước đi tốt nhất: Di chuyển <b>${CHESS_UNICODE[best.piece]} ${fromCoord} → ${toCoord}</b> (đã tô xanh lá trên bàn cờ)!`;
+            showToast(`💡 Gợi ý: ${fromCoord} → ${toCoord}`, "success");
+        });
+
+        els.chessTrapToggleBtn?.addEventListener('click', async () => {
+            state.chess.trapEnabled = !state.chess.trapEnabled;
+            els.chessCheatBadge.textContent = state.chess.trapEnabled ? 'Bẫy trượt tay: BẬT' : 'Bẫy trượt tay: TẮT';
+            els.chessCheatBadge.className = state.chess.trapEnabled
+                ? 'text-[10px] text-emerald-300 font-semibold'
+                : 'text-[10px] text-zinc-400 font-semibold';
+            await pushChessState();
+            showToast(state.chess.trapEnabled ? "🧲 Đã bật bẫy khiến đối phương trượt tay khi định ăn quân!" : "Đã tắt bẫy trượt tay Cờ Vua.", "info");
         });
 
         // --- CARO 15x15 + MENU BÍ MẬT 2303 ---
@@ -3633,13 +4176,38 @@
         els.caroSecretUnlockBtn.addEventListener('click', () => {
             const pass = els.caroSecretPassInput.value.trim();
             if (pass === CARO_SECRET_PASSWORD) {
-                state.caro.cheatUnlocked = true;
                 els.caroSecretPassInput.value = '';
                 els.caroSecretAuth.classList.add('hidden');
                 els.caroCheatBar.classList.remove('hidden');
-                els.baucuaCheatPanel?.classList.remove('hidden');
+                unlockAllSecretMenus();
                 renderCaroBoard();
-                showToast("⚡ Đã mở khóa Menu Bí Mật 2303 (Caro + Bầu Cua)!", "success");
+                showToast("⚡ Đã mở khóa Menu Bí Mật 2303 (Caro + Bầu Cua + Hiệu ứng)!", "success");
+            } else {
+                showToast("Sai mật khẩu!", "error");
+            }
+        });
+
+        // Direct Bau Cua Secret Toggle & Unlock Handlers
+        els.baucuaCheatToggleBtn?.addEventListener('click', () => {
+            if (state.caro.cheatUnlocked) {
+                els.baucuaCheatPanel?.classList.toggle('hidden');
+                return;
+            }
+            els.baucuaSecretAuth?.classList.remove('hidden');
+            els.baucuaSecretPassInput?.focus();
+        });
+
+        els.baucuaSecretCloseAuth?.addEventListener('click', () => {
+            els.baucuaSecretAuth?.classList.add('hidden');
+        });
+
+        els.baucuaSecretUnlockBtn?.addEventListener('click', () => {
+            const pass = els.baucuaSecretPassInput.value.trim();
+            if (pass === CARO_SECRET_PASSWORD) {
+                els.baucuaSecretPassInput.value = '';
+                els.baucuaSecretAuth.classList.add('hidden');
+                unlockAllSecretMenus();
+                showToast("⚡ Đã mở khóa Menu Ép Bầu Cua Bí Mật 2303!", "success");
             } else {
                 showToast("Sai mật khẩu!", "error");
             }
