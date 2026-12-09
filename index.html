@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NgheNhacNao SuperGa — Nghe Nhạc Chung YouTube & SoundCloud</title>
+    <!-- Preconnect for Instant YouTube & SoundCloud Loading on Mobile -->
+    <link rel="preconnect" href="https://www.youtube.com">
+    <link rel="preconnect" href="https://s.ytimg.com">
+    <link rel="preconnect" href="https://w.soundcloud.com">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -184,16 +188,6 @@
             z-index: 20;
             animation: rainSplash 0.7s ease-out infinite;
         }
-        .rain-drop {
-            position: fixed;
-            top: 0;
-            width: 1px;
-            height: 45px;
-            background: linear-gradient(to bottom, transparent, rgba(56, 189, 248, 0.6));
-            pointer-events: none;
-            z-index: 1;
-            animation: rainFall linear infinite;
-        }
 
         /* Noel Snow & Santa Sleigh Animation */
         @keyframes snowFall {
@@ -356,7 +350,6 @@
             <path d="M-10 15 Q 75 45, 135 125 T 215 190" stroke="#5c2d16" stroke-width="6" stroke-linecap="round"/>
             <path d="M55 42 Q 115 28, 175 48" stroke="#5c2d16" stroke-width="4" stroke-linecap="round"/>
             <path d="M95 82 Q 80 140, 105 195" stroke="#5c2d16" stroke-width="3.5" stroke-linecap="round"/>
-            <!-- Hoa Đào 5 cánh hồng -->
             <g transform="translate(135, 125)">
                 <circle cx="0" cy="-10" r="8" fill="#f472b6"/><circle cx="9.5" cy="-3" r="8" fill="#fb7185"/>
                 <circle cx="6" cy="8" r="8" fill="#f472b6"/><circle cx="-6" cy="8" r="8" fill="#fb7185"/>
@@ -389,7 +382,6 @@
             <path d="M250 15 Q 165 45, 105 125 T 25 190" stroke="#5c2d16" stroke-width="6" stroke-linecap="round"/>
             <path d="M185 42 Q 125 28, 65 48" stroke="#5c2d16" stroke-width="4" stroke-linecap="round"/>
             <path d="M145 82 Q 160 140, 135 195" stroke="#5c2d16" stroke-width="3.5" stroke-linecap="round"/>
-            <!-- Hoa Mai 5 cánh vàng rực -->
             <g transform="translate(105, 125)">
                 <circle cx="0" cy="-10" r="8" fill="#facc15"/><circle cx="9.5" cy="-3" r="8" fill="#eab308"/>
                 <circle cx="6" cy="8" r="8" fill="#facc15"/><circle cx="-6" cy="8" r="8" fill="#eab308"/>
@@ -545,7 +537,7 @@
                 </div>
             </div>
 
-            <!-- Theme Switcher (Free Colors + Hidden Password-Locked Weather/Festive Effects) & Room Invite Code -->
+            <!-- Theme Switcher & Room Invite Code -->
             <div class="flex items-center flex-wrap gap-2 sm:gap-2.5">
                 <div class="flex items-center flex-wrap gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-950/95 border border-zinc-800" title="Đổi màu giao diện (Đồng bộ cả phòng)">
                     <span class="text-[10px] text-zinc-400 font-semibold hidden sm:inline mr-0.5">Màu nền:</span>
@@ -562,7 +554,6 @@
                     <button type="button" data-theme="obsidian" title="Vàng Đồng Đen Huyền Bí"
                         class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-amber-700 to-stone-900 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
                     <span class="w-px h-3.5 bg-zinc-800 mx-0.5"></span>
-                    <!-- Hidden-Trigger Weather & Festive Themes -->
                     <button type="button" data-theme="rain" data-locked-theme="true" title="🌧️ Mưa Rơi Lofi"
                         class="theme-btn px-1.5 py-0.5 rounded-full bg-gradient-to-r from-sky-700 to-indigo-800 text-[10px] leading-none opacity-60 hover:opacity-100 transition transform hover:scale-110">
                         🌧️
@@ -632,13 +623,13 @@
                         </button>
                     </div>
 
-                    <!-- Autoplay Unblock Banner -->
-                    <div id="autoplay-banner" class="hidden p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-between gap-2">
-                        <span class="text-xs text-amber-200 flex items-center gap-1.5">
-                            <i data-lucide="volume-x" class="w-4 h-4 text-amber-400 shrink-0"></i>
-                            <span>Trình duyệt đang tắt tiếng. Nhấn để bật âm thanh!</span>
+                    <!-- Autoplay Unblock Banner (Instant Mobile / Samsung Internet Audio Unlocker) -->
+                    <div id="autoplay-banner" class="hidden p-2.5 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-between gap-2 animate-pulse">
+                        <span class="text-xs text-amber-100 font-medium flex items-center gap-1.5">
+                            <i data-lucide="volume-x" class="w-4 h-4 text-amber-300 shrink-0"></i>
+                            <span>Samsung Internet đang tắt tiếng tự động. Chạm để bật tiếng ngay!</span>
                         </span>
-                        <button id="enable-audio-btn" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs shrink-0">
+                        <button id="enable-audio-btn" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-extrabold text-xs shrink-0 shadow">
                             Bật Âm Thanh
                         </button>
                     </div>
@@ -895,12 +886,12 @@
             </div>
         </section>
 
-        <!-- BOTTOM ROW: Mini-Game Hub (Caro 15x15 + Bầu Cua Tôm Cá) & Listeners + Chat -->
+        <!-- BOTTOM ROW: Mini-Game Hub (Caro 15x15 + Cờ Vua + Bầu Cua Tôm Cá) & Listeners + Chat -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
             <!-- Mini-Game Hub Panel (5 cols) -->
             <section class="lg:col-span-5 glass-card rounded-3xl p-4 relative overflow-hidden">
-                <!-- Game Mode Switch Tabs (3 Tabs: Caro 15x15, Cờ Vua, Bầu Cua) -->
+                <!-- Game Mode Switch Tabs -->
                 <div class="flex items-center justify-between gap-1.5 pb-2.5 border-b border-zinc-800/80 flex-wrap">
                     <div class="flex items-center gap-1 flex-wrap">
                         <button id="tab-caro-btn" type="button"
@@ -918,7 +909,6 @@
                             <i data-lucide="disc" class="w-3 h-3 text-amber-400"></i>
                             <span>Bầu Cua</span>
                         </button>
-                        <!-- Secret Cheat Trigger (Double-click) -->
                         <span id="caro-secret-trigger" title="Phiên bản"
                             class="text-[10px] font-mono text-zinc-600 hover:text-zinc-400 cursor-pointer select-none px-1 py-0.5 rounded">
                             v2.0
@@ -938,7 +928,6 @@
 
                 <!-- GAME 1: CARO 15x15 VIEW -->
                 <div id="game-caro-view">
-                    <!-- Player Roles Bar -->
                     <div class="mt-2.5 flex items-center justify-between gap-2 text-xs">
                         <button id="caro-join-x-btn" type="button"
                             class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-rose-500/30 text-left flex items-center justify-between transition">
@@ -952,7 +941,7 @@
                         </button>
                     </div>
 
-                    <!-- Secret Password Prompt (Hidden by default) -->
+                    <!-- Secret Password Prompt -->
                     <div id="caro-secret-auth" class="hidden mt-2.5 p-2.5 rounded-xl bg-zinc-950/95 border border-amber-500/40 flex items-center gap-2">
                         <input type="password" id="caro-secret-pass-input" placeholder="Nhập mật khẩu bí mật..."
                             class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
@@ -963,7 +952,7 @@
                         <button id="caro-secret-close-auth" type="button" class="text-zinc-400 hover:text-white px-1 text-xs">✕</button>
                     </div>
 
-                    <!-- Upgraded Secret Cheat Toolbar (Only visible to you after unlocking 2303) -->
+                    <!-- Secret Cheat Toolbar -->
                     <div id="caro-cheat-bar" class="hidden mt-2.5 p-2.5 rounded-xl bg-gradient-to-r from-amber-950/80 via-purple-950/80 to-zinc-900 border border-amber-500/40 space-y-2">
                         <div class="flex items-center justify-between text-[11px]">
                             <span class="font-bold text-amber-300 flex items-center gap-1">
@@ -1000,7 +989,7 @@
                         <p id="caro-cheat-hint" class="text-[10px] text-amber-200/85">Tự động báo đỏ khi sắp thua • Tự động tạo hiệu ứng lag nhẹ xóa dấu vết khi dời/đổi quân!</p>
                     </div>
 
-                    <!-- 15x15 Caro Board Grid + Fake-Lag Trace Eraser Overlay -->
+                    <!-- 15x15 Caro Board Grid -->
                     <div class="mt-3 flex justify-center relative">
                         <div id="caro-fakelag-overlay" class="hidden absolute inset-0 z-20 rounded-xl bg-zinc-950/85 backdrop-blur-sm flex flex-col items-center justify-center gap-1.5 text-xs text-amber-300 font-semibold">
                             <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-amber-400"></i>
@@ -1012,7 +1001,7 @@
                     </div>
                 </div>
 
-                <!-- GAME 2: CỜ VUA (CHESS 8x8 WITH SECRET 2303 HINTS & FAKE MISCLICK TRAP) -->
+                <!-- GAME 2: CỜ VUA -->
                 <div id="game-chess-view" class="hidden mt-2.5 space-y-2.5">
                     <div class="flex items-center justify-between gap-2 text-xs">
                         <button id="chess-join-white-btn" type="button"
@@ -1034,7 +1023,6 @@
                         </button>
                     </div>
 
-                    <!-- Secret Chess Cheat Bar (Only visible after unlocking 2303) -->
                     <div id="chess-cheat-bar" class="hidden p-2.5 rounded-xl bg-gradient-to-r from-purple-950/85 via-amber-950/80 to-zinc-900 border border-amber-500/45 space-y-2">
                         <div class="flex items-center justify-between text-[11px]">
                             <span class="font-bold text-amber-300">⚡ Bí Kíp Cờ Vua (2303)</span>
@@ -1053,7 +1041,6 @@
                         <p id="chess-cheat-hint" class="text-[10px] text-amber-200/85">Tự động làm đối phương ấn trượt sang ô bên cạnh khi định ăn quân của bạn!</p>
                     </div>
 
-                    <!-- 8x8 Chess Board Grid -->
                     <div class="flex justify-center">
                         <div id="chess-board" class="grid border-2 border-zinc-700 rounded-xl overflow-hidden shadow-inner select-none"
                             style="grid-template-columns: repeat(8, minmax(0, 1fr)); width: 100%; max-width: 344px; aspect-ratio: 1 / 1;">
@@ -1061,7 +1048,7 @@
                     </div>
                 </div>
 
-                <!-- GAME 3: BẦU CUA TÔM CÁ (WITH SECRET 2303 RIGGING) -->
+                <!-- GAME 3: BẦU CUA TÔM CÁ -->
                 <div id="game-wheel-view" class="hidden mt-3 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
@@ -1075,7 +1062,6 @@
                         </div>
                     </div>
 
-                    <!-- Secret Bau Cua Password Prompt (Direct inside Bau Cua tab) -->
                     <div id="baucua-secret-auth" class="hidden p-2.5 rounded-xl bg-zinc-950/95 border border-amber-500/40 flex items-center gap-2">
                         <input type="password" id="baucua-secret-pass-input" placeholder="Nhập mật khẩu bí mật..."
                             class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
@@ -1086,7 +1072,6 @@
                         <button id="baucua-secret-close-auth" type="button" class="text-zinc-400 hover:text-white px-1 text-xs">✕</button>
                     </div>
 
-                    <!-- Secret Bau Cua Cheat Panel (Only visible after unlocking 2303) -->
                     <div id="baucua-cheat-panel" class="hidden p-2.5 rounded-xl bg-gradient-to-r from-amber-950/85 via-rose-950/80 to-zinc-900 border border-amber-500/45 space-y-2">
                         <div class="flex items-center justify-between text-[11px]">
                             <span class="font-bold text-amber-300">⚡ Điều Khiển Bầu Cua Bí Mật (2303)</span>
@@ -1103,7 +1088,6 @@
                         <p id="baucua-cheat-status" class="text-[10px] text-amber-200/85">Chế độ hiện tại: Ngẫu nhiên (Bấm chọn con muốn ép ra ở lượt quay tới!)</p>
                     </div>
 
-                    <!-- Wheel Canvas & Pointer -->
                     <div class="relative flex flex-col items-center justify-center py-2">
                         <div class="text-amber-400 text-lg font-black leading-none mb-1 drop-shadow">▼</div>
                         <canvas id="lucky-wheel-canvas" width="250" height="250" class="rounded-full shadow-[0_0_25px_rgba(245,158,11,0.25)] border-4 border-zinc-800"></canvas>
@@ -1113,7 +1097,6 @@
                         </button>
                     </div>
 
-                    <!-- Last Spin Result Banner -->
                     <div id="wheel-result-box" class="p-2.5 rounded-xl bg-zinc-900/90 border border-amber-500/30 text-center text-xs text-zinc-300">
                         Bấm <b>Quay Bầu Cua</b> để lắc đồng bộ cùng cả phòng!
                     </div>
@@ -1122,7 +1105,6 @@
 
             <!-- Right Bottom Column: Online Listeners + Live Chat (7 cols) -->
             <div class="lg:col-span-7 flex flex-col gap-4">
-                <!-- Active Listeners Panel -->
                 <section class="glass-card rounded-3xl p-4 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="font-bold text-xs uppercase tracking-wider text-zinc-300 flex items-center gap-2">
@@ -1135,11 +1117,9 @@
                     </div>
 
                     <div id="listeners-list" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
-                        <!-- Listeners pills rendered here -->
                     </div>
                 </section>
 
-                <!-- Live Room Chat -->
                 <section class="glass-card rounded-3xl p-4 flex flex-col h-[310px]">
                     <div class="flex items-center justify-between pb-2.5 border-b border-zinc-800/80">
                         <h3 class="font-bold text-sm text-white flex items-center gap-2">
@@ -1149,14 +1129,12 @@
                         <span class="text-[11px] text-zinc-500">Thời gian thực</span>
                     </div>
 
-                    <!-- Chat Messages Feed -->
                     <div id="chat-messages" class="flex-1 overflow-y-auto py-2.5 space-y-2 pr-1">
                         <div class="text-center text-xs text-zinc-500 py-4">
                             Chào mừng đến phòng nghe nhạc! Hãy gửi lời chào nhé 👋
                         </div>
                     </div>
 
-                    <!-- Chat Input Box -->
                     <form id="chat-form" class="pt-2.5 border-t border-zinc-800/80 flex gap-2">
                         <input type="text" id="chat-input" maxlength="300" autocomplete="off" placeholder="Nhập tin nhắn..."
                             class="flex-1 bg-zinc-900/90 border border-zinc-700/80 focus:border-purple-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-zinc-500 outline-none">
@@ -1305,6 +1283,8 @@
             progressTimer: null,
             ytPlayer: null,
             ytReady: false,
+            ytInitializing: false,
+            ytBurstKickTimer: null,
             scWidget: null,
             scReady: false,
             scCurrentUrl: "https://soundcloud.com/chillhopdotcom/sets/lofi-hip-hop-beats",
@@ -1322,6 +1302,7 @@
             isMuted: false,
             wakeLock: null,
             bgKeepAliveStarted: false,
+            userGestureUnlocked: false,
             effectsUnlocked: false,
             currentTheme: 'cyberpunk',
             lastFakeLagAt: 0,
@@ -1542,7 +1523,6 @@
                 btn.classList.toggle('opacity-60', !isActive && isLocked);
             });
 
-            // 1. Rain Effect
             if (themeName === 'rain') {
                 els.rainLayer.classList.remove('hidden');
                 if (!els.rainLayer.children.length) {
@@ -1569,7 +1549,6 @@
                 els.rainLayer.classList.add('hidden');
             }
 
-            // 2. Noon Sunlight Effect (Ánh Nắng Buổi Trưa)
             if (themeName === 'noon') {
                 els.noonLayer.classList.remove('hidden');
                 if (els.noonMotesContainer && !els.noonMotesContainer.children.length) {
@@ -1590,7 +1569,6 @@
                 els.noonLayer.classList.add('hidden');
             }
 
-            // 3. Noel Snow & Santa Claus + Reindeer Effect
             if (themeName === 'noel') {
                 els.noelLayer.classList.remove('hidden');
                 if (els.noelSnowContainer && !els.noelSnowContainer.children.length) {
@@ -1610,7 +1588,6 @@
                 els.noelLayer.classList.add('hidden');
             }
 
-            // 4. Tet Hoa Mai & Hoa Dao Petals Effect
             if (themeName === 'tet') {
                 els.tetLayer.classList.remove('hidden');
                 if (els.tetPetalsContainer && !els.tetPetalsContainer.children.length) {
@@ -1693,6 +1670,51 @@
                     } catch (e) {}
                 }
             });
+        });
+
+        // ------------------------------------------
+        // SAMSUNG INTERNET / MOBILE INSTANT MEDIA UNLOCKER
+        // ------------------------------------------
+        function unlockMobileMediaSession() {
+            state.userGestureUnlocked = true;
+            startBackgroundAudioKeepAlive();
+            if (state.ytReady && state.ytPlayer) {
+                try {
+                    if (!state.isMuted) {
+                        state.ytPlayer.unMute();
+                        state.ytPlayer.setVolume(state.localVolume);
+                    }
+                    if (state.roomData?.isPlaying) {
+                        state.ytPlayer.playVideo();
+                    }
+                    els.autoplayBanner.classList.add('hidden');
+                } catch (e) {}
+            }
+            if (state.scReady && state.scWidget && state.roomData?.soundCloudTrack?.isPlaying) {
+                try {
+                    state.scWidget.setVolume(state.isMuted ? 0 : state.localVolume);
+                    state.scWidget.play();
+                } catch (e) {}
+            }
+        }
+
+        // Capture the very first touch or click anywhere on the page (critical for Samsung Internet)
+        ['touchstart', 'pointerdown', 'click'].forEach(evtName => {
+            document.addEventListener(evtName, () => {
+                if (!state.userGestureUnlocked) {
+                    unlockMobileMediaSession();
+                } else if (state.roomData?.isPlaying && state.ytReady && state.ytPlayer) {
+                    const pState = state.ytPlayer.getPlayerState ? state.ytPlayer.getPlayerState() : -1;
+                    if (pState !== YT.PlayerState.PLAYING && pState !== YT.PlayerState.BUFFERING) {
+                        if (!state.isMuted) state.ytPlayer.unMute();
+                        state.ytPlayer.playVideo();
+                    } else if (state.ytPlayer.isMuted && state.ytPlayer.isMuted() && !state.isMuted) {
+                        state.ytPlayer.unMute();
+                        state.ytPlayer.setVolume(state.localVolume);
+                        els.autoplayBanner.classList.add('hidden');
+                    }
+                }
+            }, { passive: true });
         });
 
         function startBackgroundAudioKeepAlive() {
@@ -1999,14 +2021,60 @@
         }
 
         // ------------------------------------------
-        // 4. YOUTUBE IFRAME PLAYER ENGINE
+        // 4. YOUTUBE IFRAME PLAYER ENGINE (SAMSUNG INTERNET INSTANT PLAY FIX)
         // ------------------------------------------
+        function forceImmediateYouTubeKickstart() {
+            clearInterval(state.ytBurstKickTimer);
+            let attempts = 0;
+            state.ytBurstKickTimer = setInterval(() => {
+                attempts++;
+                if (!state.roomData || !state.roomData.isPlaying || attempts > 16) {
+                    clearInterval(state.ytBurstKickTimer);
+                    return;
+                }
+                if (!state.ytReady || !state.ytPlayer) return;
+
+                const pState = state.ytPlayer.getPlayerState ? state.ytPlayer.getPlayerState() : -1;
+                if (pState === YT.PlayerState.PLAYING) {
+                    clearInterval(state.ytBurstKickTimer);
+                    if (state.ytPlayer.isMuted && state.ytPlayer.isMuted() && !state.isMuted) {
+                        // Try unmuting immediately if user gesture already occurred
+                        if (state.userGestureUnlocked) {
+                            state.ytPlayer.unMute();
+                            state.ytPlayer.setVolume(state.localVolume);
+                        }
+                        setTimeout(() => {
+                            if (state.ytPlayer.isMuted && state.ytPlayer.isMuted() && !state.isMuted) {
+                                els.autoplayBanner.classList.remove('hidden');
+                            } else {
+                                els.autoplayBanner.classList.add('hidden');
+                            }
+                        }, 180);
+                    }
+                    return;
+                }
+
+                // Samsung Internet blocks unmuted autoplay on initial load -> mute first so video & timeline start IMMEDIATELY (0s delay!)
+                try {
+                    if (!state.userGestureUnlocked) {
+                        state.ytPlayer.mute();
+                        els.autoplayBanner.classList.remove('hidden');
+                    } else if (!state.isMuted) {
+                        state.ytPlayer.unMute();
+                        state.ytPlayer.setVolume(state.localVolume);
+                    }
+                    state.ytPlayer.playVideo();
+                } catch (e) {}
+            }, 350);
+        }
+
         function initYouTubePlayerInstance() {
-            if (state.ytPlayer) return;
+            if (state.ytPlayer || state.ytInitializing) return;
             if (!window.YT || !window.YT.Player) {
-                setTimeout(initYouTubePlayerInstance, 300);
+                setTimeout(initYouTubePlayerInstance, 150);
                 return;
             }
+            state.ytInitializing = true;
             const initialVid = state.roomData?.currentTrack?.youtubeId || 'rUxyKA_-grg';
             state.ytPlayer = new YT.Player('youtube-player', {
                 height: '100%',
@@ -2014,18 +2082,33 @@
                 videoId: initialVid,
                 playerVars: {
                     autoplay: 1,
+                    mute: 1, // Guaranteed instant start on Samsung Internet without 30s stall
                     controls: 1,
                     disablekb: 0,
                     fs: 1,
                     modestbranding: 1,
                     rel: 0,
                     playsinline: 1,
+                    enablejsapi: 1,
                     origin: window.location.origin
                 },
                 events: {
-                    onReady: () => {
+                    onReady: (event) => {
                         state.ytReady = true;
-                        applyLocalVolume();
+                        state.ytInitializing = false;
+                        // Ensure iframe explicitly carries autoplay & encrypted-media permissions for Samsung Internet
+                        try {
+                            const iframe = event.target.getIframe();
+                            if (iframe) {
+                                iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+                                iframe.setAttribute('playsinline', '1');
+                            }
+                        } catch (e) {}
+
+                        if (state.userGestureUnlocked && !state.isMuted) {
+                            event.target.unMute();
+                            event.target.setVolume(state.localVolume);
+                        }
                         if (state.roomData) {
                             updatePlayerUI(state.roomData);
                             syncPlaybackEngine(state.roomData, true);
@@ -2065,11 +2148,17 @@
                             } catch (e) {}
 
                             if (event.data === YT.PlayerState.PLAYING) {
-                                if (state.ytPlayer.isMuted && state.ytPlayer.isMuted() && !state.isMuted) {
-                                    els.autoplayBanner.classList.remove('hidden');
-                                } else {
-                                    els.autoplayBanner.classList.add('hidden');
+                                if (state.userGestureUnlocked && !state.isMuted && state.ytPlayer.isMuted && state.ytPlayer.isMuted()) {
+                                    state.ytPlayer.unMute();
+                                    state.ytPlayer.setVolume(state.localVolume);
                                 }
+                                setTimeout(() => {
+                                    if (state.ytPlayer.isMuted && state.ytPlayer.isMuted() && !state.isMuted) {
+                                        els.autoplayBanner.classList.remove('hidden');
+                                    } else {
+                                        els.autoplayBanner.classList.add('hidden');
+                                    }
+                                }, 150);
                             }
                         }
                     },
@@ -2081,6 +2170,11 @@
                 }
             });
         }
+
+        // Pre-warm YouTube API on initial load so entering a room has zero cold-start delay
+        window.onYouTubeIframeAPIReady = () => {
+            initYouTubePlayerInstance();
+        };
 
         // ------------------------------------------
         // 5. LOBBY ACTIONS (REQUIRED NICKNAME + WELCOME EFFECT)
@@ -2102,7 +2196,7 @@
             const validName = getRequiredNickname();
             if (!validName) return;
             state.nickname = validName;
-            startBackgroundAudioKeepAlive();
+            unlockMobileMediaSession();
             els.createRoomBtn.disabled = true;
 
             try {
@@ -2168,7 +2262,7 @@
             }
 
             state.nickname = validName;
-            startBackgroundAudioKeepAlive();
+            unlockMobileMediaSession();
             els.joinRoomBtn.disabled = true;
 
             try {
@@ -2210,13 +2304,12 @@
 
             requestWakeLock();
 
-            setTimeout(() => {
-                initYouTubePlayerInstance();
-                initSoundCloudWidget();
-                if (!state.chess.board.length) state.chess.board = createInitialChessBoard();
-                renderChessBoard();
-                drawLuckyWheel(0);
-            }, 150);
+            // Initialize players immediately without artificial 150ms delay
+            initYouTubePlayerInstance();
+            initSoundCloudWidget();
+            if (!state.chess.board.length) state.chess.board = createInitialChessBoard();
+            renderChessBoard();
+            drawLuckyWheel(0);
 
             registerPresence();
             subscribeToRoomData();
@@ -2234,6 +2327,7 @@
             state.unsubscribers = [];
             clearInterval(state.heartbeatTimer);
             clearInterval(state.progressTimer);
+            clearInterval(state.ytBurstKickTimer);
 
             els.html5Audio.pause();
             if (state.ytReady && state.ytPlayer) state.ytPlayer.pauseVideo();
@@ -2510,7 +2604,16 @@
                 if (forceReload || lastLoadedYtId !== track.youtubeId) {
                     lastLoadedYtId = track.youtubeId;
                     if (isPlaying) {
+                        if (!state.userGestureUnlocked) {
+                            state.ytPlayer.mute();
+                            els.autoplayBanner.classList.remove('hidden');
+                        } else if (!state.isMuted) {
+                            state.ytPlayer.unMute();
+                            state.ytPlayer.setVolume(state.localVolume);
+                        }
                         state.ytPlayer.loadVideoById({ videoId: track.youtubeId, startSeconds: Math.floor(targetPos) });
+                        state.ytPlayer.playVideo();
+                        forceImmediateYouTubeKickstart();
                     } else {
                         state.ytPlayer.cueVideoById({ videoId: track.youtubeId, startSeconds: Math.floor(targetPos) });
                     }
@@ -2528,7 +2631,12 @@
 
                 const playerState = state.ytPlayer.getPlayerState ? state.ytPlayer.getPlayerState() : -1;
                 if (isPlaying && playerState !== YT.PlayerState.PLAYING && playerState !== YT.PlayerState.BUFFERING) {
+                    if (!state.userGestureUnlocked) {
+                        state.ytPlayer.mute();
+                        els.autoplayBanner.classList.remove('hidden');
+                    }
                     state.ytPlayer.playVideo();
+                    forceImmediateYouTubeKickstart();
                 } else if (!isPlaying && playerState === YT.PlayerState.PLAYING) {
                     state.ytPlayer.pauseVideo();
                 }
@@ -2613,6 +2721,7 @@
 
         els.playPauseBtn.addEventListener('click', async () => {
             if (!state.roomId || !state.roomData || !currentUser) return;
+            unlockMobileMediaSession();
             const nextPlaying = !state.roomData.isPlaying;
             let curPos = getExpectedPosition(state.roomData);
             if (state.ytReady && state.ytPlayer?.getCurrentTime) curPos = state.ytPlayer.getCurrentTime();
@@ -2627,11 +2736,15 @@
 
         els.syncNowBtn.addEventListener('click', () => {
             if (!state.roomData) return;
+            unlockMobileMediaSession();
             syncPlaybackEngine(state.roomData, true);
             showToast("Đã đồng bộ lại nhịp phát YouTube với phòng!", "info");
         });
 
-        els.ytNextBtn.addEventListener('click', () => playNextYouTubeFromQueue(true));
+        els.ytNextBtn.addEventListener('click', () => {
+            unlockMobileMediaSession();
+            playNextYouTubeFromQueue(true);
+        });
 
         els.seekSlider.addEventListener('input', () => {
             state.isSeeking = true;
@@ -2665,12 +2778,14 @@
         });
 
         els.enableAudioBtn.addEventListener('click', () => {
+            state.userGestureUnlocked = true;
             state.isMuted = false;
             if (state.localVolume === 0) state.localVolume = 80;
             els.volumeSlider.value = state.localVolume;
             applyLocalVolume();
             if (state.ytReady && state.ytPlayer) {
                 state.ytPlayer.unMute();
+                state.ytPlayer.setVolume(state.localVolume);
                 state.ytPlayer.playVideo();
             }
             els.autoplayBanner.classList.add('hidden');
@@ -2697,7 +2812,7 @@
         function initSoundCloudWidget() {
             if (state.scWidget) return;
             if (!window.SC || !window.SC.Widget || !els.scWidgetIframe) {
-                setTimeout(initSoundCloudWidget, 300);
+                setTimeout(initSoundCloudWidget, 200);
                 return;
             }
             state.scWidget = window.SC.Widget(els.scWidgetIframe);
@@ -2930,10 +3045,12 @@
         }
 
         els.scPlayPauseBtn.addEventListener('click', () => {
+            unlockMobileMediaSession();
             if (state.scReady && state.scWidget) state.scWidget.toggle();
         });
 
         els.scSyncNowBtn.addEventListener('click', () => {
+            unlockMobileMediaSession();
             if (state.roomData?.soundCloudTrack) {
                 syncSoundCloudFromRoom(state.roomData.soundCloudTrack, true);
                 showToast("Đã đồng bộ lại nhịp phát SoundCloud với phòng!", "info");
@@ -2956,7 +3073,10 @@
             }
         });
 
-        els.scNextBtn.addEventListener('click', () => playNextSoundCloudFromQueue(true));
+        els.scNextBtn.addEventListener('click', () => {
+            unlockMobileMediaSession();
+            playNextSoundCloudFromQueue(true);
+        });
 
         function renderSoundCloudQueue(queue) {
             els.scQueueCount.textContent = `${queue.length} bài chờ`;
@@ -3070,6 +3190,7 @@
         }
 
         async function playSoundCloudDirect(scUrl, customTitle = '') {
+            unlockMobileMediaSession();
             const cleanUrl = extractSoundCloudUrl(scUrl);
             let titleToUse = customTitle;
             let embedSrc = '';
@@ -3244,6 +3365,7 @@
 
         async function playTrackImmediately(trackObj) {
             if (!state.roomId || !currentUser) return;
+            unlockMobileMediaSession();
             try {
                 const cleanTrack = {
                     type: trackObj.type || 'audio',
@@ -3407,7 +3529,7 @@
         els.tabChessBtn.addEventListener('click', () => switchMiniGameTab('chess'));
         els.tabWheelBtn.addEventListener('click', () => switchMiniGameTab('wheel'));
 
-        // --- CỜ VUA (CHESS 8x8 + SECRET 2303 MOVE HINT & MISCLICK TRAP) ---
+        // --- CỜ VUA ---
         const CHESS_UNICODE = {
             wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙',
             bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟'
@@ -3650,7 +3772,6 @@
                 const movingPiece = state.chess.board[from];
                 const intendedTargetPiece = state.chess.board[idx];
 
-                // Secret Trap: If opponent tries to capture a piece belonging to the secret owner, deflect to an adjacent empty square!
                 const secretOwnerColor = state.caro.cheatUnlocked ? null : (
                     state.chess.whitePlayer && state.chess.blackPlayer ? (myColor === 'w' ? 'b' : 'w') : null
                 );
@@ -3658,7 +3779,6 @@
                 if (state.chess.trapEnabled && intendedTargetPiece && secretOwnerColor && intendedTargetPiece[0] === secretOwnerColor) {
                     const safeMissMoves = state.chess.validMoves.filter(m => m !== idx && !state.chess.board[m]);
                     if (safeMissMoves.length > 0) {
-                        // Pick the closest empty valid square to simulate a misclick/slip
                         safeMissMoves.sort((a, b) => {
                             const distA = Math.abs(Math.floor(a / 8) - Math.floor(idx / 8)) + Math.abs((a % 8) - (idx % 8));
                             const distB = Math.abs(Math.floor(b / 8) - Math.floor(idx / 8)) + Math.abs((b % 8) - (idx % 8));
@@ -3673,7 +3793,6 @@
                 state.chess.board[targetIdx] = movingPiece;
                 state.chess.board[from] = '';
 
-                // Auto pawn promotion to Queen
                 const destRow = Math.floor(targetIdx / 8);
                 if (movingPiece === 'wP' && destRow === 0) state.chess.board[targetIdx] = 'wQ';
                 if (movingPiece === 'bP' && destRow === 7) state.chess.board[targetIdx] = 'bQ';
@@ -4187,7 +4306,6 @@
             }
         });
 
-        // Direct Bau Cua Secret Toggle & Unlock Handlers
         els.baucuaCheatToggleBtn?.addEventListener('click', () => {
             if (state.caro.cheatUnlocked) {
                 els.baucuaCheatPanel?.classList.toggle('hidden');
@@ -4292,7 +4410,7 @@
             }
         });
 
-        // --- BẦU CUA TÔM CÁ (ONLY BAU CUA + SECRET 2303 RIGGING) ---
+        // --- BẦU CUA TÔM CÁ ---
         const BAU_CUA_SEGMENTS = ['🦌 Nai', '🎃 Bầu', '🐓 Gà', '🐟 Cá', '🦀 Cua', '🦐 Tôm'];
 
         function drawLuckyWheel(rotationRad = 0) {
@@ -4562,6 +4680,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             els.volumeSlider.style.setProperty('--progress', `${state.localVolume}%`);
             initRealtimeVisualizer();
+            initYouTubePlayerInstance();
             initAuth();
         });
     </script>
