@@ -20,9 +20,47 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #09090b;
+            background-color: #050508;
             color: #f4f4f5;
             overflow-x: hidden;
+            transition: background 0.45s ease;
+        }
+
+        /* 7 Deep Color Themes */
+        body.theme-cyberpunk {
+            background-image: radial-gradient(ellipse at top, rgba(76, 29, 149, 0.58), #050508 58%, #000000 100%);
+            --accent-primary: #9333ea;
+            --accent-secondary: #db2777;
+        }
+        body.theme-rain {
+            background-image: radial-gradient(ellipse at top, rgba(7, 89, 133, 0.62), #030712 58%, #010409 100%);
+            --accent-primary: #0284c7;
+            --accent-secondary: #4f46e5;
+        }
+        body.theme-sunset {
+            background-image: radial-gradient(ellipse at top, rgba(154, 52, 18, 0.62), #0c0503 58%, #020100 100%);
+            --accent-primary: #ea580c;
+            --accent-secondary: #e11d48;
+        }
+        body.theme-matrix {
+            background-image: radial-gradient(ellipse at top, rgba(20, 83, 45, 0.62), #020804 58%, #000201 100%);
+            --accent-primary: #16a34a;
+            --accent-secondary: #059669;
+        }
+        body.theme-crimson {
+            background-image: radial-gradient(ellipse at top, rgba(136, 19, 55, 0.65), #090204 58%, #000000 100%);
+            --accent-primary: #e11d48;
+            --accent-secondary: #9f1239;
+        }
+        body.theme-indigo {
+            background-image: radial-gradient(ellipse at top, rgba(49, 46, 129, 0.65), #04040e 58%, #000002 100%);
+            --accent-primary: #4f46e5;
+            --accent-secondary: #7c3aed;
+        }
+        body.theme-obsidian {
+            background-image: radial-gradient(ellipse at top, rgba(120, 53, 15, 0.62), #080603 58%, #000000 100%);
+            --accent-primary: #d97706;
+            --accent-secondary: #b45309;
         }
 
         /* Custom Scrollbar */
@@ -62,28 +100,56 @@
             animation-play-state: paused;
         }
 
-        /* Floating Emoji Reaction Animation */
+        /* Floating Emoji Reaction Animation (Large & Vivid) */
         @keyframes floatReaction {
             0% {
                 opacity: 1;
-                transform: translateY(0) scale(0.8);
+                transform: translateY(0) scale(0.9) rotate(-6deg);
             }
-            50% {
+            45% {
                 opacity: 1;
-                transform: translateY(-95px) scale(1.25);
+                transform: translateY(-130px) scale(1.45) rotate(6deg);
             }
             100% {
                 opacity: 0;
-                transform: translateY(-190px) scale(1);
+                transform: translateY(-260px) scale(1.15) rotate(-4deg);
             }
         }
         .floating-emoji {
             position: fixed;
-            bottom: 90px;
+            bottom: 85px;
             pointer-events: none;
             z-index: 60;
-            animation: floatReaction 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
+            animation: floatReaction 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.75));
+        }
+
+        /* Welcome Banner Animation */
+        @keyframes welcomePop {
+            0% { opacity: 0; transform: scale(0.82) translateY(20px); }
+            15% { opacity: 1; transform: scale(1.03) translateY(0); }
+            85% { opacity: 1; transform: scale(1) translateY(0); }
+            100% { opacity: 0; transform: scale(0.95) translateY(-15px); }
+        }
+        .welcome-overlay-anim {
+            animation: welcomePop 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Subtle Rain Drop Effect */
+        @keyframes rainFall {
+            0% { transform: translateY(-10vh); opacity: 0; }
+            20% { opacity: 0.45; }
+            100% { transform: translateY(110vh); opacity: 0; }
+        }
+        .rain-drop {
+            position: fixed;
+            top: 0;
+            width: 1px;
+            height: 45px;
+            background: linear-gradient(to bottom, transparent, rgba(56, 189, 248, 0.6));
+            pointer-events: none;
+            z-index: 1;
+            animation: rainFall linear infinite;
         }
 
         /* Custom Range Slider */
@@ -96,7 +162,7 @@
         input[type="range"]::-webkit-slider-runnable-track {
             height: 6px;
             border-radius: 9999px;
-            background: linear-gradient(to right, #a855f7 var(--progress, 0%), #27272a var(--progress, 0%));
+            background: linear-gradient(to right, var(--accent-primary, #a855f7) var(--progress, 0%), #27272a var(--progress, 0%));
         }
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
@@ -105,7 +171,7 @@
             height: 14px;
             border-radius: 50%;
             background: #f4f4f5;
-            border: 2px solid #a855f7;
+            border: 2px solid var(--accent-primary, #a855f7);
             margin-top: -4px;
             box-shadow: 0 0 10px rgba(168, 85, 247, 0.7);
             transition: transform 0.15s ease;
@@ -115,7 +181,10 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-950/35 via-zinc-950 to-black text-zinc-100 selection:bg-purple-500 selection:text-white">
+<body class="theme-cyberpunk min-h-screen text-zinc-100 selection:bg-purple-500 selection:text-white">
+
+    <!-- Rain Ambient Layer -->
+    <div id="rain-layer" class="hidden fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
@@ -123,15 +192,30 @@
     <!-- Floating Reactions Layer -->
     <div id="reactions-layer" class="fixed inset-0 pointer-events-none z-40 overflow-hidden"></div>
 
-    <!-- Hidden HTML5 Audio Engine (Fallback Direct Audio) -->
+    <!-- Welcome Celebration Overlay -->
+    <div id="welcome-overlay" class="hidden fixed inset-0 pointer-events-none z-50 flex items-center justify-center p-4">
+        <div id="welcome-card" class="glass-card px-7 py-5 rounded-3xl border border-purple-500/50 text-center shadow-[0_0_50px_rgba(168,85,247,0.45)] max-w-sm w-full">
+            <div class="text-4xl mb-2">🎉✨🎧</div>
+            <h2 id="welcome-title" class="text-xl font-extrabold bg-gradient-to-r from-white via-purple-200 to-pink-200 bg-clip-text text-transparent">
+                Welcome!
+            </h2>
+            <p id="welcome-subtitle" class="text-xs text-zinc-300 mt-1">
+                Chào mừng bạn đã vào phòng nghe nhạc!
+            </p>
+        </div>
+    </div>
+
+    <!-- Hidden HTML5 Audio Engine -->
     <audio id="html5-audio" preload="auto" crossorigin="anonymous"></audio>
+
+    <!-- Hidden Background Keep-Alive Audio (For Safari & Samsung Internet Background Play) -->
+    <audio id="bg-keepalive-audio" loop playsinline preload="auto"></audio>
 
     <!-- ========================================== -->
     <!-- VIEW 1: LOBBY (CREATE / JOIN ROOM)         -->
     <!-- ========================================== -->
-    <div id="lobby-view" class="min-h-screen flex items-center justify-center p-4">
+    <div id="lobby-view" class="relative z-10 min-h-screen flex items-center justify-center p-4">
         <div class="glass-card w-full max-w-md rounded-3xl p-6 sm:p-8 relative overflow-hidden">
-            <!-- Ambient Glow -->
             <div class="absolute -top-24 -right-24 w-48 h-48 bg-purple-600/25 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-orange-600/20 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -162,14 +246,14 @@
                 </div>
             </div>
 
-            <!-- User Nickname Input -->
+            <!-- User Nickname Input (Required) -->
             <div class="mb-5">
                 <label for="nickname-input" class="block text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-2">
-                    Tên hiển thị của bạn
+                    Tên hiển thị của bạn <span class="text-rose-400">*</span>
                 </label>
                 <div class="relative">
                     <i data-lucide="user" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input type="text" id="nickname-input" maxlength="24" placeholder="Ví dụ: Minh Nhạc Chill..."
+                    <input type="text" id="nickname-input" required maxlength="24" placeholder="Bắt buộc nhập tên của bạn trước khi vào..."
                         class="w-full bg-zinc-900/90 border border-zinc-700/80 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition">
                 </div>
             </div>
@@ -205,9 +289,9 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- VIEW 2: STUDIO ROOM (2-IN-1 PLAYER VIEW)   -->
+    <!-- VIEW 2: STUDIO ROOM                        -->
     <!-- ========================================== -->
-    <div id="room-view" class="hidden min-h-screen flex flex-col max-w-[1440px] mx-auto p-3 sm:p-5 gap-4">
+    <div id="room-view" class="hidden relative z-10 min-h-screen flex flex-col max-w-[1440px] mx-auto p-3 sm:p-5 gap-4">
 
         <!-- Sticky Top Navigation Bar -->
         <header class="sticky top-2 z-30 glass-card rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -223,17 +307,35 @@
                             LIVE
                         </span>
                     </div>
-                    <p class="text-xs text-zinc-400">YouTube Sync & SoundCloud Studio • Cờ Caro 15x15</p>
+                    <p class="text-xs text-zinc-400">YouTube Sync + SoundCloud + Karaoke + Mini-Games</p>
                 </div>
             </div>
 
-            <!-- Room Invite Code & Leave -->
-            <div class="flex items-center gap-2 sm:gap-3">
+            <!-- 7 Deep Theme Switcher + Room Invite Code & Leave -->
+            <div class="flex items-center flex-wrap gap-2 sm:gap-2.5">
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-950/95 border border-zinc-800" title="Đổi màu giao diện tone đậm">
+                    <span class="text-[10px] text-zinc-400 font-semibold hidden md:inline mr-0.5">Màu nền:</span>
+                    <button type="button" data-theme="cyberpunk" title="Tím Đậm Cyberpunk"
+                        class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-purple-700 to-pink-700 ring-2 ring-white transition transform hover:scale-110"></button>
+                    <button type="button" data-theme="rain" title="Xanh Biển Sâu Lofi"
+                        class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-sky-700 to-indigo-900 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
+                    <button type="button" data-theme="sunset" title="Cam Cháy Hoàng Hôn"
+                        class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-orange-700 to-rose-800 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
+                    <button type="button" data-theme="matrix" title="Xanh Rừng Đậm Matrix"
+                        class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-emerald-700 to-green-950 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
+                    <button type="button" data-theme="crimson" title="Đỏ Huyết Dụ Đậm"
+                        class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-rose-700 to-red-950 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
+                    <button type="button" data-theme="indigo" title="Tím Than Hoàng Gia"
+                        class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-indigo-700 to-violet-950 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
+                    <button type="button" data-theme="obsidian" title="Vàng Đồng Đen Huyền Bí"
+                        class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-amber-700 to-stone-900 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
+                </div>
+
                 <button id="copy-room-btn" title="Sao chép mã phòng để mời bạn bè"
-                    class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-purple-500/40 text-xs sm:text-sm font-mono font-bold text-purple-300 transition active:scale-95">
-                    <span class="text-zinc-400 font-sans font-normal hidden sm:inline">Mã phòng:</span>
+                    class="flex items-center gap-2 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-purple-500/40 text-xs sm:text-sm font-mono font-bold text-purple-300 transition active:scale-95">
+                    <span class="text-zinc-400 font-sans font-normal hidden sm:inline">Mã:</span>
                     <span id="display-room-code" class="tracking-widest text-white">------</span>
-                    <i data-lucide="copy" class="w-4 h-4 text-purple-400"></i>
+                    <i data-lucide="copy" class="w-3.5 h-3.5 text-purple-400"></i>
                 </button>
 
                 <button id="open-settings-room-btn" title="Cấu hình API"
@@ -262,11 +364,7 @@
                         <div class="flex items-center gap-2">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-bold">
                                 <i data-lucide="youtube" class="w-4 h-4 text-rose-500"></i>
-                                <span>BÊN 1: YOUTUBE ĐỒNG BỘ</span>
-                            </span>
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[10px] font-medium">
-                                <i data-lucide="smartphone" class="w-3 h-3 text-emerald-400"></i>
-                                <span>Phát nền</span>
+                                <span>Youtube</span>
                             </span>
                         </div>
                         <button id="toggle-video-btn" type="button" title="Thu gọn/Mở rộng video YouTube"
@@ -355,7 +453,7 @@
                         </div>
                     </div>
 
-                    <!-- YouTube Search / Paste Link with "Phát Ngay" & "+ Phát Tiếp" -->
+                    <!-- YouTube Search / Paste Link -->
                     <form id="add-track-form" class="flex flex-col sm:flex-row gap-2">
                         <div class="relative flex-1">
                             <i data-lucide="youtube" class="w-4 h-4 text-rose-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -392,7 +490,7 @@
                         <div id="yt-search-results-list" class="flex flex-col gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
                     </div>
 
-                    <!-- YouTube Up Next Queue ("Phát Tiếp") -->
+                    <!-- YouTube Up Next Queue -->
                     <div id="yt-upnext-box" class="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-2.5">
                         <div class="flex items-center justify-between mb-1.5">
                             <span class="text-[11px] font-bold text-purple-300 flex items-center gap-1.5">
@@ -408,7 +506,7 @@
                 </div>
             </section>
 
-            <!-- RIGHT COLUMN (6 cols): SOUNDCLOUD API PLAYER + UP NEXT QUEUE -->
+            <!-- RIGHT COLUMN (6 cols): SOUNDCLOUD API PLAYER + FULL SYNC + UP NEXT QUEUE -->
             <section class="lg:col-span-6 glass-card rounded-3xl p-4 sm:p-5 relative overflow-hidden flex flex-col justify-between gap-3.5">
                 <div class="absolute inset-0 bg-gradient-to-br from-orange-600/15 via-transparent to-amber-600/10 pointer-events-none"></div>
 
@@ -417,30 +515,44 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/15 text-orange-300 border border-orange-500/30 text-xs font-bold">
                             <i data-lucide="cloud" class="w-4 h-4 text-orange-400"></i>
-                            <span>BÊN 2: SOUNDCLOUD API ĐỒNG BỘ</span>
+                            <span>Soundcloud</span>
                         </span>
-                        <span class="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
+                        <span id="sc-sync-status" class="text-[11px] font-medium text-emerald-400 flex items-center gap-1">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                            <span>Tự động đồng bộ phòng</span>
+                            <span>Đã đồng bộ</span>
                         </span>
                     </div>
 
                     <!-- SoundCloud Player Embed Container -->
                     <div id="sc-widget-wrapper" class="rounded-2xl overflow-hidden border border-orange-500/30 bg-zinc-950/90 shadow-xl">
-                        <iframe id="sc-widget-iframe" width="100%" height="225" scrolling="no" frameborder="no" allow="autoplay; encrypted-media"
+                        <iframe id="sc-widget-iframe" width="100%" height="205" scrolling="no" frameborder="no" allow="autoplay; encrypted-media"
                             src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/chillhopdotcom/sets/lofi-hip-hop-beats&color=%23f97316&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false">
                         </iframe>
                     </div>
 
-                    <!-- SoundCloud Now Playing Title + Controls -->
-                    <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-900/75 p-3 rounded-2xl border border-zinc-800/90">
+                    <!-- SoundCloud Seek Bar (Synchronized like YouTube) -->
+                    <div>
+                        <input type="range" id="sc-seek-slider" min="0" max="100" value="0" step="0.5" class="w-full">
+                        <div class="flex justify-between text-[11px] font-mono text-zinc-400 mt-1">
+                            <span id="sc-current-time-label">00:00</span>
+                            <span id="sc-sync-drift-status" class="text-[10px] text-zinc-500">Đã đồng bộ</span>
+                            <span id="sc-duration-label">00:00</span>
+                        </div>
+                    </div>
+
+                    <!-- SoundCloud Now Playing Title + Sync & Playback Controls -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-zinc-900/75 p-2.5 rounded-2xl border border-zinc-800/90">
                         <div class="min-w-0 flex-1">
                             <span class="text-[10px] font-semibold uppercase tracking-wider text-orange-400">Đang phát trên SoundCloud</span>
                             <h3 id="sc-track-title" class="text-xs sm:text-sm font-bold text-white truncate mt-0.5">
                                 Chillhop Lofi Beats
                             </h3>
                         </div>
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button id="sc-sync-now-btn" type="button" title="Đồng bộ lại vị trí phát SoundCloud với phòng"
+                                class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700 transition">
+                                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                            </button>
                             <button id="sc-play-pause-btn" type="button"
                                 class="px-3 py-2 rounded-xl bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-500 hover:to-amber-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-md shadow-orange-600/25 transition active:scale-95">
                                 <i id="sc-play-icon" data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
@@ -453,7 +565,7 @@
                         </div>
                     </div>
 
-                    <!-- SoundCloud Search / Paste Link with "Phát Ngay" & "+ Phát Tiếp" -->
+                    <!-- SoundCloud Search / Paste Link -->
                     <form id="sc-form" class="flex flex-col sm:flex-row gap-2">
                         <div class="relative flex-1">
                             <i data-lucide="cloud" class="w-4 h-4 text-orange-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -486,7 +598,7 @@
                         <div id="sc-search-results-list" class="flex flex-col gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
                     </div>
 
-                    <!-- SoundCloud Up Next Queue ("Phát Tiếp") -->
+                    <!-- SoundCloud Up Next Queue -->
                     <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-2.5">
                         <div class="flex items-center justify-between mb-1.5">
                             <span class="text-[11px] font-bold text-orange-300 flex items-center gap-1.5">
@@ -503,45 +615,94 @@
             </section>
         </div>
 
-        <!-- EXPANDED EMOJI REACTION BAR -->
+        <!-- KARAOKE / LYRICS SYNCHRONIZED PANEL -->
+        <section class="glass-card rounded-3xl p-4 sm:p-5 relative overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="mic-2" class="w-4 h-4 text-sky-400"></i>
+                    <h3 class="font-bold text-sm text-white">Lời Bài Hát Đồng Bộ (Karaoke / Lyrics)</h3>
+                    <span id="lyrics-song-label" class="text-[11px] text-sky-300 font-medium truncate max-w-[200px] sm:max-w-xs"></span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="lyrics-auto-fetch-btn" type="button"
+                        class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-semibold flex items-center gap-1 transition">
+                        <i data-lucide="sparkles" class="w-3 h-3"></i>
+                        <span>Tìm lời tự động</span>
+                    </button>
+                    <button id="lyrics-edit-toggle-btn" type="button"
+                        class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700 text-[11px] font-medium transition">
+                        Dán lời / Hát chung
+                    </button>
+                </div>
+            </div>
+
+            <!-- Custom Lyrics Input Drawer -->
+            <div id="lyrics-editor-box" class="hidden mt-3 space-y-2">
+                <textarea id="lyrics-custom-textarea" rows="3" placeholder="Dán lời bài hát vào đây để hiển thị đồng bộ cho cả phòng cùng hát..."
+                    class="w-full bg-zinc-900/90 border border-sky-500/30 rounded-xl p-2.5 text-xs text-white placeholder-zinc-500 outline-none"></textarea>
+                <div class="flex justify-end gap-2">
+                    <button id="lyrics-save-room-btn" type="button"
+                        class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs transition">
+                        Đồng bộ lời cho cả phòng
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lyrics Display Feed -->
+            <div id="lyrics-display-box" class="mt-3 max-h-36 overflow-y-auto px-3 py-2 rounded-2xl bg-zinc-950/75 border border-zinc-800/80 text-center space-y-1.5">
+                <p class="text-xs text-zinc-400">Bấm <b>Tìm lời tự động</b> hoặc phát bài hát để xem lời Karaoke cùng bạn bè 🎤</p>
+            </div>
+        </section>
+
+        <!-- EXPANDED EMOJI REACTION BAR (LARGE FLOATING ICONS) -->
         <section class="glass-card rounded-2xl px-4 py-3 flex items-center justify-between flex-wrap gap-2">
             <span class="text-xs text-zinc-300 font-semibold flex items-center gap-1.5">
                 <i data-lucide="sparkles" class="w-4 h-4 text-pink-400"></i>
                 <span>Thả cảm xúc trực tiếp:</span>
             </span>
             <div class="flex items-center flex-wrap gap-1.5">
-                <button data-emoji="❤️" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-base transition transform hover:scale-115 active:scale-90">❤️</button>
-                <button data-emoji="🔥" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-base transition transform hover:scale-115 active:scale-90">🔥</button>
-                <button data-emoji="😂" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-base transition transform hover:scale-115 active:scale-90">😂</button>
-                <button data-emoji="🥰" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-base transition transform hover:scale-115 active:scale-90">🥰</button>
-                <button data-emoji="😍" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-base transition transform hover:scale-115 active:scale-90">😍</button>
-                <button data-emoji="🤩" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-base transition transform hover:scale-115 active:scale-90">🤩</button>
-                <button data-emoji="🥳" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-base transition transform hover:scale-115 active:scale-90">🥳</button>
-                <button data-emoji="👏" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-base transition transform hover:scale-115 active:scale-90">👏</button>
-                <button data-emoji="🙌" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-base transition transform hover:scale-115 active:scale-90">🙌</button>
-                <button data-emoji="😭" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-base transition transform hover:scale-115 active:scale-90">😭</button>
-                <button data-emoji="🤯" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-base transition transform hover:scale-115 active:scale-90">🤯</button>
-                <button data-emoji="🎵" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-base transition transform hover:scale-115 active:scale-90">🎵</button>
+                <button data-emoji="❤️" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-lg transition transform hover:scale-125 active:scale-90">❤️</button>
+                <button data-emoji="🔥" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-lg transition transform hover:scale-125 active:scale-90">🔥</button>
+                <button data-emoji="😂" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-lg transition transform hover:scale-125 active:scale-90">😂</button>
+                <button data-emoji="🥰" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-lg transition transform hover:scale-125 active:scale-90">🥰</button>
+                <button data-emoji="😍" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-lg transition transform hover:scale-125 active:scale-90">😍</button>
+                <button data-emoji="🤩" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-lg transition transform hover:scale-125 active:scale-90">🤩</button>
+                <button data-emoji="🥳" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-lg transition transform hover:scale-125 active:scale-90">🥳</button>
+                <button data-emoji="👏" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-lg transition transform hover:scale-125 active:scale-90">👏</button>
+                <button data-emoji="🙌" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-lg transition transform hover:scale-125 active:scale-90">🙌</button>
+                <button data-emoji="😭" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-lg transition transform hover:scale-125 active:scale-90">😭</button>
+                <button data-emoji="🤯" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-lg transition transform hover:scale-125 active:scale-90">🤯</button>
+                <button data-emoji="🎵" class="reaction-btn px-2.5 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700/70 text-lg transition transform hover:scale-125 active:scale-90">🎵</button>
             </div>
         </section>
 
-        <!-- BOTTOM ROW: Caro Game + Listeners & Live Chat -->
+        <!-- BOTTOM ROW: Mini-Game Hub (Caro 15x15 + Bầu Cua Tôm Cá) & Listeners + Chat -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
-            <!-- Realtime Caro 15x15 Game Panel (5 cols) -->
+            <!-- Mini-Game Hub Panel (5 cols) -->
             <section class="lg:col-span-5 glass-card rounded-3xl p-4 relative overflow-hidden">
+                <!-- Game Mode Switch Tabs -->
                 <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="grid-3x3" class="w-4 h-4 text-cyan-400"></i>
-                        <h3 class="font-bold text-sm text-white">Cờ Caro 15x15</h3>
+                    <div class="flex items-center gap-1.5">
+                        <button id="tab-caro-btn" type="button"
+                            class="px-2.5 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-bold flex items-center gap-1 transition">
+                            <i data-lucide="grid-3x3" class="w-3.5 h-3.5"></i>
+                            <span>Cờ Caro 15x15</span>
+                        </button>
+                        <button id="tab-wheel-btn" type="button"
+                            class="px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-xs font-semibold flex items-center gap-1 transition">
+                            <i data-lucide="disc" class="w-3.5 h-3.5 text-amber-400"></i>
+                            <span>Bầu Cua Tôm Cá</span>
+                        </button>
                         <!-- Secret Cheat Trigger (Double-click) -->
-                        <span id="caro-secret-trigger" title="Phiên bản bàn cờ"
-                            class="text-[10px] font-mono text-zinc-600 hover:text-zinc-400 cursor-pointer select-none px-1.5 py-0.5 rounded">
-                            v1.5
+                        <span id="caro-secret-trigger" title="Phiên bản"
+                            class="text-[10px] font-mono text-zinc-600 hover:text-zinc-400 cursor-pointer select-none px-1 py-0.5 rounded">
+                            v2.0
                         </span>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <span id="caro-turn-badge" class="px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[11px] font-semibold">
+
+                    <div id="caro-header-controls" class="flex items-center gap-1.5">
+                        <span id="caro-turn-badge" class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[10px] font-semibold">
                             Chờ người chơi...
                         </span>
                         <button id="caro-reset-btn" type="button" title="Ván mới"
@@ -551,64 +712,121 @@
                     </div>
                 </div>
 
-                <!-- Player Roles Bar -->
-                <div class="mt-2.5 flex items-center justify-between gap-2 text-xs">
-                    <button id="caro-join-x-btn" type="button"
-                        class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-rose-500/30 text-left flex items-center justify-between transition">
-                        <span class="font-bold text-rose-400">Quân X:</span>
-                        <span id="caro-player-x-name" class="text-zinc-300 truncate max-w-[95px]">Trống (Bấm chọn)</span>
-                    </button>
-                    <button id="caro-join-o-btn" type="button"
-                        class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-cyan-500/30 text-left flex items-center justify-between transition">
-                        <span class="font-bold text-cyan-400">Quân O:</span>
-                        <span id="caro-player-o-name" class="text-zinc-300 truncate max-w-[95px]">Trống (Bấm chọn)</span>
-                    </button>
+                <!-- GAME 1: CARO 15x15 VIEW -->
+                <div id="game-caro-view">
+                    <!-- Player Roles Bar -->
+                    <div class="mt-2.5 flex items-center justify-between gap-2 text-xs">
+                        <button id="caro-join-x-btn" type="button"
+                            class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-rose-500/30 text-left flex items-center justify-between transition">
+                            <span class="font-bold text-rose-400">Quân X:</span>
+                            <span id="caro-player-x-name" class="text-zinc-300 truncate max-w-[95px]">Trống (Bấm chọn)</span>
+                        </button>
+                        <button id="caro-join-o-btn" type="button"
+                            class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-cyan-500/30 text-left flex items-center justify-between transition">
+                            <span class="font-bold text-cyan-400">Quân O:</span>
+                            <span id="caro-player-o-name" class="text-zinc-300 truncate max-w-[95px]">Trống (Bấm chọn)</span>
+                        </button>
+                    </div>
+
+                    <!-- Secret Password Prompt (Hidden by default) -->
+                    <div id="caro-secret-auth" class="hidden mt-2.5 p-2.5 rounded-xl bg-zinc-950/95 border border-amber-500/40 flex items-center gap-2">
+                        <input type="password" id="caro-secret-pass-input" placeholder="Nhập mật khẩu bí mật..."
+                            class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
+                        <button id="caro-secret-unlock-btn" type="button"
+                            class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs">
+                            Mở
+                        </button>
+                        <button id="caro-secret-close-auth" type="button" class="text-zinc-400 hover:text-white px-1 text-xs">✕</button>
+                    </div>
+
+                    <!-- Upgraded Secret Cheat Toolbar (Only visible to you after unlocking 2303) -->
+                    <div id="caro-cheat-bar" class="hidden mt-2.5 p-2.5 rounded-xl bg-gradient-to-r from-amber-950/80 via-purple-950/80 to-zinc-900 border border-amber-500/40 space-y-2">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-amber-300 flex items-center gap-1">
+                                <span>⚡ Menu Bí Mật 2303 (Kèm Xóa Dấu Vết)</span>
+                            </span>
+                            <button id="caro-cheat-hide-btn" type="button" class="text-zinc-400 hover:text-white text-[10px] underline">Ẩn thanh</button>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[10px]">
+                            <button id="cheat-freeze-btn" type="button"
+                                class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-sky-500/20 border border-sky-500/35 text-sky-200 font-semibold transition">
+                                ❄️ Đóng Băng Lượt
+                            </button>
+                            <button id="cheat-double-threat-btn" type="button"
+                                class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-emerald-500/20 border border-emerald-500/35 text-emerald-200 font-semibold transition">
+                                ⚔️ Gợi Ý Nước Đôi
+                            </button>
+                            <button id="cheat-move-opp-btn" type="button"
+                                class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-amber-500/20 border border-amber-500/35 text-amber-200 font-semibold transition">
+                                🔀 Dời Quân Địch
+                            </button>
+                            <button id="cheat-swap-btn" type="button"
+                                class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-purple-500/20 border border-purple-500/35 text-purple-200 font-semibold transition">
+                                🔄 Đổi Thành Quân Mình
+                            </button>
+                            <button id="cheat-danger-btn" type="button"
+                                class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-rose-500/20 border border-rose-500/35 text-rose-200 font-semibold transition">
+                                🚨 Cảnh Báo Chặn
+                            </button>
+                            <button id="cheat-ai-btn" type="button"
+                                class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-pink-500/20 border border-pink-500/35 text-pink-200 font-semibold transition">
+                                🎯 Chặn / Thắng Ngay
+                            </button>
+                        </div>
+                        <p id="caro-cheat-hint" class="text-[10px] text-amber-200/85">Tự động báo đỏ khi sắp thua • Tự động tạo hiệu ứng lag nhẹ xóa dấu vết khi dời/đổi quân!</p>
+                    </div>
+
+                    <!-- 15x15 Caro Board Grid + Fake-Lag Trace Eraser Overlay -->
+                    <div class="mt-3 flex justify-center relative">
+                        <div id="caro-fakelag-overlay" class="hidden absolute inset-0 z-20 rounded-xl bg-zinc-950/85 backdrop-blur-sm flex flex-col items-center justify-center gap-1.5 text-xs text-amber-300 font-semibold">
+                            <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-amber-400"></i>
+                            <span>Đang đồng bộ lại gói tin bàn cờ...</span>
+                        </div>
+                        <div id="caro-board" class="grid bg-zinc-950/90 border border-zinc-700/80 rounded-xl overflow-hidden shadow-inner select-none"
+                            style="grid-template-columns: repeat(15, minmax(0, 1fr)); width: 100%; max-width: 360px; aspect-ratio: 1 / 1;">
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Secret Password Prompt (Hidden by default) -->
-                <div id="caro-secret-auth" class="hidden mt-2.5 p-2.5 rounded-xl bg-zinc-950/95 border border-amber-500/40 flex items-center gap-2">
-                    <input type="password" id="caro-secret-pass-input" placeholder="Nhập mật khẩu bí mật..."
-                        class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
-                    <button id="caro-secret-unlock-btn" type="button"
-                        class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs">
-                        Mở
-                    </button>
-                    <button id="caro-secret-close-auth" type="button" class="text-zinc-400 hover:text-white px-1 text-xs">✕</button>
-                </div>
-
-                <!-- Secret Cheat Toolbar (Only visible to you after unlocking) -->
-                <div id="caro-cheat-bar" class="hidden mt-2.5 p-2.5 rounded-xl bg-gradient-to-r from-amber-950/70 via-purple-950/70 to-zinc-900 border border-amber-500/40 space-y-2">
-                    <div class="flex items-center justify-between text-[11px]">
-                        <span class="font-bold text-amber-300 flex items-center gap-1">
-                            <span>⚡ Chế Độ Ảo Thuật (Chỉ mình bạn thấy)</span>
+                <!-- GAME 2: BẦU CUA TÔM CÁ (WITH SECRET 2303 RIGGING) -->
+                <div id="game-wheel-view" class="hidden mt-3 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                            <span>🎲 Vòng Quay Bầu Cua Tôm Cá</span>
                         </span>
-                        <button id="caro-cheat-hide-btn" type="button" class="text-zinc-400 hover:text-white text-[10px] underline">Ẩn thanh</button>
+                        <span class="text-[11px] text-zinc-400">Đồng bộ phòng</span>
                     </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
-                        <button id="cheat-danger-btn" type="button"
-                            class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-rose-500/20 border border-rose-500/30 text-rose-200 font-semibold transition">
-                            🚨 Cảnh Báo Chặn
-                        </button>
-                        <button id="cheat-move-opp-btn" type="button"
-                            class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-amber-500/20 border border-amber-500/30 text-amber-200 font-semibold transition">
-                            🔀 Dời Quân Địch
-                        </button>
-                        <button id="cheat-swap-btn" type="button"
-                            class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-purple-500/20 border border-purple-500/30 text-purple-200 font-semibold transition">
-                            🔄 Đổi Thành Quân Mình
-                        </button>
-                        <button id="cheat-ai-btn" type="button"
-                            class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-200 font-semibold transition">
-                            🎯 Chặn / Thắng Ngay
-                        </button>
-                    </div>
-                    <p id="caro-cheat-hint" class="text-[10px] text-amber-200/80">Tự động báo đỏ khi sắp thua • Bấm "Dời Quân Địch" để lén dịch quân đối phương sang ô khác!</p>
-                </div>
 
-                <!-- 15x15 Caro Board Grid -->
-                <div class="mt-3 flex justify-center">
-                    <div id="caro-board" class="grid grid-cols-15 bg-zinc-950/90 border border-zinc-700/80 rounded-xl overflow-hidden shadow-inner select-none"
-                        style="grid-template-columns: repeat(15, minmax(0, 1fr)); width: 100%; max-width: 360px; aspect-ratio: 1 / 1;">
+                    <!-- Secret Bau Cua Cheat Panel (Only visible after unlocking 2303) -->
+                    <div id="baucua-cheat-panel" class="hidden p-2.5 rounded-xl bg-gradient-to-r from-amber-950/85 via-rose-950/80 to-zinc-900 border border-amber-500/45 space-y-2">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-amber-300">⚡ Điều Khiển Bầu Cua Bí Mật (2303)</span>
+                            <button id="baucua-cheat-clear-btn" type="button" class="text-[10px] text-zinc-300 hover:text-white underline">Ngẫu nhiên</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                            <button type="button" data-bc-force="0" class="bc-force-btn py-1 px-2 rounded-lg bg-zinc-900 hover:bg-amber-500/25 border border-zinc-700 text-zinc-200 font-semibold">🦌 Ép Nai</button>
+                            <button type="button" data-bc-force="1" class="bc-force-btn py-1 px-2 rounded-lg bg-zinc-900 hover:bg-amber-500/25 border border-zinc-700 text-zinc-200 font-semibold">🎃 Ép Bầu</button>
+                            <button type="button" data-bc-force="2" class="bc-force-btn py-1 px-2 rounded-lg bg-zinc-900 hover:bg-amber-500/25 border border-zinc-700 text-zinc-200 font-semibold">🐓 Ép Gà</button>
+                            <button type="button" data-bc-force="3" class="bc-force-btn py-1 px-2 rounded-lg bg-zinc-900 hover:bg-amber-500/25 border border-zinc-700 text-zinc-200 font-semibold">🐟 Ép Cá</button>
+                            <button type="button" data-bc-force="4" class="bc-force-btn py-1 px-2 rounded-lg bg-zinc-900 hover:bg-amber-500/25 border border-zinc-700 text-zinc-200 font-semibold">🦀 Ép Cua</button>
+                            <button type="button" data-bc-force="5" class="bc-force-btn py-1 px-2 rounded-lg bg-zinc-900 hover:bg-amber-500/25 border border-zinc-700 text-zinc-200 font-semibold">🦐 Ép Tôm</button>
+                        </div>
+                        <p id="baucua-cheat-status" class="text-[10px] text-amber-200/85">Chế độ hiện tại: Ngẫu nhiên (Bấm chọn con muốn ép ra ở lượt quay tới!)</p>
+                    </div>
+
+                    <!-- Wheel Canvas & Pointer -->
+                    <div class="relative flex flex-col items-center justify-center py-2">
+                        <div class="text-amber-400 text-lg font-black leading-none mb-1 drop-shadow">▼</div>
+                        <canvas id="lucky-wheel-canvas" width="250" height="250" class="rounded-full shadow-[0_0_25px_rgba(245,158,11,0.25)] border-4 border-zinc-800"></canvas>
+                        <button id="spin-wheel-btn" type="button"
+                            class="mt-3 px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-zinc-950 font-extrabold text-xs shadow-lg shadow-amber-500/30 transition transform active:scale-95">
+                            🎲 QUAY BẦU CUA (ĐỒNG BỘ PHÒNG)
+                        </button>
+                    </div>
+
+                    <!-- Last Spin Result Banner -->
+                    <div id="wheel-result-box" class="p-2.5 rounded-xl bg-zinc-900/90 border border-amber-500/30 text-center text-xs text-zinc-300">
+                        Bấm <b>Quay Bầu Cua</b> để lắc đồng bộ cùng cả phòng!
                     </div>
                 </div>
             </section>
@@ -633,7 +851,7 @@
                 </section>
 
                 <!-- Live Room Chat -->
-                <section class="glass-card rounded-3xl p-4 flex flex-col h-[285px]">
+                <section class="glass-card rounded-3xl p-4 flex flex-col h-[310px]">
                     <div class="flex items-center justify-between pb-2.5 border-b border-zinc-800/80">
                         <h3 class="font-bold text-sm text-white flex items-center gap-2">
                             <i data-lucide="message-circle" class="w-4 h-4 text-pink-400"></i>
@@ -720,7 +938,6 @@
             onSnapshot, collection, addDoc, serverTimestamp
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Initialize Lucide Icons
         lucide.createIcons();
 
         // ------------------------------------------
@@ -745,9 +962,7 @@
             try {
                 firebaseConfig = JSON.parse(savedFbConfigRaw);
                 isCustomFirebase = true;
-            } catch (e) {
-                console.warn("Invalid saved Firebase config:", e);
-            }
+            } catch (e) {}
         }
         if (!firebaseConfig && MY_FIREBASE_CONFIG.apiKey) {
             firebaseConfig = MY_FIREBASE_CONFIG;
@@ -769,7 +984,6 @@
         let currentUser = null;
         let userId = null;
 
-        // Firestore Path Helpers
         function getRoomDocRef(roomId) {
             return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomId);
         }
@@ -803,12 +1017,20 @@
             scCurrentEmbedSrc: "",
             scLastSyncedAt: 0,
             scIgnoreRemoteSync: false,
+            scIsSeeking: false,
+            scDurationSec: 0,
             isSeeking: false,
             lastReactionIds: new Set(),
             initialReactionsLoaded: false,
             localVolume: 80,
             isMuted: false,
             wakeLock: null,
+            bgKeepAliveStarted: false,
+            lastLyricsQuery: "",
+            lastFakeLagAt: 0,
+            wheelLastSpinAt: 0,
+            wheelAngle: 0,
+            forcedBauCuaIdx: null,
             caro: {
                 board: Array(225).fill(''),
                 turn: 'X',
@@ -817,10 +1039,13 @@
                 winner: null,
                 winLine: [],
                 lastMove: -1,
+                freezeSymbol: null,
+                fakeLagAt: 0,
                 cheatUnlocked: false,
                 cheatMode: null,
                 selectedOppIdx: -1,
-                dangerCells: []
+                dangerCells: [],
+                doubleThreatCells: []
             }
         };
 
@@ -828,6 +1053,10 @@
         const els = {
             lobbyView: document.getElementById('lobby-view'),
             roomView: document.getElementById('room-view'),
+            rainLayer: document.getElementById('rain-layer'),
+            welcomeOverlay: document.getElementById('welcome-overlay'),
+            welcomeTitle: document.getElementById('welcome-title'),
+            welcomeSubtitle: document.getElementById('welcome-subtitle'),
             authStatusDot: document.getElementById('auth-status-dot'),
             authStatusText: document.getElementById('auth-status-text'),
             userIdDisplay: document.getElementById('user-id-display'),
@@ -875,6 +1104,12 @@
             ytQueueCount: document.getElementById('yt-queue-count'),
             ytQueueList: document.getElementById('yt-queue-list'),
             scWidgetIframe: document.getElementById('sc-widget-iframe'),
+            scSyncStatus: document.getElementById('sc-sync-status'),
+            scSeekSlider: document.getElementById('sc-seek-slider'),
+            scCurrentTimeLabel: document.getElementById('sc-current-time-label'),
+            scSyncDriftStatus: document.getElementById('sc-sync-drift-status'),
+            scDurationLabel: document.getElementById('sc-duration-label'),
+            scSyncNowBtn: document.getElementById('sc-sync-now-btn'),
             scTrackTitle: document.getElementById('sc-track-title'),
             scPlayPauseBtn: document.getElementById('sc-play-pause-btn'),
             scPlayIcon: document.getElementById('sc-play-icon'),
@@ -889,6 +1124,13 @@
             closeScResultsBtn: document.getElementById('close-sc-results-btn'),
             scQueueCount: document.getElementById('sc-queue-count'),
             scQueueList: document.getElementById('sc-queue-list'),
+            lyricsSongLabel: document.getElementById('lyrics-song-label'),
+            lyricsAutoFetchBtn: document.getElementById('lyrics-auto-fetch-btn'),
+            lyricsEditToggleBtn: document.getElementById('lyrics-edit-toggle-btn'),
+            lyricsEditorBox: document.getElementById('lyrics-editor-box'),
+            lyricsCustomTextarea: document.getElementById('lyrics-custom-textarea'),
+            lyricsSaveRoomBtn: document.getElementById('lyrics-save-room-btn'),
+            lyricsDisplayBox: document.getElementById('lyrics-display-box'),
             settingsModal: document.getElementById('settings-modal'),
             openSettingsLobbyBtn: document.getElementById('open-settings-lobby-btn'),
             openSettingsRoomBtn: document.getElementById('open-settings-room-btn'),
@@ -902,7 +1144,13 @@
             chatMessages: document.getElementById('chat-messages'),
             chatForm: document.getElementById('chat-form'),
             chatInput: document.getElementById('chat-input'),
+            tabCaroBtn: document.getElementById('tab-caro-btn'),
+            tabWheelBtn: document.getElementById('tab-wheel-btn'),
+            caroHeaderControls: document.getElementById('caro-header-controls'),
+            gameCaroView: document.getElementById('game-caro-view'),
+            gameWheelView: document.getElementById('game-wheel-view'),
             caroBoard: document.getElementById('caro-board'),
+            caroFakelagOverlay: document.getElementById('caro-fakelag-overlay'),
             caroTurnBadge: document.getElementById('caro-turn-badge'),
             caroResetBtn: document.getElementById('caro-reset-btn'),
             caroJoinXBtn: document.getElementById('caro-join-x-btn'),
@@ -917,29 +1165,135 @@
             caroCheatBar: document.getElementById('caro-cheat-bar'),
             caroCheatHideBtn: document.getElementById('caro-cheat-hide-btn'),
             caroCheatHint: document.getElementById('caro-cheat-hint'),
+            cheatFreezeBtn: document.getElementById('cheat-freeze-btn'),
+            cheatDoubleThreatBtn: document.getElementById('cheat-double-threat-btn'),
             cheatDangerBtn: document.getElementById('cheat-danger-btn'),
             cheatMoveOppBtn: document.getElementById('cheat-move-opp-btn'),
             cheatSwapBtn: document.getElementById('cheat-swap-btn'),
             cheatAiBtn: document.getElementById('cheat-ai-btn'),
+            baucuaCheatPanel: document.getElementById('baucua-cheat-panel'),
+            baucuaCheatClearBtn: document.getElementById('baucua-cheat-clear-btn'),
+            baucuaCheatStatus: document.getElementById('baucua-cheat-status'),
+            luckyWheelCanvas: document.getElementById('lucky-wheel-canvas'),
+            spinWheelBtn: document.getElementById('spin-wheel-btn'),
+            wheelResultBox: document.getElementById('wheel-result-box'),
             html5Audio: document.getElementById('html5-audio'),
+            bgKeepAliveAudio: document.getElementById('bg-keepalive-audio'),
             reactionsLayer: document.getElementById('reactions-layer'),
             toastContainer: document.getElementById('toast-container')
         };
 
         // ------------------------------------------
-        // 2. UTILITY FUNCTIONS & BACKGROUND PLAYBACK
+        // 2. 7 COLOR THEMES + SAFARI / SAMSUNG BACKGROUND PLAYBACK
         // ------------------------------------------
+        function applyTheme(themeName) {
+            document.body.classList.remove(
+                'theme-cyberpunk', 'theme-rain', 'theme-sunset',
+                'theme-matrix', 'theme-crimson', 'theme-indigo', 'theme-obsidian'
+            );
+            document.body.classList.add(`theme-${themeName}`);
+
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-theme') === themeName;
+                btn.classList.toggle('ring-2', isActive);
+                btn.classList.toggle('ring-white', isActive);
+                btn.classList.toggle('opacity-75', !isActive);
+            });
+
+            if (themeName === 'rain') {
+                els.rainLayer.classList.remove('hidden');
+                if (!els.rainLayer.children.length) {
+                    for (let i = 0; i < 32; i++) {
+                        const drop = document.createElement('div');
+                        drop.className = 'rain-drop';
+                        drop.style.left = `${Math.random() * 100}%`;
+                        drop.style.animationDuration = `${0.9 + Math.random() * 0.9}s`;
+                        drop.style.animationDelay = `${Math.random() * 2}s`;
+                        els.rainLayer.appendChild(drop);
+                    }
+                }
+            } else {
+                els.rainLayer.classList.add('hidden');
+            }
+        }
+
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const t = btn.getAttribute('data-theme');
+                applyTheme(t);
+                const labels = {
+                    cyberpunk: '🟣 Tím Đậm Cyberpunk',
+                    rain: '🌧️ Xanh Biển Sâu Lofi',
+                    sunset: '🔥 Cam Cháy Hoàng Hôn',
+                    matrix: '🟢 Xanh Rừng Đậm Matrix',
+                    crimson: '❤️ Đỏ Huyết Dụ Đậm',
+                    indigo: '🌌 Tím Than Hoàng Gia',
+                    obsidian: '✨ Vàng Đồng Đen Huyền Bí'
+                };
+                showToast(`Đã đổi màu nền: ${labels[t] || t}`, 'info');
+            });
+        });
+
+        function startBackgroundAudioKeepAlive() {
+            if (state.bgKeepAliveStarted || !els.bgKeepAliveAudio) return;
+            try {
+                const sampleRate = 8000;
+                const numSamples = sampleRate * 2;
+                const buffer = new ArrayBuffer(44 + numSamples * 2);
+                const view = new DataView(buffer);
+                const writeStr = (offset, str) => {
+                    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+                };
+                writeStr(0, 'RIFF');
+                view.setUint32(4, 36 + numSamples * 2, true);
+                writeStr(8, 'WAVE');
+                writeStr(12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true);
+                view.setUint16(22, 1, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * 2, true);
+                view.setUint16(32, 2, true);
+                view.setUint16(34, 16, true);
+                writeStr(36, 'data');
+                view.setUint32(40, numSamples * 2, true);
+
+                const blob = new Blob([buffer], { type: 'audio/wav' });
+                els.bgKeepAliveAudio.src = URL.createObjectURL(blob);
+                els.bgKeepAliveAudio.volume = 0.01;
+                els.bgKeepAliveAudio.play().then(() => {
+                    state.bgKeepAliveStarted = true;
+                }).catch(() => {});
+            } catch (e) {}
+        }
+
+        function triggerWelcomeEffect(nickname, roomId) {
+            if (!els.welcomeOverlay) return;
+            els.welcomeTitle.textContent = `Welcome, ${nickname}!`;
+            els.welcomeSubtitle.textContent = `Chào mừng bạn gia nhập phòng #${roomId} ✨`;
+            els.welcomeOverlay.classList.remove('hidden');
+            const card = document.getElementById('welcome-card');
+            if (card) {
+                card.classList.remove('welcome-overlay-anim');
+                void card.offsetWidth;
+                card.classList.add('welcome-overlay-anim');
+            }
+            const celebrateIcons = ['🎉', '✨', '🎧', '🔥', '💜', '🎵'];
+            celebrateIcons.forEach((ic, idx) => {
+                setTimeout(() => spawnFloatingEmoji(ic), idx * 140);
+            });
+            setTimeout(() => {
+                els.welcomeOverlay.classList.add('hidden');
+            }, 3300);
+        }
+
         function showToast(message, type = 'info') {
             const colors = {
                 info: 'bg-zinc-900/95 border-purple-500/40 text-zinc-100',
                 success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
                 error: 'bg-rose-950/95 border-rose-500/40 text-rose-200'
             };
-            const icons = {
-                info: 'info',
-                success: 'check-circle-2',
-                error: 'alert-circle'
-            };
+            const icons = { info: 'info', success: 'check-circle-2', error: 'alert-circle' };
             const toast = document.createElement('div');
             toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs font-medium transition-all duration-300 transform translate-x-4 opacity-0 ${colors[type] || colors.info}`;
             toast.innerHTML = `
@@ -949,10 +1303,7 @@
             els.toastContainer.appendChild(toast);
             lucide.createIcons();
 
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-x-4', 'opacity-0');
-            });
-
+            requestAnimationFrame(() => toast.classList.remove('translate-x-4', 'opacity-0'));
             setTimeout(() => {
                 toast.classList.add('translate-x-4', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
@@ -974,9 +1325,7 @@
             const hrs = Math.floor(seconds / 3600);
             const mins = Math.floor((seconds % 3600) / 60);
             const secs = Math.floor(seconds % 60);
-            if (hrs > 0) {
-                return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-            }
+            if (hrs > 0) return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
             return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         }
 
@@ -1001,35 +1350,51 @@
             try {
                 if ('wakeLock' in navigator && !state.wakeLock) {
                     state.wakeLock = await navigator.wakeLock.request('screen');
-                    state.wakeLock.addEventListener('release', () => {
-                        state.wakeLock = null;
-                    });
+                    state.wakeLock.addEventListener('release', () => { state.wakeLock = null; });
                 }
             } catch (e) {}
         }
 
-        // Keep audio playing smoothly when phone screen locks or user switches apps
         document.addEventListener('visibilitychange', () => {
             if (!state.roomData) return;
             if (document.visibilityState === 'hidden') {
+                startBackgroundAudioKeepAlive();
+                if (els.bgKeepAliveAudio && els.bgKeepAliveAudio.paused) {
+                    els.bgKeepAliveAudio.play().catch(() => {});
+                }
                 if (state.roomData.isPlaying && state.ytReady && state.ytPlayer?.playVideo) {
-                    setTimeout(() => state.ytPlayer.playVideo(), 200);
+                    setTimeout(() => state.ytPlayer.playVideo(), 120);
+                    setTimeout(() => state.ytPlayer.playVideo(), 650);
                 }
                 if (state.roomData.soundCloudTrack?.isPlaying && state.scReady && state.scWidget) {
-                    setTimeout(() => state.scWidget.play(), 200);
+                    setTimeout(() => state.scWidget.play(), 120);
+                    setTimeout(() => state.scWidget.play(), 650);
                 }
+                updateMediaSessionMetadata(
+                    els.trackTitle.textContent,
+                    'NgheNhacNao SuperGa',
+                    state.roomData?.currentTrack?.cover,
+                    Boolean(state.roomData.isPlaying || state.roomData.soundCloudTrack?.isPlaying)
+                );
             } else if (document.visibilityState === 'visible') {
                 requestWakeLock();
                 syncPlaybackEngine(state.roomData, false);
             }
         });
 
+        window.addEventListener('pagehide', () => {
+            if (state.roomData?.isPlaying && state.ytReady && state.ytPlayer?.playVideo) {
+                state.ytPlayer.playVideo();
+            }
+            if (state.roomData?.soundCloudTrack?.isPlaying && state.scReady && state.scWidget) {
+                state.scWidget.play();
+            }
+        });
+
         function generateRoomCode() {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
             let code = '';
-            for (let i = 0; i < 6; i++) {
-                code += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
+            for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
             return code;
         }
 
@@ -1080,7 +1445,6 @@
                     }
                 }
             } catch (e) {}
-
             try {
                 const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(watchUrl)}`);
                 if (res.ok) {
@@ -1114,13 +1478,7 @@
                 }
             }
 
-            const pipedInstances = [
-                'https://pipedapi.kavin.rocks',
-                'https://pipedapi.tokhmi.xyz',
-                'https://pipedapi.moomoo.me',
-                'https://api.piped.projectsegfau.lt'
-            ];
-
+            const pipedInstances = ['https://pipedapi.kavin.rocks', 'https://pipedapi.tokhmi.xyz', 'https://pipedapi.moomoo.me'];
             for (const base of pipedInstances) {
                 try {
                     const controller = new AbortController();
@@ -1143,33 +1501,6 @@
                                 durationText: item.duration > 0 ? formatTime(item.duration) : 'YouTube'
                             };
                         });
-                    }
-                } catch (err) {}
-            }
-
-            const invidiousInstances = [
-                'https://inv.nadeko.net',
-                'https://yewtu.be',
-                'https://invidious.nerdvpn.de'
-            ];
-            for (const base of invidiousInstances) {
-                try {
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), 5000);
-                    const res = await fetch(`${base}/api/v1/search?q=${encodeURIComponent(queryText)}&type=video`, { signal: controller.signal });
-                    clearTimeout(timer);
-                    if (!res.ok) continue;
-                    const items = await res.json();
-                    if (Array.isArray(items) && items.length > 0) {
-                        return items.slice(0, 8).map(item => ({
-                            type: 'youtube',
-                            youtubeId: item.videoId,
-                            url: `https://www.youtube.com/watch?v=${item.videoId}`,
-                            title: item.title || `Video (${item.videoId})`,
-                            artist: item.author || 'YouTube',
-                            cover: `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg`,
-                            durationText: item.lengthSeconds > 0 ? formatTime(item.lengthSeconds) : 'YouTube'
-                        }));
                     }
                 } catch (err) {}
             }
@@ -1208,6 +1539,9 @@
             }
         }
 
+        // ------------------------------------------
+        // 4. YOUTUBE IFRAME PLAYER ENGINE
+        // ------------------------------------------
         function initYouTubePlayerInstance() {
             if (state.ytPlayer) return;
             if (!window.YT || !window.YT.Player) {
@@ -1240,9 +1574,9 @@
                     },
                     onStateChange: (event) => {
                         if (event.data === YT.PlayerState.ENDED && state.roomData?.isPlaying) {
-                            const queue = Array.isArray(state.roomData?.ytQueue) ? state.roomData.ytQueue : [];
-                            if (queue.length > 0) {
-                                playNextYouTubeFromQueue();
+                            const ytQueue = Array.isArray(state.roomData?.ytQueue) ? state.roomData.ytQueue : [];
+                            if (ytQueue.length > 0) {
+                                playNextYouTubeFromQueue(false);
                             } else {
                                 state.ytPlayer.seekTo(0, true);
                                 state.ytPlayer.playVideo();
@@ -1281,7 +1615,6 @@
                         }
                     },
                     onError: (e) => {
-                        console.warn("YouTube player error code:", e.data);
                         if (e.data === 101 || e.data === 150) {
                             showToast("Video này chủ kênh chặn phát nhúng, hãy chọn video khác nhé!", "error");
                         }
@@ -1291,20 +1624,26 @@
         }
 
         // ------------------------------------------
-        // 5. LOBBY ACTIONS (CREATE / JOIN ROOM)
+        // 5. LOBBY ACTIONS (REQUIRED NICKNAME + WELCOME EFFECT)
         // ------------------------------------------
-        function getValidNickname() {
+        function getRequiredNickname() {
             const raw = els.nicknameInput.value.trim();
-            if (raw) return raw;
-            const randomNum = Math.floor(10 + Math.random() * 89);
-            const fallback = `Tín Đồ Lofi #${randomNum}`;
-            els.nicknameInput.value = fallback;
-            return fallback;
+            if (!raw) {
+                els.nicknameInput.focus();
+                els.nicknameInput.classList.add('ring-2', 'ring-rose-500', 'border-rose-500');
+                setTimeout(() => els.nicknameInput.classList.remove('ring-2', 'ring-rose-500', 'border-rose-500'), 1800);
+                showToast("Vui lòng nhập tên hiển thị của bạn trước khi vào phòng!", "error");
+                return null;
+            }
+            return raw;
         }
 
         els.createRoomBtn.addEventListener('click', async () => {
             if (!currentUser) return;
-            state.nickname = getValidNickname();
+            const validName = getRequiredNickname();
+            if (!validName) return;
+            state.nickname = validName;
+            startBackgroundAudioKeepAlive();
             els.createRoomBtn.disabled = true;
 
             try {
@@ -1329,6 +1668,7 @@
                         embedSrc: "",
                         title: "Chillhop Lofi Beats",
                         isPlaying: false,
+                        position: 0,
                         addedBy: state.nickname,
                         updatedAt: Date.now()
                     },
@@ -1347,7 +1687,7 @@
                 });
 
                 enterRoom(roomId);
-                showToast(`Đã tạo phòng ${roomId}!`, "success");
+                triggerWelcomeEffect(state.nickname, roomId);
             } catch (error) {
                 console.error("Create room error:", error);
                 showToast(`Lỗi tạo phòng: ${error.code || error.message}`, "error");
@@ -1358,13 +1698,17 @@
         els.joinRoomForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!currentUser) return;
+            const validName = getRequiredNickname();
+            if (!validName) return;
+
             const code = els.roomCodeInput.value.trim().toUpperCase();
             if (code.length < 4) {
                 showToast("Vui lòng nhập mã phòng hợp lệ.", "error");
                 return;
             }
 
-            state.nickname = getValidNickname();
+            state.nickname = validName;
+            startBackgroundAudioKeepAlive();
             els.joinRoomBtn.disabled = true;
 
             try {
@@ -1384,7 +1728,7 @@
                 });
 
                 enterRoom(code);
-                showToast(`Đã vào phòng ${code}!`, "success");
+                triggerWelcomeEffect(state.nickname, code);
             } catch (error) {
                 console.error("Join room error:", error);
                 showToast("Không thể tham gia phòng. Vui lòng thử lại.", "error");
@@ -1409,6 +1753,7 @@
             setTimeout(() => {
                 initYouTubePlayerInstance();
                 initSoundCloudWidget();
+                drawLuckyWheel(0);
             }, 150);
 
             registerPresence();
@@ -1429,12 +1774,8 @@
             clearInterval(state.progressTimer);
 
             els.html5Audio.pause();
-            if (state.ytReady && state.ytPlayer) {
-                state.ytPlayer.pauseVideo();
-            }
-            if (state.scReady && state.scWidget) {
-                state.scWidget.pause();
-            }
+            if (state.ytReady && state.ytPlayer) state.ytPlayer.pauseVideo();
+            if (state.scReady && state.scWidget) state.scWidget.pause();
 
             state.roomId = null;
             state.roomData = null;
@@ -1467,9 +1808,7 @@
                         nickname: state.nickname,
                         lastSeen: Date.now()
                     });
-                } catch (e) {
-                    console.warn("Presence update failed:", e);
-                }
+                } catch (e) {}
             };
             updateHeartbeat();
             state.heartbeatTimer = setInterval(updateHeartbeat, 10000);
@@ -1485,25 +1824,30 @@
                 const trackChanged = prevTrackUrl !== data.currentTrack?.url;
                 state.roomData = data;
 
-                // Left column: YouTube
                 updatePlayerUI(data);
                 syncPlaybackEngine(data, trackChanged);
                 renderYouTubeQueue(Array.isArray(data.ytQueue) ? data.ytQueue : []);
 
-                // Right column: SoundCloud
                 if (data.soundCloudTrack && data.soundCloudTrack.url) {
                     syncSoundCloudFromRoom(data.soundCloudTrack, false);
                 }
                 renderSoundCloudQueue(Array.isArray(data.scQueue) ? data.scQueue : []);
 
-                // Bottom left: Caro 15x15
+                if (data.roomLyrics && data.roomLyrics.text) {
+                    els.lyricsSongLabel.textContent = `• ${data.roomLyrics.title || ''}`;
+                    renderLyricsLines(data.roomLyrics.text);
+                }
+
                 if (data.caroGame) {
                     syncCaroFromRoom(data.caroGame);
                 } else {
                     renderCaroBoard();
                 }
-            }, (error) => {
-                console.error("Room snapshot error:", error);
+
+                if (data.luckyWheel && data.luckyWheel.spunAt && data.luckyWheel.spunAt !== state.wheelLastSpinAt) {
+                    state.wheelLastSpinAt = data.luckyWheel.spunAt;
+                    animateLuckyWheelToResult(data.luckyWheel);
+                }
             });
 
             const unsubListeners = onSnapshot(getListenersColRef(roomId), (snapshot) => {
@@ -1511,29 +1855,21 @@
                 const active = [];
                 snapshot.forEach(doc => {
                     const d = doc.data();
-                    if (now - (d.lastSeen || 0) < 40000) {
-                        active.push(d);
-                    }
+                    if (now - (d.lastSeen || 0) < 40000) active.push(d);
                 });
                 state.listeners = active;
                 renderListeners(active);
-            }, (error) => {
-                console.error("Listeners snapshot error:", error);
             });
 
             const unsubChat = onSnapshot(getChatColRef(roomId), (snapshot) => {
                 const messages = [];
-                snapshot.forEach(doc => {
-                    messages.push({ id: doc.id, ...doc.data() });
-                });
+                snapshot.forEach(doc => messages.push({ id: doc.id, ...doc.data() }));
                 messages.sort((a, b) => {
                     const tA = a.createdAt?.toMillis ? a.createdAt.toMillis() : Date.now();
                     const tB = b.createdAt?.toMillis ? b.createdAt.toMillis() : Date.now();
                     return tA - tB;
                 });
                 renderChatMessages(messages.slice(-60));
-            }, (error) => {
-                console.error("Chat snapshot error:", error);
             });
 
             const unsubReactions = onSnapshot(getReactionsColRef(roomId), (snapshot) => {
@@ -1706,15 +2042,9 @@
                 if (forceReload || lastLoadedYtId !== track.youtubeId) {
                     lastLoadedYtId = track.youtubeId;
                     if (isPlaying) {
-                        state.ytPlayer.loadVideoById({
-                            videoId: track.youtubeId,
-                            startSeconds: Math.floor(targetPos)
-                        });
+                        state.ytPlayer.loadVideoById({ videoId: track.youtubeId, startSeconds: Math.floor(targetPos) });
                     } else {
-                        state.ytPlayer.cueVideoById({
-                            videoId: track.youtubeId,
-                            startSeconds: Math.floor(targetPos)
-                        });
+                        state.ytPlayer.cueVideoById({ videoId: track.youtubeId, startSeconds: Math.floor(targetPos) });
                     }
                     return;
                 }
@@ -1735,19 +2065,11 @@
                     state.ytPlayer.pauseVideo();
                 }
             } else if (track.url) {
-                if (state.ytReady && state.ytPlayer) {
-                    state.ytPlayer.pauseVideo();
-                }
-                if (forceReload || els.html5Audio.src !== track.url) {
-                    els.html5Audio.src = track.url;
-                }
-                if (Math.abs(els.html5Audio.currentTime - targetPos) > 2.5) {
-                    els.html5Audio.currentTime = targetPos;
-                }
+                if (state.ytReady && state.ytPlayer) state.ytPlayer.pauseVideo();
+                if (forceReload || els.html5Audio.src !== track.url) els.html5Audio.src = track.url;
+                if (Math.abs(els.html5Audio.currentTime - targetPos) > 2.5) els.html5Audio.currentTime = targetPos;
                 if (isPlaying) {
-                    els.html5Audio.play().catch(() => {
-                        els.autoplayBanner.classList.remove('hidden');
-                    });
+                    els.html5Audio.play().catch(() => els.autoplayBanner.classList.remove('hidden'));
                 } else {
                     els.html5Audio.pause();
                 }
@@ -1757,27 +2079,47 @@
         function startProgressLoop() {
             clearInterval(state.progressTimer);
             state.progressTimer = setInterval(() => {
-                if (!state.roomData || state.isSeeking) return;
-                const track = state.roomData.currentTrack;
-                let cur = 0;
-                let dur = 0;
+                if (!state.roomData) return;
 
-                if (track?.type === 'youtube' && state.ytReady && state.ytPlayer?.getCurrentTime) {
-                    cur = state.ytPlayer.getCurrentTime() || 0;
-                    dur = state.ytPlayer.getDuration() || 0;
-                } else if (!els.html5Audio.paused) {
-                    cur = els.html5Audio.currentTime || 0;
-                    dur = els.html5Audio.duration || 0;
-                } else {
-                    cur = getExpectedPosition(state.roomData);
+                if (!state.isSeeking) {
+                    const track = state.roomData.currentTrack;
+                    let cur = 0;
+                    let dur = 0;
+
+                    if (track?.type === 'youtube' && state.ytReady && state.ytPlayer?.getCurrentTime) {
+                        cur = state.ytPlayer.getCurrentTime() || 0;
+                        dur = state.ytPlayer.getDuration() || 0;
+                    } else if (!els.html5Audio.paused) {
+                        cur = els.html5Audio.currentTime || 0;
+                        dur = els.html5Audio.duration || 0;
+                    } else {
+                        cur = getExpectedPosition(state.roomData);
+                    }
+
+                    els.currentTimeLabel.textContent = formatTime(cur);
+                    els.durationLabel.textContent = dur > 0 ? formatTime(dur) : '--:--';
+                    if (dur > 0) {
+                        const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
+                        els.seekSlider.value = pct;
+                        els.seekSlider.style.setProperty('--progress', `${pct}%`);
+                    }
                 }
 
-                els.currentTimeLabel.textContent = formatTime(cur);
-                els.durationLabel.textContent = dur > 0 ? formatTime(dur) : '--:--';
-                if (dur > 0) {
-                    const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
-                    els.seekSlider.value = pct;
-                    els.seekSlider.style.setProperty('--progress', `${pct}%`);
+                if (!state.scIsSeeking && state.scReady && state.scWidget) {
+                    state.scWidget.getPosition((posMs) => {
+                        state.scWidget.getDuration((durMs) => {
+                            const curSec = (posMs || 0) / 1000;
+                            const durSec = (durMs || 0) / 1000;
+                            state.scDurationSec = durSec;
+                            els.scCurrentTimeLabel.textContent = formatTime(curSec);
+                            els.scDurationLabel.textContent = durSec > 0 ? formatTime(durSec) : '--:--';
+                            if (durSec > 0) {
+                                const pct = Math.min(100, Math.max(0, (curSec / durSec) * 100));
+                                els.scSeekSlider.value = pct;
+                                els.scSeekSlider.style.setProperty('--progress', `${pct}%`);
+                            }
+                        });
+                    });
                 }
             }, 500);
         }
@@ -1789,45 +2131,30 @@
             els.html5Audio.muted = state.isMuted;
 
             if (state.ytReady && state.ytPlayer) {
-                if (state.isMuted || vol === 0) {
-                    state.ytPlayer.mute();
-                } else {
-                    state.ytPlayer.unMute();
-                    state.ytPlayer.setVolume(vol);
-                }
+                if (state.isMuted || vol === 0) state.ytPlayer.mute();
+                else { state.ytPlayer.unMute(); state.ytPlayer.setVolume(vol); }
             }
 
-            if (state.scReady && state.scWidget) {
-                state.scWidget.setVolume(vol);
-            }
+            if (state.scReady && state.scWidget) state.scWidget.setVolume(vol);
 
-            if (state.isMuted || vol === 0) {
-                els.volumeIcon.setAttribute('data-lucide', 'volume-x');
-            } else if (vol < 50) {
-                els.volumeIcon.setAttribute('data-lucide', 'volume-1');
-            } else {
-                els.volumeIcon.setAttribute('data-lucide', 'volume-2');
-            }
+            if (state.isMuted || vol === 0) els.volumeIcon.setAttribute('data-lucide', 'volume-x');
+            else if (vol < 50) els.volumeIcon.setAttribute('data-lucide', 'volume-1');
+            else els.volumeIcon.setAttribute('data-lucide', 'volume-2');
             lucide.createIcons();
         }
 
-        // YouTube Play / Pause / Next Control Events
         els.playPauseBtn.addEventListener('click', async () => {
             if (!state.roomId || !state.roomData || !currentUser) return;
             const nextPlaying = !state.roomData.isPlaying;
             let curPos = getExpectedPosition(state.roomData);
-            if (state.ytReady && state.ytPlayer?.getCurrentTime) {
-                curPos = state.ytPlayer.getCurrentTime();
-            }
+            if (state.ytReady && state.ytPlayer?.getCurrentTime) curPos = state.ytPlayer.getCurrentTime();
             try {
                 await updateDoc(getRoomDocRef(state.roomId), {
                     isPlaying: nextPlaying,
                     position: curPos,
                     updatedAt: Date.now()
                 });
-            } catch (e) {
-                console.error("Toggle play error:", e);
-            }
+            } catch (e) {}
         });
 
         els.syncNowBtn.addEventListener('click', () => {
@@ -1836,9 +2163,7 @@
             showToast("Đã đồng bộ lại nhịp phát YouTube với phòng!", "info");
         });
 
-        els.ytNextBtn.addEventListener('click', () => {
-            playNextYouTubeFromQueue(true);
-        });
+        els.ytNextBtn.addEventListener('click', () => playNextYouTubeFromQueue(true));
 
         els.seekSlider.addEventListener('input', () => {
             state.isSeeking = true;
@@ -1849,21 +2174,13 @@
             state.isSeeking = false;
             if (!state.roomId || !state.roomData || !currentUser) return;
             let dur = 0;
-            if (state.ytReady && state.ytPlayer?.getDuration) {
-                dur = state.ytPlayer.getDuration() || 0;
-            } else {
-                dur = els.html5Audio.duration || 0;
-            }
+            if (state.ytReady && state.ytPlayer?.getDuration) dur = state.ytPlayer.getDuration() || 0;
+            else dur = els.html5Audio.duration || 0;
             if (dur <= 0) return;
             const newPos = (Number(els.seekSlider.value) / 100) * dur;
             try {
-                await updateDoc(getRoomDocRef(state.roomId), {
-                    position: newPos,
-                    updatedAt: Date.now()
-                });
-            } catch (e) {
-                console.error("Seek error:", e);
-            }
+                await updateDoc(getRoomDocRef(state.roomId), { position: newPos, updatedAt: Date.now() });
+            } catch (e) {}
         });
 
         els.volumeSlider.addEventListener('input', () => {
@@ -1907,14 +2224,27 @@
         });
 
         // ------------------------------------------
-        // 7B. SOUNDCLOUD WIDGET API ENGINE + QUEUE
+        // 7B. SOUNDCLOUD WIDGET API ENGINE + FULL SYNC + QUEUE
         // ------------------------------------------
+        function getExpectedSoundCloudPosition(scData) {
+            if (!scData) return 0;
+            const basePos = Number(scData.position || 0);
+            if (!scData.isPlaying || !scData.updatedAt) return basePos;
+            const elapsedSec = Math.max(0, (Date.now() - Number(scData.updatedAt)) / 1000);
+            return basePos + elapsedSec;
+        }
+
         function bindSoundCloudWidgetEvents(widget) {
             widget.bind(window.SC.Widget.Events.READY, () => {
                 state.scReady = true;
                 widget.setVolume(state.isMuted ? 0 : state.localVolume);
-                if (state.roomData?.soundCloudTrack?.isPlaying !== false) {
-                    widget.play();
+                const scData = state.roomData?.soundCloudTrack;
+                if (scData) {
+                    const targetSec = getExpectedSoundCloudPosition(scData);
+                    if (targetSec > 1) {
+                        setTimeout(() => widget.seekTo(targetSec * 1000), 300);
+                    }
+                    if (scData.isPlaying !== false) widget.play();
                 }
             });
 
@@ -1926,11 +2256,11 @@
 
                 widget.getCurrentSound((sound) => {
                     const title = sound?.title || els.scTrackTitle.textContent;
-                    if (sound && sound.title) {
-                        els.scTrackTitle.textContent = sound.title;
-                    }
+                    if (sound && sound.title) els.scTrackTitle.textContent = sound.title;
                     if (!state.scIgnoreRemoteSync && state.roomId && currentUser) {
-                        pushSoundCloudStateToRoom(state.scCurrentUrl, title, true);
+                        widget.getPosition((posMs) => {
+                            pushSoundCloudStateToRoom(state.scCurrentUrl, title, true, '', (posMs || 0) / 1000);
+                        });
                     }
                 });
             });
@@ -1942,16 +2272,15 @@
                 lucide.createIcons();
 
                 if (!state.scIgnoreRemoteSync && state.roomId && currentUser) {
-                    const title = els.scTrackTitle.textContent;
-                    pushSoundCloudStateToRoom(state.scCurrentUrl, title, false);
+                    widget.getPosition((posMs) => {
+                        pushSoundCloudStateToRoom(state.scCurrentUrl, els.scTrackTitle.textContent, false, '', (posMs || 0) / 1000);
+                    });
                 }
             });
 
             widget.bind(window.SC.Widget.Events.FINISH, () => {
                 const scQueue = Array.isArray(state.roomData?.scQueue) ? state.roomData.scQueue : [];
-                if (scQueue.length > 0) {
-                    playNextSoundCloudFromQueue();
-                }
+                if (scQueue.length > 0) playNextSoundCloudFromQueue();
             });
         }
 
@@ -1974,9 +2303,7 @@
             extracted = extracted.replace(/[.,;!?)]+$/, '');
             try {
                 const u = new URL(extracted);
-                if (u.hostname.toLowerCase() === 'm.soundcloud.com') {
-                    u.hostname = 'soundcloud.com';
-                }
+                if (u.hostname.toLowerCase() === 'm.soundcloud.com') u.hostname = 'soundcloud.com';
                 const secretToken = u.searchParams.get('secret_token');
                 const baseClean = `${u.origin}${u.pathname}`.replace(/\/+$/, '');
                 return secretToken ? `${baseClean}?secret_token=${encodeURIComponent(secretToken)}` : baseClean;
@@ -2021,17 +2348,51 @@
                     const data = await res.json();
                     const srcMatch = data.html?.match(/src="([^"]+)"/);
                     const rawEmbedSrc = srcMatch ? srcMatch[1].replace(/&amp;/g, '&') : null;
-                    return {
-                        title: data.title || scUrl,
-                        author: data.author_name || 'SoundCloud',
-                        embedSrc: rawEmbedSrc
-                    };
+                    return { title: data.title || scUrl, author: data.author_name || 'SoundCloud', embedSrc: rawEmbedSrc };
                 }
             } catch (e) {}
             return null;
         }
 
-        async function pushSoundCloudStateToRoom(url, title, isPlaying, embedSrc = '') {
+        async function searchSoundCloudTracks(queryText) {
+            const corsProxies = [
+                (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+                (u) => `https://corsproxy.io/?${encodeURIComponent(u)}`
+            ];
+            const searchPageUrl = `https://soundcloud.com/search/sounds?q=${encodeURIComponent(queryText)}`;
+            for (const wrapProxy of corsProxies) {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 5000);
+                    const res = await fetch(wrapProxy(searchPageUrl), { signal: controller.signal });
+                    clearTimeout(timer);
+                    if (!res.ok) continue;
+                    const html = await res.text();
+                    const linkRegex = /href="\/([a-zA-Z0-9_-]+)\/([a-zA-Z0-9_-]+)"/g;
+                    const blockedPrefixes = new Set(['search', 'discover', 'stream', 'you', 'charts', 'terms-of-use', 'pages', 'popular', 'upload', 'pro', 'mobile', 'signin', 'signup', 'people', 'tags']);
+                    const seen = new Set();
+                    const results = [];
+                    let m;
+                    while ((m = linkRegex.exec(html)) !== null && results.length < 8) {
+                        const artistSlug = m[1];
+                        const trackSlug = m[2];
+                        if (blockedPrefixes.has(artistSlug.toLowerCase()) || trackSlug === 'sets' || trackSlug === 'likes' || trackSlug === 'reposts') continue;
+                        const fullUrl = `https://soundcloud.com/${artistSlug}/${trackSlug}`;
+                        if (seen.has(fullUrl)) continue;
+                        seen.add(fullUrl);
+                        results.push({
+                            url: fullUrl,
+                            title: trackSlug.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                            artist: artistSlug.replace(/-/g, ' ')
+                        });
+                    }
+                    if (results.length > 0) return results;
+                } catch (e) {}
+            }
+            return [];
+        }
+
+        async function pushSoundCloudStateToRoom(url, title, isPlaying, embedSrc = '', positionSec = 0) {
             if (!state.roomId || !currentUser) return;
             const now = Date.now();
             state.scLastSyncedAt = now;
@@ -2044,13 +2405,12 @@
                         embedSrc: finalEmbedSrc,
                         title: title || url,
                         isPlaying: Boolean(isPlaying),
+                        position: Number(positionSec || 0),
                         addedBy: state.nickname,
                         updatedAt: now
                     }
                 });
-            } catch (err) {
-                console.error("Push SoundCloud state error:", err);
-            }
+            } catch (err) {}
         }
 
         async function syncSoundCloudFromRoom(scData, forceReload = false) {
@@ -2064,6 +2424,7 @@
             state.scCurrentUrl = cleanRoomUrl;
             const shouldPlay = scData.isPlaying !== false;
             const displayTitle = scData.title || cleanRoomUrl;
+            const targetPosSec = getExpectedSoundCloudPosition(scData);
 
             els.scTrackTitle.textContent = displayTitle;
             els.scPlayIcon.setAttribute('data-lucide', shouldPlay ? 'pause' : 'play');
@@ -2080,11 +2441,17 @@
                 loadSoundCloudUrl(cleanRoomUrl, shouldPlay, displayTitle, embedToUse);
             } else if (state.scReady && state.scWidget) {
                 state.scIgnoreRemoteSync = true;
-                if (shouldPlay) {
-                    state.scWidget.play();
-                } else {
-                    state.scWidget.pause();
-                }
+                state.scWidget.getPosition((curMs) => {
+                    const drift = Math.abs((curMs || 0) / 1000 - targetPosSec);
+                    if (drift > 2.5) {
+                        state.scWidget.seekTo(targetPosSec * 1000);
+                        els.scSyncDriftStatus.textContent = 'Đang bắt nhịp...';
+                    } else {
+                        els.scSyncDriftStatus.textContent = 'Đã đồng bộ';
+                    }
+                });
+                if (shouldPlay) state.scWidget.play();
+                else state.scWidget.pause();
                 setTimeout(() => { state.scIgnoreRemoteSync = false; }, 600);
             }
         }
@@ -2097,9 +2464,7 @@
             state.scReady = false;
             state.scWidget = null;
 
-            if (customTitle) {
-                els.scTrackTitle.textContent = customTitle;
-            }
+            if (customTitle) els.scTrackTitle.textContent = customTitle;
 
             let embedSrc = customEmbedSrc || state.scCurrentEmbedSrc || '';
             if (embedSrc) {
@@ -2107,15 +2472,13 @@
                     .replace(/&amp;/g, '&')
                     .replace(/auto_play=(true|false)/i, `auto_play=${autoPlay}`)
                     .replace(/visual=true/i, 'visual=false');
-                if (!embedSrc.includes('auto_play=')) {
-                    embedSrc += `&auto_play=${autoPlay}`;
-                }
+                if (!embedSrc.includes('auto_play=')) embedSrc += `&auto_play=${autoPlay}`;
             } else {
                 embedSrc = `https://w.soundcloud.com/player/?url=${encodeURIComponent(cleanUrl)}&color=%23f97316&auto_play=${autoPlay}&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false`;
             }
 
             els.scWidgetWrapper.innerHTML = `
-                <iframe id="sc-widget-iframe" width="100%" height="225" scrolling="no" frameborder="no" allow="autoplay; encrypted-media"
+                <iframe id="sc-widget-iframe" width="100%" height="205" scrolling="no" frameborder="no" allow="autoplay; encrypted-media"
                     src="${embedSrc}">
                 </iframe>
             `;
@@ -2137,18 +2500,13 @@
             }
             const titleToUse = oembed?.title || ((customTitle && !/soundcloud\.com/i.test(customTitle)) ? customTitle : resolvedUrl);
             const embedSrcToUse = oembed?.embedSrc || '';
-            return {
-                url: resolvedUrl,
-                title: titleToUse,
-                embedSrc: embedSrcToUse,
-                addedBy: state.nickname
-            };
+            return { url: resolvedUrl, title: titleToUse, embedSrc: embedSrcToUse, addedBy: state.nickname };
         }
 
         async function playSoundCloudDirect(scUrl, customTitle = '') {
             const item = await resolveSoundCloudItem(scUrl, customTitle);
             loadSoundCloudUrl(item.url, true, item.title, item.embedSrc);
-            await pushSoundCloudStateToRoom(item.url, item.title, true, item.embedSrc);
+            await pushSoundCloudStateToRoom(item.url, item.title, true, item.embedSrc, 0);
             showToast(`Đang phát SoundCloud: ${item.title}`, "success");
         }
 
@@ -2156,13 +2514,8 @@
             if (!state.roomId || !currentUser) return;
             const item = await resolveSoundCloudItem(scUrl, customTitle);
             const currentQueue = Array.isArray(state.roomData?.scQueue) ? [...state.roomData.scQueue] : [];
-            currentQueue.push({
-                id: crypto.randomUUID(),
-                ...item
-            });
-            await updateDoc(getRoomDocRef(state.roomId), {
-                scQueue: currentQueue
-            });
+            currentQueue.push({ id: crypto.randomUUID(), ...item });
+            await updateDoc(getRoomDocRef(state.roomId), { scQueue: currentQueue });
             showToast(`Đã thêm "${item.title}" vào phát tiếp (SoundCloud)!`, "success");
         }
 
@@ -2174,11 +2527,9 @@
                 return;
             }
             const nextItem = currentQueue.shift();
-            await updateDoc(getRoomDocRef(state.roomId), {
-                scQueue: currentQueue
-            });
+            await updateDoc(getRoomDocRef(state.roomId), { scQueue: currentQueue });
             loadSoundCloudUrl(nextItem.url, true, nextItem.title, nextItem.embedSrc || '');
-            await pushSoundCloudStateToRoom(nextItem.url, nextItem.title, true, nextItem.embedSrc || '');
+            await pushSoundCloudStateToRoom(nextItem.url, nextItem.title, true, nextItem.embedSrc || '', 0);
             showToast(`⏭️ Phát tiếp SoundCloud: ${nextItem.title}`, "success");
         }
 
@@ -2216,7 +2567,7 @@
                     if (picked) {
                         await updateDoc(getRoomDocRef(state.roomId), { scQueue: q });
                         loadSoundCloudUrl(picked.url, true, picked.title, picked.embedSrc || '');
-                        await pushSoundCloudStateToRoom(picked.url, picked.title, true, picked.embedSrc || '');
+                        await pushSoundCloudStateToRoom(picked.url, picked.title, true, picked.embedSrc || '', 0);
                     }
                 });
             });
@@ -2232,14 +2583,34 @@
         }
 
         els.scPlayPauseBtn.addEventListener('click', () => {
-            if (state.scReady && state.scWidget) {
-                state.scWidget.toggle();
-            }
+            if (state.scReady && state.scWidget) state.scWidget.toggle();
         });
 
-        els.scNextBtn.addEventListener('click', () => {
-            playNextSoundCloudFromQueue(true);
+        els.scSyncNowBtn.addEventListener('click', () => {
+            if (!state.roomData?.soundCloudTrack) return;
+            syncSoundCloudFromRoom(state.roomData.soundCloudTrack, true);
+            showToast("Đã đồng bộ lại nhịp phát SoundCloud với phòng!", "info");
         });
+
+        els.scSeekSlider.addEventListener('input', () => {
+            state.scIsSeeking = true;
+            els.scSeekSlider.style.setProperty('--progress', `${els.scSeekSlider.value}%`);
+        });
+
+        els.scSeekSlider.addEventListener('change', async () => {
+            state.scIsSeeking = false;
+            if (!state.roomId || !state.roomData?.soundCloudTrack || !currentUser || state.scDurationSec <= 0) return;
+            const newPosSec = (Number(els.scSeekSlider.value) / 100) * state.scDurationSec;
+            if (state.scReady && state.scWidget) {
+                state.scIgnoreRemoteSync = true;
+                state.scWidget.seekTo(newPosSec * 1000);
+                setTimeout(() => { state.scIgnoreRemoteSync = false; }, 600);
+            }
+            const scData = state.roomData.soundCloudTrack;
+            await pushSoundCloudStateToRoom(scData.url, scData.title, scData.isPlaying !== false, scData.embedSrc || '', newPosSec);
+        });
+
+        els.scNextBtn.addEventListener('click', () => playNextSoundCloudFromQueue(true));
 
         els.scQueueAddBtn.addEventListener('click', async () => {
             const raw = els.scUrlInput.value.trim();
@@ -2255,9 +2626,7 @@
             }
         });
 
-        els.closeScResultsBtn.addEventListener('click', () => {
-            els.scSearchResultsContainer.classList.add('hidden');
-        });
+        els.closeScResultsBtn.addEventListener('click', () => els.scSearchResultsContainer.classList.add('hidden'));
 
         els.scForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -2344,7 +2713,6 @@
 
                 showToast(`Đang phát YouTube: ${cleanTrack.title}`, "success");
             } catch (err) {
-                console.error("Play track error:", err);
                 showToast("Không thể phát bài hát này.", "error");
             }
         }
@@ -2363,12 +2731,9 @@
                     cover: trackObj.cover || 'https://placehold.co/200x200/18181b/a855f7?text=Music',
                     addedBy: state.nickname
                 });
-                await updateDoc(getRoomDocRef(state.roomId), {
-                    ytQueue: currentQueue
-                });
+                await updateDoc(getRoomDocRef(state.roomId), { ytQueue: currentQueue });
                 showToast(`Đã thêm "${trackObj.title}" vào phát tiếp (giữ nguyên bài hiện tại)!`, "success");
             } catch (err) {
-                console.error("Queue add error:", err);
                 showToast("Không thể thêm vào hàng chờ.", "error");
             }
         }
@@ -2457,10 +2822,7 @@
                 const parsed = parseTrackInput(rawInput);
                 if (parsed.type === 'youtube' && parsed.youtubeId) {
                     const meta = await fetchYouTubeMetadata(parsed.youtubeId);
-                    if (meta) {
-                        parsed.title = meta.title;
-                        parsed.artist = meta.artist;
-                    }
+                    if (meta) { parsed.title = meta.title; parsed.artist = meta.artist; }
                 }
                 await addYouTubeToQueue(parsed);
                 els.trackUrlInput.value = '';
@@ -2471,11 +2833,7 @@
         });
 
         els.trackUrlInput.addEventListener('input', () => {
-            if (els.trackUrlInput.value.trim().length > 0) {
-                els.clearSearchBtn.classList.remove('hidden');
-            } else {
-                els.clearSearchBtn.classList.add('hidden');
-            }
+            els.clearSearchBtn.classList.toggle('hidden', els.trackUrlInput.value.trim().length === 0);
         });
 
         els.clearSearchBtn.addEventListener('click', () => {
@@ -2484,9 +2842,7 @@
             els.ytSearchResultsContainer.classList.add('hidden');
         });
 
-        els.closeSearchResultsBtn.addEventListener('click', () => {
-            els.ytSearchResultsContainer.classList.add('hidden');
-        });
+        els.closeSearchResultsBtn.addEventListener('click', () => els.ytSearchResultsContainer.classList.add('hidden'));
 
         els.addTrackForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -2497,10 +2853,7 @@
                 const parsed = parseTrackInput(rawInput);
                 if (parsed.type === 'youtube' && parsed.youtubeId) {
                     const meta = await fetchYouTubeMetadata(parsed.youtubeId);
-                    if (meta) {
-                        parsed.title = meta.title;
-                        parsed.artist = meta.artist;
-                    }
+                    if (meta) { parsed.title = meta.title; parsed.artist = meta.artist; }
                 }
                 await playTrackImmediately(parsed);
                 els.trackUrlInput.value = '';
@@ -2563,9 +2916,113 @@
         });
 
         // ------------------------------------------
-        // 7C. REALTIME CARO 15x15 + SECRET CHEAT ENGINE
+        // 7C. KARAOKE / LYRICS SYNCHRONIZED ENGINE
         // ------------------------------------------
+        function renderLyricsLines(rawText) {
+            if (!rawText) return;
+            const lines = rawText
+                .split('\n')
+                .map(line => line.replace(/\[\d{2}:\d{2}(?:\.\d{2,3})?\]/g, '').trim())
+                .filter(Boolean);
+            if (!lines.length) return;
+            els.lyricsDisplayBox.innerHTML = lines.map(line => `
+                <p class="text-xs sm:text-sm text-zinc-200 hover:text-sky-300 transition leading-relaxed">${escapeHtml(line)}</p>
+            `).join('');
+        }
+
+        async function fetchAutoLyricsForSong(rawTitle) {
+            const cleanedTitle = rawTitle
+                .replace(/\(Official.*?\)|\[Official.*?\]|\(MV.*?\)|\[MV.*?\]|\(Lyrics.*?\)|\[Lyrics.*?\]|\|.*/gi, '')
+                .replace(/ - .*/, '')
+                .trim();
+            if (!cleanedTitle) return;
+
+            els.lyricsSongLabel.textContent = `• Đang tìm lời: ${cleanedTitle}`;
+            els.lyricsDisplayBox.innerHTML = `<p class="text-xs text-sky-300 animate-pulse">Đang tìm lời bài hát "${escapeHtml(cleanedTitle)}"...</p>`;
+
+            try {
+                const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(cleanedTitle)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    const found = Array.isArray(data) ? data.find(item => item.plainLyrics || item.syncedLyrics) : null;
+                    if (found) {
+                        const lyricsText = found.plainLyrics || found.syncedLyrics;
+                        els.lyricsSongLabel.textContent = `• ${found.trackName} - ${found.artistName}`;
+                        renderLyricsLines(lyricsText);
+                        if (state.roomId && currentUser) {
+                            await updateDoc(getRoomDocRef(state.roomId), {
+                                roomLyrics: {
+                                    title: `${found.trackName} - ${found.artistName}`,
+                                    text: lyricsText,
+                                    updatedAt: Date.now()
+                                }
+                            });
+                        }
+                        showToast(`Đã tìm thấy lời bài hát "${found.trackName}"!`, 'success');
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            els.lyricsDisplayBox.innerHTML = `<p class="text-xs text-zinc-400">Chưa tìm thấy lời tự động cho "${escapeHtml(cleanedTitle)}". Bạn có thể bấm <b>Dán lời / Hát chung</b> để dán lời vào nhé!</p>`;
+        }
+
+        els.lyricsAutoFetchBtn?.addEventListener('click', () => {
+            const title = els.trackTitle.textContent.trim();
+            if (!title || title === 'Chưa có bài hát nào đang phát') {
+                showToast("Hãy phát 1 bài hát trước để tìm lời!", "info");
+                return;
+            }
+            fetchAutoLyricsForSong(title);
+        });
+
+        els.lyricsEditToggleBtn?.addEventListener('click', () => {
+            els.lyricsEditorBox.classList.toggle('hidden');
+        });
+
+        els.lyricsSaveRoomBtn?.addEventListener('click', async () => {
+            const text = els.lyricsCustomTextarea.value.trim();
+            if (!text || !state.roomId || !currentUser) return;
+            const title = els.trackTitle.textContent || 'Lời bài hát phòng';
+            renderLyricsLines(text);
+            els.lyricsEditorBox.classList.add('hidden');
+            try {
+                await updateDoc(getRoomDocRef(state.roomId), {
+                    roomLyrics: { title, text, updatedAt: Date.now() }
+                });
+                showToast("Đã đồng bộ lời bài hát cho cả phòng!", "success");
+            } catch (e) {}
+        });
+
+        // ------------------------------------------
+        // 7D. MINI-GAME TABS: CARO 15x15 (UPGRADED 2303) + BẦU CUA TÔM CÁ
+        // ------------------------------------------
+        els.tabCaroBtn.addEventListener('click', () => {
+            els.gameCaroView.classList.remove('hidden');
+            els.gameWheelView.classList.add('hidden');
+            els.caroHeaderControls.classList.remove('hidden');
+            els.tabCaroBtn.className = 'px-2.5 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-bold flex items-center gap-1 transition';
+            els.tabWheelBtn.className = 'px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-xs font-semibold flex items-center gap-1 transition';
+        });
+
+        els.tabWheelBtn.addEventListener('click', () => {
+            els.gameWheelView.classList.remove('hidden');
+            els.gameCaroView.classList.add('hidden');
+            els.caroHeaderControls.classList.add('hidden');
+            els.tabWheelBtn.className = 'px-2.5 py-1 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center gap-1 transition';
+            els.tabCaroBtn.className = 'px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 border border-zinc-800 text-xs font-semibold flex items-center gap-1 transition';
+            drawLuckyWheel(state.wheelAngle);
+        });
+
+        // --- CARO 15x15 + MENU BÍ MẬT 2303 ---
         const CARO_SECRET_PASSWORD = '2303';
+
+        function triggerFakeLagOverlay() {
+            els.caroFakelagOverlay.classList.remove('hidden');
+            setTimeout(() => {
+                els.caroFakelagOverlay.classList.add('hidden');
+            }, 1150);
+        }
 
         function syncCaroFromRoom(caroData) {
             state.caro.board = Array.isArray(caroData.board) && caroData.board.length === 225
@@ -2577,11 +3034,23 @@
             state.caro.winner = caroData.winner || null;
             state.caro.winLine = Array.isArray(caroData.winLine) ? caroData.winLine : [];
             state.caro.lastMove = typeof caroData.lastMove === 'number' ? caroData.lastMove : -1;
+            state.caro.freezeSymbol = caroData.freezeSymbol || null;
+
+            if (caroData.fakeLagAt && caroData.fakeLagAt !== state.lastFakeLagAt) {
+                state.lastFakeLagAt = caroData.fakeLagAt;
+                triggerFakeLagOverlay();
+            }
             renderCaroBoard();
         }
 
-        async function pushCaroState() {
+        async function pushCaroState(withFakeLag = false) {
             if (!state.roomId || !currentUser) return;
+            const lagTs = withFakeLag ? Date.now() : (state.caro.fakeLagAt || 0);
+            if (withFakeLag) {
+                state.caro.fakeLagAt = lagTs;
+                state.lastFakeLagAt = lagTs;
+                triggerFakeLagOverlay();
+            }
             try {
                 await updateDoc(getRoomDocRef(state.roomId), {
                     caroGame: {
@@ -2592,12 +3061,12 @@
                         winner: state.caro.winner,
                         winLine: state.caro.winLine,
                         lastMove: state.caro.lastMove,
+                        freezeSymbol: state.caro.freezeSymbol || null,
+                        fakeLagAt: lagTs,
                         updatedAt: Date.now()
                     }
                 });
-            } catch (err) {
-                console.error("Caro sync error:", err);
-            }
+            } catch (err) {}
         }
 
         function checkCaroWinner(board, idx, symbol) {
@@ -2611,18 +3080,14 @@
                 let step = 1;
                 while (r + dr * step >= 0 && r + dr * step < size && c + dc * step >= 0 && c + dc * step < size) {
                     const ni = (r + dr * step) * size + (c + dc * step);
-                    if (board[ni] === symbol) {
-                        line.push(ni);
-                        step++;
-                    } else break;
+                    if (board[ni] === symbol) { line.push(ni); step++; }
+                    else break;
                 }
                 step = 1;
                 while (r - dr * step >= 0 && r - dr * step < size && c - dc * step >= 0 && c - dc * step < size) {
                     const ni = (r - dr * step) * size + (c - dc * step);
-                    if (board[ni] === symbol) {
-                        line.push(ni);
-                        step++;
-                    } else break;
+                    if (board[ni] === symbol) { line.push(ni); step++; }
+                    else break;
                 }
                 if (line.length >= 5) return line;
             }
@@ -2646,9 +3111,7 @@
             for (let i = 0; i < 225; i++) {
                 if (board[i] !== '') continue;
                 board[i] = oppSymbol;
-                if (checkCaroWinner(board, i, oppSymbol)) {
-                    criticalBlocks.add(i);
-                }
+                if (checkCaroWinner(board, i, oppSymbol)) criticalBlocks.add(i);
                 board[i] = '';
 
                 const r = Math.floor(i / size);
@@ -2668,21 +3131,57 @@
                     if (count >= 3) warningBlocks.add(i);
                 }
             }
-
             return criticalBlocks.size > 0 ? Array.from(criticalBlocks) : Array.from(warningBlocks);
         }
 
+        function findDoubleThreatMoves(board, mySymbol) {
+            if (!mySymbol) return [];
+            const size = 15;
+            const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+            const results = [];
+
+            for (let i = 0; i < 225; i++) {
+                if (board[i] !== '') continue;
+                const r = Math.floor(i / size);
+                const c = i % size;
+                let strongLines = 0;
+
+                for (const [dr, dc] of dirs) {
+                    let count = 1;
+                    let openEnds = 0;
+                    let s = 1;
+                    while (r + dr * s >= 0 && r + dr * s < size && c + dc * s >= 0 && c + dc * s < size && board[(r + dr * s) * size + (c + dc * s)] === mySymbol) {
+                        count++; s++;
+                    }
+                    if (r + dr * s >= 0 && r + dr * s < size && c + dc * s >= 0 && c + dc * s < size && board[(r + dr * s) * size + (c + dc * s)] === '') openEnds++;
+
+                    s = 1;
+                    while (r - dr * s >= 0 && r - dr * s < size && c - dc * s >= 0 && c - dc * s < size && board[(r - dr * s) * size + (c - dc * s)] === mySymbol) {
+                        count++; s++;
+                    }
+                    if (r - dr * s >= 0 && r - dr * s < size && c - dc * s >= 0 && c - dc * s < size && board[(r - dr * s) * size + (c - dc * s)] === '') openEnds++;
+
+                    if (count >= 4 || (count === 3 && openEnds === 2)) strongLines++;
+                }
+
+                if (strongLines >= 2) results.push(i);
+            }
+            return results;
+        }
+
         function renderCaroBoard() {
-            const { board, turn, playerX, playerO, winner, winLine, lastMove, cheatUnlocked, selectedOppIdx } = state.caro;
+            const { board, turn, playerX, playerO, winner, winLine, lastMove, cheatUnlocked, selectedOppIdx, freezeSymbol, doubleThreatCells } = state.caro;
             const mySymbol = getMyCaroSymbol();
             const dangerCells = (cheatUnlocked && !winner && mySymbol) ? detectCaroDangerCells(board, mySymbol) : [];
             state.caro.dangerCells = dangerCells;
 
             if (cheatUnlocked && !winner) {
                 if (dangerCells.length > 0 && state.caro.cheatMode !== 'move_opp') {
-                    els.caroCheatHint.innerHTML = `<span class="text-rose-400 font-bold">🚨 NGUY HIỂM SẮP THUA!</span> Đối phương sắp đủ 5 quân — hãy chặn ô nhấp nháy đỏ hoặc bấm <b>Dời Quân Địch</b>!`;
+                    els.caroCheatHint.innerHTML = `<span class="text-rose-400 font-bold">🚨 NGUY HIỂM SẮP THUA!</span> Chặn ngay ô đỏ nhấp nháy hoặc bấm <b>Dời Quân Địch</b>!`;
+                } else if (freezeSymbol) {
+                    els.caroCheatHint.innerHTML = `<span class="text-sky-300 font-bold">❄️ ĐANG ĐÓNG BĂNG LƯỢT ĐỐI PHƯƠNG!</span> Bạn được đánh liền 2 nước liên tiếp!`;
                 } else if (!state.caro.cheatMode) {
-                    els.caroCheatHint.textContent = "An toàn • Tự động báo đỏ khi sắp thua • Bấm 'Dời Quân Địch' để lén dịch vị trí quân đối phương!";
+                    els.caroCheatHint.textContent = "Tự động báo đỏ khi sắp thua • Tự động tạo hiệu ứng lag nhẹ xóa dấu vết khi dời/đổi quân!";
                 }
             }
 
@@ -2692,18 +3191,19 @@
             if (winner) {
                 const winName = winner === 'X' ? (playerX?.nickname || 'X') : (playerO?.nickname || 'O');
                 els.caroTurnBadge.textContent = `🏆 ${winName} (${winner}) thắng!`;
-                els.caroTurnBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold';
+                els.caroTurnBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold';
             } else {
                 els.caroTurnBadge.textContent = `Lượt: ${turn}`;
                 els.caroTurnBadge.className = turn === 'X'
-                    ? 'px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[11px] font-semibold'
-                    : 'px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[11px] font-semibold';
+                    ? 'px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-semibold'
+                    : 'px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[10px] font-semibold';
             }
 
             els.caroBoard.innerHTML = board.map((cell, idx) => {
                 const isWinCell = winLine.includes(idx);
                 const isLast = idx === lastMove;
                 const isDanger = dangerCells.includes(idx);
+                const isDoubleThreat = cheatUnlocked && doubleThreatCells.includes(idx);
                 const isSelectedOpp = idx === selectedOppIdx;
 
                 const colorClass = cell === 'X'
@@ -2715,17 +3215,19 @@
                     ? 'bg-emerald-500/30'
                     : isSelectedOpp
                         ? 'bg-amber-500/35 ring-2 ring-amber-400'
-                        : isDanger
-                            ? 'bg-rose-500/30 ring-1 ring-rose-400 animate-pulse'
-                            : isLast
-                                ? 'bg-purple-500/20'
-                                : 'bg-zinc-950/60';
+                        : isDoubleThreat
+                            ? 'bg-emerald-500/30 ring-1 ring-emerald-400 animate-pulse'
+                            : isDanger
+                                ? 'bg-rose-500/30 ring-1 ring-rose-400 animate-pulse'
+                                : isLast
+                                    ? 'bg-purple-500/20'
+                                    : 'bg-zinc-950/60';
 
                 return `
                     <button type="button" data-caro-idx="${idx}"
                         class="border border-zinc-800/70 flex items-center justify-center text-[11px] sm:text-xs leading-none transition ${bgClass} ${colorClass}"
                         style="aspect-ratio: 1 / 1;">
-                        ${cell || (isDanger ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>' : '')}
+                        ${cell || (isDoubleThreat ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : (isDanger ? '<span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>' : ''))}
                     </button>
                 `;
             }).join('');
@@ -2760,7 +3262,7 @@
                     if (state.caro.selectedOppIdx === -1) {
                         if (state.caro.board[idx] === oppSymbol) {
                             state.caro.selectedOppIdx = idx;
-                            els.caroCheatHint.textContent = "Bước 2: Bấm vào 1 ô trống bất kỳ để lén dời quân đối phương sang đó!";
+                            els.caroCheatHint.textContent = "Bước 2: Bấm vào 1 ô trống bất kỳ để lén dời quân đối phương (có xóa dấu vết)!";
                             renderCaroBoard();
                         } else {
                             showToast(`Hãy bấm chọn 1 quân ${oppSymbol} của đối phương trước!`, "info");
@@ -2781,8 +3283,8 @@
                             state.caro.winLine = [];
                             updateCheatButtonsUI();
                             renderCaroBoard();
-                            await pushCaroState();
-                            showToast("🔀 Đã lén dời vị trí quân của đối phương!", "success");
+                            await pushCaroState(true);
+                            showToast("🔀 Đã lén dời quân đối phương & kích hoạt xóa dấu vết!", "success");
                         } else {
                             showToast("Hãy chọn 1 ô trống để đặt quân đối phương!", "info");
                         }
@@ -2795,15 +3297,12 @@
                         state.caro.board[idx] = mySymbol;
                         state.caro.lastMove = idx;
                         const win = checkCaroWinner(state.caro.board, idx, mySymbol);
-                        if (win) {
-                            state.caro.winner = mySymbol;
-                            state.caro.winLine = win;
-                        }
+                        if (win) { state.caro.winner = mySymbol; state.caro.winLine = win; }
                         state.caro.cheatMode = null;
                         updateCheatButtonsUI();
                         renderCaroBoard();
-                        await pushCaroState();
-                        showToast("🔄 Đã đổi quân đối thủ thành quân của bạn!", "success");
+                        await pushCaroState(true);
+                        showToast("🔄 Đã đổi quân đối thủ & xóa dấu vết!", "success");
                     } else {
                         showToast("Hãy bấm vào 1 quân của đối thủ để đổi!", "info");
                     }
@@ -2825,17 +3324,24 @@
 
             state.caro.board[idx] = mySymbol;
             state.caro.lastMove = idx;
+            state.caro.doubleThreatCells = [];
 
+            const oppSymbol = mySymbol === 'X' ? 'O' : 'X';
             const win = checkCaroWinner(state.caro.board, idx, mySymbol);
             if (win) {
                 state.caro.winner = mySymbol;
                 state.caro.winLine = win;
+                state.caro.freezeSymbol = null;
+            } else if (state.caro.freezeSymbol === oppSymbol) {
+                state.caro.freezeSymbol = null;
+                state.caro.turn = mySymbol;
+                showToast("❄️ Đối phương đang bị đóng băng lượt — bạn được đánh tiếp nước thứ 2!", "success");
             } else {
-                state.caro.turn = mySymbol === 'X' ? 'O' : 'X';
+                state.caro.turn = oppSymbol;
             }
 
             renderCaroBoard();
-            await pushCaroState();
+            await pushCaroState(false);
         }
 
         function findBestCaroMove(board, mySymbol) {
@@ -2846,17 +3352,11 @@
             for (let i = 0; i < 225; i++) {
                 if (board[i] !== '') continue;
                 board[i] = mySymbol;
-                if (checkCaroWinner(board, i, mySymbol)) {
-                    board[i] = '';
-                    return i;
-                }
+                if (checkCaroWinner(board, i, mySymbol)) { board[i] = ''; return i; }
                 board[i] = '';
 
                 board[i] = oppSymbol;
-                if (checkCaroWinner(board, i, oppSymbol)) {
-                    board[i] = '';
-                    return i;
-                }
+                if (checkCaroWinner(board, i, oppSymbol)) { board[i] = ''; return i; }
                 board[i] = '';
 
                 const r = Math.floor(i / 15);
@@ -2873,10 +3373,7 @@
                         }
                     }
                 }
-                if (score > bestScore) {
-                    bestScore = score;
-                    bestIdx = i;
-                }
+                if (score > bestScore) { bestScore = score; bestIdx = i; }
             }
             return bestIdx !== -1 ? bestIdx : 112;
         }
@@ -2893,7 +3390,7 @@
             if (!state.roomId || !currentUser) return;
             state.caro.playerX = { uid: userId, nickname: state.nickname };
             renderCaroBoard();
-            await pushCaroState();
+            await pushCaroState(false);
             showToast("Bạn đã chọn cầm quân X!", "success");
         });
 
@@ -2901,7 +3398,7 @@
             if (!state.roomId || !currentUser) return;
             state.caro.playerO = { uid: userId, nickname: state.nickname };
             renderCaroBoard();
-            await pushCaroState();
+            await pushCaroState(false);
             showToast("Bạn đã chọn cầm quân O!", "success");
         });
 
@@ -2912,17 +3409,20 @@
             state.caro.winner = null;
             state.caro.winLine = [];
             state.caro.lastMove = -1;
+            state.caro.freezeSymbol = null;
             state.caro.cheatMode = null;
             state.caro.selectedOppIdx = -1;
+            state.caro.doubleThreatCells = [];
             updateCheatButtonsUI();
             renderCaroBoard();
-            await pushCaroState();
+            await pushCaroState(false);
             showToast("Đã bắt đầu ván Cờ Caro mới!", "info");
         });
 
         els.caroSecretTrigger.addEventListener('dblclick', () => {
             if (state.caro.cheatUnlocked) {
                 els.caroCheatBar.classList.toggle('hidden');
+                els.baucuaCheatPanel?.classList.toggle('hidden');
                 renderCaroBoard();
                 return;
             }
@@ -2930,9 +3430,7 @@
             els.caroSecretPassInput.focus();
         });
 
-        els.caroSecretCloseAuth.addEventListener('click', () => {
-            els.caroSecretAuth.classList.add('hidden');
-        });
+        els.caroSecretCloseAuth.addEventListener('click', () => els.caroSecretAuth.classList.add('hidden'));
 
         els.caroSecretUnlockBtn.addEventListener('click', () => {
             const pass = els.caroSecretPassInput.value.trim();
@@ -2941,15 +3439,45 @@
                 els.caroSecretPassInput.value = '';
                 els.caroSecretAuth.classList.add('hidden');
                 els.caroCheatBar.classList.remove('hidden');
+                els.baucuaCheatPanel?.classList.remove('hidden');
                 renderCaroBoard();
-                showToast("⚡ Đã mở khóa chế độ cảnh báo & dời quân bí mật!", "success");
+                showToast("⚡ Đã mở khóa Menu Bí Mật 2303 (Caro + Bầu Cua)!", "success");
             } else {
                 showToast("Sai mật khẩu!", "error");
             }
         });
 
-        els.caroCheatHideBtn.addEventListener('click', () => {
-            els.caroCheatBar.classList.add('hidden');
+        els.caroCheatHideBtn.addEventListener('click', () => els.caroCheatBar.classList.add('hidden'));
+
+        els.cheatFreezeBtn.addEventListener('click', async () => {
+            const mySymbol = getMyCaroSymbol();
+            if (!mySymbol) {
+                showToast("Hãy chọn cầm quân X hoặc O trước!", "info");
+                return;
+            }
+            const oppSymbol = mySymbol === 'X' ? 'O' : 'X';
+            state.caro.freezeSymbol = oppSymbol;
+            state.caro.turn = mySymbol;
+            renderCaroBoard();
+            await pushCaroState(false);
+            showToast("❄️ Đã đóng băng lượt đối phương! Bạn được đánh liền 2 nước liên tiếp!", "success");
+        });
+
+        els.cheatDoubleThreatBtn.addEventListener('click', () => {
+            const mySymbol = getMyCaroSymbol();
+            if (!mySymbol) {
+                showToast("Hãy chọn cầm quân X hoặc O trước!", "info");
+                return;
+            }
+            const dtCells = findDoubleThreatMoves(state.caro.board, mySymbol);
+            state.caro.doubleThreatCells = dtCells;
+            renderCaroBoard();
+            if (dtCells.length > 0) {
+                els.caroCheatHint.innerHTML = `<span class="text-emerald-400 font-bold">⚔️ TÌM THẤY ${dtCells.length} NƯỚC ĐÔI!</span> Bấm vào chấm xanh lá nhấp nháy để tạo thế thắng kép 100%!`;
+                showToast(`⚔️ Đã đánh dấu ${dtCells.length} ô nước đôi xanh lá trên bàn cờ!`, "success");
+            } else {
+                showToast("Chưa đủ quân để tạo nước đôi — hãy đánh thêm 1-2 quân nữa!", "info");
+            }
         });
 
         els.cheatDangerBtn.addEventListener('click', () => {
@@ -2973,7 +3501,7 @@
             updateCheatButtonsUI();
             renderCaroBoard();
             if (state.caro.cheatMode === 'move_opp') {
-                els.caroCheatHint.textContent = "Bước 1: Bấm chọn 1 quân của đối phương mà bạn muốn lén dời đi!";
+                els.caroCheatHint.textContent = "Bước 1: Chọn 1 quân của đối phương để lén dời (sẽ tự động tạo lag giả xóa dấu vết)!";
             }
         });
 
@@ -2983,7 +3511,7 @@
             updateCheatButtonsUI();
             renderCaroBoard();
             if (state.caro.cheatMode === 'swap') {
-                els.caroCheatHint.textContent = "Đang bật Đổi Quân: Bấm vào 1 quân của đối thủ để biến thành quân của bạn!";
+                els.caroCheatHint.textContent = "Đang bật Đổi Quân: Bấm vào 1 quân đối thủ để biến thành quân mình (tự xóa dấu vết)!";
             }
         });
 
@@ -2996,6 +3524,122 @@
                 await handleCaroCellClick(bestIdx);
                 showToast("🎯 Đã đánh nước chặn/thắng chuẩn xác!", "success");
             }
+        });
+
+        // --- BẦU CUA TÔM CÁ (ONLY BAU CUA + SECRET 2303 RIGGING) ---
+        const BAU_CUA_SEGMENTS = ['🦌 Nai', '🎃 Bầu', '🐓 Gà', '🐟 Cá', '🦀 Cua', '🦐 Tôm'];
+
+        function drawLuckyWheel(rotationRad = 0) {
+            const canvas = els.luckyWheelCanvas;
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const segments = BAU_CUA_SEGMENTS;
+            const count = segments.length;
+            const arc = (2 * Math.PI) / count;
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = cx - 6;
+            const palette = ['#9333ea', '#db2777', '#ea580c', '#0284c7', '#16a34a', '#d97706'];
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < count; i++) {
+                const startAngle = rotationRad + i * arc - Math.PI / 2;
+                const endAngle = startAngle + arc;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = palette[i % palette.length];
+                ctx.fill();
+                ctx.strokeStyle = '#09090b';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + arc / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 13px Inter, sans-serif';
+                ctx.fillText(segments[i], radius - 16, 5);
+                ctx.restore();
+            }
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 18, 0, 2 * Math.PI);
+            ctx.fillStyle = '#09090b';
+            ctx.fill();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        function animateLuckyWheelToResult(wheelData) {
+            const segments = BAU_CUA_SEGMENTS;
+            const winIdx = wheelData.winIndex % segments.length;
+            const count = segments.length;
+            const arc = (2 * Math.PI) / count;
+            const targetAngle = (2 * Math.PI * 5) - (winIdx * arc + arc / 2);
+            const startAngle = state.wheelAngle % (2 * Math.PI);
+            const duration = 2600;
+            const startTime = performance.now();
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                const currentAngle = startAngle + (targetAngle - startAngle) * easeOut;
+                state.wheelAngle = currentAngle;
+                drawLuckyWheel(currentAngle);
+
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    const winnerText = segments[winIdx];
+                    els.wheelResultBox.innerHTML = `🎲 <b>${escapeHtml(wheelData.spunBy || 'Ai đó')}</b> lắc ra: <span class="text-amber-300 font-extrabold text-sm">${escapeHtml(winnerText)}</span>!`;
+                    showToast(`🎲 Kết quả Bầu Cua: ${winnerText}`, 'success');
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        document.querySelectorAll('.bc-force-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.getAttribute('data-bc-force'));
+                state.forcedBauCuaIdx = idx;
+                document.querySelectorAll('.bc-force-btn').forEach(b => b.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-500/30'));
+                btn.classList.add('ring-2', 'ring-amber-400', 'bg-amber-500/30');
+                els.baucuaCheatStatus.innerHTML = `🎯 Đã cài đặt lượt quay tới chắc chắn ra: <b class="text-amber-300">${BAU_CUA_SEGMENTS[idx]}</b>!`;
+                showToast(`⚡ Đã gài kết quả Bầu Cua: ${BAU_CUA_SEGMENTS[idx]}`, 'success');
+            });
+        });
+
+        els.baucuaCheatClearBtn?.addEventListener('click', () => {
+            state.forcedBauCuaIdx = null;
+            document.querySelectorAll('.bc-force-btn').forEach(b => b.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-500/30'));
+            els.baucuaCheatStatus.textContent = "Chế độ hiện tại: Ngẫu nhiên (Bấm chọn con muốn ép ra ở lượt quay tới!)";
+        });
+
+        els.spinWheelBtn?.addEventListener('click', async () => {
+            if (!state.roomId || !currentUser) return;
+            const segments = BAU_CUA_SEGMENTS;
+            const winIndex = (state.caro.cheatUnlocked && state.forcedBauCuaIdx !== null)
+                ? state.forcedBauCuaIdx
+                : Math.floor(Math.random() * segments.length);
+
+            const spinPayload = {
+                segments: segments,
+                winIndex: winIndex,
+                spunBy: state.nickname,
+                spunAt: Date.now()
+            };
+            state.wheelLastSpinAt = spinPayload.spunAt;
+            animateLuckyWheelToResult(spinPayload);
+            try {
+                await updateDoc(getRoomDocRef(state.roomId), { luckyWheel: spinPayload });
+            } catch (e) {}
         });
 
         // ------------------------------------------
@@ -3054,9 +3698,7 @@
                 `;
             }).join('');
 
-            if (wasAtBottom) {
-                els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
-            }
+            if (wasAtBottom) els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
         }
 
         els.chatForm.addEventListener('submit', async (e) => {
@@ -3076,12 +3718,10 @@
                 });
                 els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
             } catch (err) {
-                console.error("Send chat error:", err);
                 showToast("Không thể gửi tin nhắn.", "error");
             }
         });
 
-        // Emoji Reaction Buttons
         document.querySelectorAll('.reaction-btn').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const emoji = btn.getAttribute('data-emoji');
@@ -3099,12 +3739,12 @@
 
         function spawnFloatingEmoji(emoji) {
             const el = document.createElement('div');
-            el.className = 'floating-emoji text-3xl sm:text-4xl select-none';
+            el.className = 'floating-emoji text-5xl sm:text-6xl select-none';
             el.textContent = emoji;
-            const leftPct = 15 + Math.random() * 70;
+            const leftPct = 12 + Math.random() * 74;
             el.style.left = `${leftPct}%`;
             els.reactionsLayer.appendChild(el);
-            setTimeout(() => el.remove(), 2450);
+            setTimeout(() => el.remove(), 2650);
         }
 
         // ------------------------------------------
@@ -3125,24 +3765,19 @@
             const fbRaw = els.customFirebaseInput.value.trim();
             const ytKey = els.customYtKeyInput.value.trim();
 
-            if (ytKey) {
-                sessionStorage.setItem('ct_yt_api_key', ytKey);
-            } else {
-                sessionStorage.removeItem('ct_yt_api_key');
-            }
+            if (ytKey) sessionStorage.setItem('ct_yt_api_key', ytKey);
+            else sessionStorage.removeItem('ct_yt_api_key');
 
             if (fbRaw) {
                 try {
                     const parsed = JSON.parse(fbRaw);
-                    if (!parsed.apiKey || !parsed.projectId) {
-                        throw new Error("Thiếu apiKey hoặc projectId");
-                    }
+                    if (!parsed.apiKey || !parsed.projectId) throw new Error("Thiếu apiKey hoặc projectId");
                     window.name = 'CT_FB:' + JSON.stringify(parsed);
                     showToast("Đã lưu cấu hình Firebase! Đang tải lại...", "success");
                     setTimeout(() => location.reload(), 600);
                     return;
                 } catch (e) {
-                    showToast("JSON Firebase Config không hợp lệ. Kiểm tra lại dấu ngoặc nhép!", "error");
+                    showToast("JSON Firebase Config không hợp lệ.", "error");
                     return;
                 }
             }
@@ -3158,7 +3793,6 @@
             setTimeout(() => location.reload(), 600);
         });
 
-        // Start Authentication on Load
         window.addEventListener('DOMContentLoaded', () => {
             els.volumeSlider.style.setProperty('--progress', `${state.localVolume}%`);
             initRealtimeVisualizer();
