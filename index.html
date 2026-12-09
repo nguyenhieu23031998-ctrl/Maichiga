@@ -26,7 +26,7 @@
             transition: background 0.45s ease;
         }
 
-        /* 7 Deep Color Themes */
+        /* 9 Deep Color & Festive Themes */
         body.theme-cyberpunk {
             background-image: radial-gradient(ellipse at top, rgba(76, 29, 149, 0.58), #050508 58%, #000000 100%);
             --accent-primary: #9333ea;
@@ -61,6 +61,16 @@
             background-image: radial-gradient(ellipse at top, rgba(120, 53, 15, 0.62), #080603 58%, #000000 100%);
             --accent-primary: #d97706;
             --accent-secondary: #b45309;
+        }
+        body.theme-noel {
+            background-image: radial-gradient(ellipse at top, rgba(153, 27, 27, 0.55), rgba(6, 78, 59, 0.45) 45%, #020813 85%, #010409 100%);
+            --accent-primary: #dc2626;
+            --accent-secondary: #16a34a;
+        }
+        body.theme-tet {
+            background-image: radial-gradient(ellipse at top, rgba(185, 28, 28, 0.68), rgba(146, 64, 14, 0.42) 48%, #140303 88%, #050101 100%);
+            --accent-primary: #eab308;
+            --accent-secondary: #dc2626;
         }
 
         /* Custom Scrollbar */
@@ -152,6 +162,55 @@
             animation: rainFall linear infinite;
         }
 
+        /* Noel Snow & Santa Sleigh Animation */
+        @keyframes snowFall {
+            0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.9; }
+            50% { transform: translateY(50vh) translateX(18px) rotate(180deg); }
+            100% { transform: translateY(108vh) translateX(-14px) rotate(360deg); opacity: 0.2; }
+        }
+        .snow-flake {
+            position: fixed;
+            top: -20px;
+            color: #ffffff;
+            pointer-events: none;
+            z-index: 2;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+            animation: snowFall linear infinite;
+        }
+        @keyframes santaGlide {
+            0% { transform: translateX(-260px) translateY(0px); }
+            25% { transform: translateX(25vw) translateY(-14px); }
+            50% { transform: translateX(55vw) translateY(6px); }
+            75% { transform: translateX(82vw) translateY(-12px); }
+            100% { transform: translateX(115vw) translateY(0px); }
+        }
+        .santa-sleigh-runner {
+            position: fixed;
+            top: 74px;
+            left: 0;
+            z-index: 25;
+            pointer-events: none;
+            animation: santaGlide 22s linear infinite;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.75));
+        }
+
+        /* Tet Hoa Mai & Hoa Dao Petal Fall */
+        @keyframes petalFall {
+            0% { transform: translateY(-8vh) translateX(0) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.95; }
+            50% { transform: translateY(48vh) translateX(-22px) rotate(160deg); }
+            100% { transform: translateY(108vh) translateX(22px) rotate(340deg); opacity: 0.15; }
+        }
+        .tet-petal {
+            position: fixed;
+            top: -20px;
+            pointer-events: none;
+            z-index: 2;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+            animation: petalFall linear infinite;
+        }
+
         /* Custom Range Slider */
         input[type="range"] {
             -webkit-appearance: none;
@@ -185,6 +244,88 @@
 
     <!-- Rain Ambient Layer -->
     <div id="rain-layer" class="hidden fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+    <!-- Noel Ambient Layer (Snow + Santa Claus & Reindeer) -->
+    <div id="noel-layer" class="hidden fixed inset-0 pointer-events-none z-20 overflow-hidden">
+        <div class="santa-sleigh-runner flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-950/60 border border-red-400/30 backdrop-blur-sm">
+            <span class="text-2xl sm:text-3xl">🎅</span>
+            <span class="text-xl sm:text-2xl">🛷</span>
+            <span class="text-2xl sm:text-3xl">🦌</span>
+            <span class="text-xl sm:text-2xl">🦌</span>
+            <span class="text-[11px] font-bold text-amber-200 tracking-wide pr-1">Merry Christmas!</span>
+        </div>
+        <div id="noel-snow-container" class="fixed inset-0 pointer-events-none"></div>
+    </div>
+
+    <!-- Tet Ambient Layer (Hoa Mai Vàng + Hoa Đào Hồng + Cánh Hoa Rơi) -->
+    <div id="tet-layer" class="hidden fixed inset-0 pointer-events-none z-20 overflow-hidden">
+        <!-- Top-Left: Cành Hoa Đào Hồng -->
+        <svg class="fixed top-0 left-0 w-44 sm:w-64 h-44 sm:h-64 opacity-90 drop-shadow-[0_6px_16px_rgba(0,0,0,0.7)]" viewBox="0 0 240 240" fill="none">
+            <path d="M-10 15 Q 75 45, 135 125 T 215 190" stroke="#5c2d16" stroke-width="6" stroke-linecap="round"/>
+            <path d="M55 42 Q 115 28, 175 48" stroke="#5c2d16" stroke-width="4" stroke-linecap="round"/>
+            <path d="M95 82 Q 80 140, 105 195" stroke="#5c2d16" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Hoa Đào 5 cánh hồng -->
+            <g transform="translate(135, 125)">
+                <circle cx="0" cy="-10" r="8" fill="#f472b6"/><circle cx="9.5" cy="-3" r="8" fill="#fb7185"/>
+                <circle cx="6" cy="8" r="8" fill="#f472b6"/><circle cx="-6" cy="8" r="8" fill="#fb7185"/>
+                <circle cx="-9.5" cy="-3" r="8" fill="#f472b6"/><circle cx="0" cy="0" r="4" fill="#fde047"/>
+            </g>
+            <g transform="translate(175, 48) scale(0.9)">
+                <circle cx="0" cy="-10" r="8" fill="#f472b6"/><circle cx="9.5" cy="-3" r="8" fill="#fda4af"/>
+                <circle cx="6" cy="8" r="8" fill="#f472b6"/><circle cx="-6" cy="8" r="8" fill="#fda4af"/>
+                <circle cx="-9.5" cy="-3" r="8" fill="#f472b6"/><circle cx="0" cy="0" r="4" fill="#fde047"/>
+            </g>
+            <g transform="translate(75, 45) scale(0.85)">
+                <circle cx="0" cy="-10" r="8" fill="#fb7185"/><circle cx="9.5" cy="-3" r="8" fill="#f472b6"/>
+                <circle cx="6" cy="8" r="8" fill="#fb7185"/><circle cx="-6" cy="8" r="8" fill="#f472b6"/>
+                <circle cx="-9.5" cy="-3" r="8" fill="#fb7185"/><circle cx="0" cy="0" r="4" fill="#fde047"/>
+            </g>
+            <g transform="translate(105, 195) scale(0.8)">
+                <circle cx="0" cy="-10" r="8" fill="#fda4af"/><circle cx="9.5" cy="-3" r="8" fill="#f472b6"/>
+                <circle cx="6" cy="8" r="8" fill="#fda4af"/><circle cx="-6" cy="8" r="8" fill="#f472b6"/>
+                <circle cx="-9.5" cy="-3" r="8" fill="#fda4af"/><circle cx="0" cy="0" r="4" fill="#fde047"/>
+            </g>
+            <g transform="translate(210, 185) scale(0.75)">
+                <circle cx="0" cy="-10" r="8" fill="#f472b6"/><circle cx="9.5" cy="-3" r="8" fill="#fb7185"/>
+                <circle cx="6" cy="8" r="8" fill="#f472b6"/><circle cx="-6" cy="8" r="8" fill="#fb7185"/>
+                <circle cx="-9.5" cy="-3" r="8" fill="#f472b6"/><circle cx="0" cy="0" r="4" fill="#fde047"/>
+            </g>
+        </svg>
+
+        <!-- Top-Right: Cành Hoa Mai Vàng -->
+        <svg class="fixed top-0 right-0 w-44 sm:w-64 h-44 sm:h-64 opacity-90 drop-shadow-[0_6px_16px_rgba(0,0,0,0.7)]" viewBox="0 0 240 240" fill="none">
+            <path d="M250 15 Q 165 45, 105 125 T 25 190" stroke="#5c2d16" stroke-width="6" stroke-linecap="round"/>
+            <path d="M185 42 Q 125 28, 65 48" stroke="#5c2d16" stroke-width="4" stroke-linecap="round"/>
+            <path d="M145 82 Q 160 140, 135 195" stroke="#5c2d16" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Hoa Mai 5 cánh vàng rực -->
+            <g transform="translate(105, 125)">
+                <circle cx="0" cy="-10" r="8" fill="#facc15"/><circle cx="9.5" cy="-3" r="8" fill="#eab308"/>
+                <circle cx="6" cy="8" r="8" fill="#facc15"/><circle cx="-6" cy="8" r="8" fill="#eab308"/>
+                <circle cx="-9.5" cy="-3" r="8" fill="#facc15"/><circle cx="0" cy="0" r="4" fill="#dc2626"/>
+            </g>
+            <g transform="translate(65, 48) scale(0.9)">
+                <circle cx="0" cy="-10" r="8" fill="#fde047"/><circle cx="9.5" cy="-3" r="8" fill="#facc15"/>
+                <circle cx="6" cy="8" r="8" fill="#fde047"/><circle cx="-6" cy="8" r="8" fill="#facc15"/>
+                <circle cx="-9.5" cy="-3" r="8" fill="#fde047"/><circle cx="0" cy="0" r="4" fill="#dc2626"/>
+            </g>
+            <g transform="translate(165, 45) scale(0.85)">
+                <circle cx="0" cy="-10" r="8" fill="#facc15"/><circle cx="9.5" cy="-3" r="8" fill="#fde047"/>
+                <circle cx="6" cy="8" r="8" fill="#facc15"/><circle cx="-6" cy="8" r="8" fill="#fde047"/>
+                <circle cx="-9.5" cy="-3" r="8" fill="#facc15"/><circle cx="0" cy="0" r="4" fill="#dc2626"/>
+            </g>
+            <g transform="translate(135, 195) scale(0.8)">
+                <circle cx="0" cy="-10" r="8" fill="#eab308"/><circle cx="9.5" cy="-3" r="8" fill="#fde047"/>
+                <circle cx="6" cy="8" r="8" fill="#eab308"/><circle cx="-6" cy="8" r="8" fill="#fde047"/>
+                <circle cx="-9.5" cy="-3" r="8" fill="#eab308"/><circle cx="0" cy="0" r="4" fill="#dc2626"/>
+            </g>
+            <g transform="translate(30, 185) scale(0.75)">
+                <circle cx="0" cy="-10" r="8" fill="#fde047"/><circle cx="9.5" cy="-3" r="8" fill="#facc15"/>
+                <circle cx="6" cy="8" r="8" fill="#fde047"/><circle cx="-6" cy="8" r="8" fill="#facc15"/>
+                <circle cx="-9.5" cy="-3" r="8" fill="#fde047"/><circle cx="0" cy="0" r="4" fill="#dc2626"/>
+            </g>
+        </svg>
+        <div id="tet-petals-container" class="fixed inset-0 pointer-events-none"></div>
+    </div>
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
@@ -311,9 +452,9 @@
                 </div>
             </div>
 
-            <!-- 7 Deep Theme Switcher + Room Invite Code & Leave -->
+            <!-- 9 Deep & Festive Theme Switcher + Room Invite Code & Leave -->
             <div class="flex items-center flex-wrap gap-2 sm:gap-2.5">
-                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-950/95 border border-zinc-800" title="Đổi màu giao diện tone đậm">
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-950/95 border border-zinc-800" title="Đổi màu giao diện">
                     <span class="text-[10px] text-zinc-400 font-semibold hidden md:inline mr-0.5">Màu nền:</span>
                     <button type="button" data-theme="cyberpunk" title="Tím Đậm Cyberpunk"
                         class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-purple-700 to-pink-700 ring-2 ring-white transition transform hover:scale-110"></button>
@@ -329,6 +470,15 @@
                         class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-indigo-700 to-violet-950 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
                     <button type="button" data-theme="obsidian" title="Vàng Đồng Đen Huyền Bí"
                         class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-amber-700 to-stone-900 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
+                    <span class="w-px h-3.5 bg-zinc-700 mx-0.5"></span>
+                    <button type="button" data-theme="noel" title="🎄 Giáng Sinh Noel (Tuyết rơi & Ông già Noel)"
+                        class="theme-btn px-1.5 py-0.5 rounded-full bg-gradient-to-r from-red-700 to-emerald-700 text-[10px] leading-none opacity-80 hover:opacity-100 transition transform hover:scale-110">
+                        🎄
+                    </button>
+                    <button type="button" data-theme="tet" title="🧧 Tết Nguyên Đán (Hoa Mai & Hoa Đào)"
+                        class="theme-btn px-1.5 py-0.5 rounded-full bg-gradient-to-r from-red-700 to-amber-500 text-[10px] leading-none opacity-80 hover:opacity-100 transition transform hover:scale-110">
+                        🧧
+                    </button>
                 </div>
 
                 <button id="copy-room-btn" title="Sao chép mã phòng để mời bạn bè"
@@ -1054,6 +1204,10 @@
             lobbyView: document.getElementById('lobby-view'),
             roomView: document.getElementById('room-view'),
             rainLayer: document.getElementById('rain-layer'),
+            noelLayer: document.getElementById('noel-layer'),
+            noelSnowContainer: document.getElementById('noel-snow-container'),
+            tetLayer: document.getElementById('tet-layer'),
+            tetPetalsContainer: document.getElementById('tet-petals-container'),
             welcomeOverlay: document.getElementById('welcome-overlay'),
             welcomeTitle: document.getElementById('welcome-title'),
             welcomeSubtitle: document.getElementById('welcome-subtitle'),
@@ -1184,12 +1338,13 @@
         };
 
         // ------------------------------------------
-        // 2. 7 COLOR THEMES + SAFARI / SAMSUNG BACKGROUND PLAYBACK
+        // 2. 9 COLOR & FESTIVE THEMES (NOEL & TET) + SAFARI / SAMSUNG BACKGROUND PLAYBACK
         // ------------------------------------------
         function applyTheme(themeName) {
             document.body.classList.remove(
                 'theme-cyberpunk', 'theme-rain', 'theme-sunset',
-                'theme-matrix', 'theme-crimson', 'theme-indigo', 'theme-obsidian'
+                'theme-matrix', 'theme-crimson', 'theme-indigo', 'theme-obsidian',
+                'theme-noel', 'theme-tet'
             );
             document.body.classList.add(`theme-${themeName}`);
 
@@ -1200,6 +1355,7 @@
                 btn.classList.toggle('opacity-75', !isActive);
             });
 
+            // 1. Rain Effect
             if (themeName === 'rain') {
                 els.rainLayer.classList.remove('hidden');
                 if (!els.rainLayer.children.length) {
@@ -1215,6 +1371,46 @@
             } else {
                 els.rainLayer.classList.add('hidden');
             }
+
+            // 2. Noel Snow & Santa Claus + Reindeer Effect
+            if (themeName === 'noel') {
+                els.noelLayer.classList.remove('hidden');
+                if (els.noelSnowContainer && !els.noelSnowContainer.children.length) {
+                    const flakes = ['❄', '❅', '❆', '•'];
+                    for (let i = 0; i < 36; i++) {
+                        const flake = document.createElement('div');
+                        flake.className = 'snow-flake';
+                        flake.textContent = flakes[i % flakes.length];
+                        flake.style.left = `${Math.random() * 100}%`;
+                        flake.style.fontSize = `${10 + Math.random() * 14}px`;
+                        flake.style.animationDuration = `${4 + Math.random() * 5}s`;
+                        flake.style.animationDelay = `${Math.random() * 4}s`;
+                        els.noelSnowContainer.appendChild(flake);
+                    }
+                }
+            } else {
+                els.noelLayer.classList.add('hidden');
+            }
+
+            // 3. Tet Hoa Mai & Hoa Dao Petals Effect
+            if (themeName === 'tet') {
+                els.tetLayer.classList.remove('hidden');
+                if (els.tetPetalsContainer && !els.tetPetalsContainer.children.length) {
+                    const blossoms = ['🌸', '🌼', '🏵️', '✨'];
+                    for (let i = 0; i < 28; i++) {
+                        const petal = document.createElement('div');
+                        petal.className = 'tet-petal';
+                        petal.textContent = blossoms[i % blossoms.length];
+                        petal.style.left = `${Math.random() * 100}%`;
+                        petal.style.fontSize = `${12 + Math.random() * 12}px`;
+                        petal.style.animationDuration = `${5 + Math.random() * 5}s`;
+                        petal.style.animationDelay = `${Math.random() * 4}s`;
+                        els.tetPetalsContainer.appendChild(petal);
+                    }
+                }
+            } else {
+                els.tetLayer.classList.add('hidden');
+            }
         }
 
         document.querySelectorAll('.theme-btn').forEach(btn => {
@@ -1228,7 +1424,9 @@
                     matrix: '🟢 Xanh Rừng Đậm Matrix',
                     crimson: '❤️ Đỏ Huyết Dụ Đậm',
                     indigo: '🌌 Tím Than Hoàng Gia',
-                    obsidian: '✨ Vàng Đồng Đen Huyền Bí'
+                    obsidian: '✨ Vàng Đồng Đen Huyền Bí',
+                    noel: '🎄 Giáng Sinh Noel (Tuyết rơi & Ông già Noel)',
+                    tet: '🧧 Tết Nguyên Đán (Hoa Mai & Hoa Đào)'
                 };
                 showToast(`Đã đổi màu nền: ${labels[t] || t}`, 'info');
             });
