@@ -124,43 +124,17 @@
             animation-play-state: paused;
         }
 
-        /* Active Song Pulse Highlight in Up Next Queue */
-        @keyframes nowPlayingGlow {
-            0%, 100% {
-                box-shadow: 0 0 12px rgba(168, 85, 247, 0.35), inset 0 0 10px rgba(236, 72, 153, 0.12);
-            }
-            50% {
-                box-shadow: 0 0 20px rgba(236, 72, 153, 0.55), inset 0 0 14px rgba(168, 85, 247, 0.25);
-            }
+        /* Equalizer Bars for Active Queue Track */
+        @keyframes eqPulse {
+            0%, 100% { transform: scaleY(0.35); }
+            50% { transform: scaleY(1); }
         }
-        .queue-item-active-yt {
-            background: linear-gradient(90deg, rgba(147, 51, 234, 0.32) 0%, rgba(219, 39, 119, 0.24) 100%);
-            border: 1px solid rgba(232, 121, 249, 0.75);
-            animation: nowPlayingGlow 2.4s ease-in-out infinite;
-        }
-        @keyframes nowPlayingGlowSc {
-            0%, 100% {
-                box-shadow: 0 0 12px rgba(249, 115, 22, 0.35), inset 0 0 10px rgba(245, 158, 11, 0.12);
-            }
-            50% {
-                box-shadow: 0 0 20px rgba(245, 158, 11, 0.55), inset 0 0 14px rgba(249, 115, 22, 0.25);
-            }
-        }
-        .queue-item-active-sc {
-            background: linear-gradient(90deg, rgba(234, 88, 12, 0.32) 0%, rgba(217, 119, 6, 0.24) 100%);
-            border: 1px solid rgba(251, 146, 60, 0.75);
-            animation: nowPlayingGlowSc 2.4s ease-in-out infinite;
-        }
-
-        /* Mini Equalizer Bars for Active Queue Track */
-        @keyframes eqMiniBar {
-            0%, 100% { height: 3px; }
-            50% { height: 12px; }
-        }
-        .eq-mini-bar {
+        .eq-bar {
             width: 2.5px;
+            height: 11px;
             border-radius: 9999px;
-            animation: eqMiniBar 0.75s ease-in-out infinite;
+            transform-origin: bottom;
+            animation: eqPulse 0.65s ease-in-out infinite;
         }
 
         /* Floating Emoji Reaction Animation */
@@ -204,9 +178,7 @@
                 transform: translateY(-12vh) translateX(0px) rotate(0deg) scale(0.85);
                 opacity: 0;
             }
-            12% {
-                opacity: 1;
-            }
+            12% { opacity: 1; }
             35% {
                 transform: translateY(30vh) translateX(28px) rotate(135deg) scale(1.05);
             }
@@ -463,16 +435,6 @@
                 <circle cx="6" cy="8" r="8" fill="#fb7185"/><circle cx="-6" cy="8" r="8" fill="#f472b6"/>
                 <circle cx="-9.5" cy="-3" r="8" fill="#fb7185"/><circle cx="0" cy="0" r="4" fill="#fde047"/>
             </g>
-            <g transform="translate(105, 195) scale(0.8)">
-                <circle cx="0" cy="-10" r="8" fill="#fda4af"/><circle cx="9.5" cy="-3" r="8" fill="#f472b6"/>
-                <circle cx="6" cy="8" r="8" fill="#fda4af"/><circle cx="-6" cy="8" r="8" fill="#f472b6"/>
-                <circle cx="-9.5" cy="-3" r="8" fill="#fda4af"/><circle cx="0" cy="0" r="4" fill="#fde047"/>
-            </g>
-            <g transform="translate(210, 185) scale(0.75)">
-                <circle cx="0" cy="-10" r="8" fill="#f472b6"/><circle cx="9.5" cy="-3" r="8" fill="#fb7185"/>
-                <circle cx="6" cy="8" r="8" fill="#f472b6"/><circle cx="-6" cy="8" r="8" fill="#fb7185"/>
-                <circle cx="-9.5" cy="-3" r="8" fill="#f472b6"/><circle cx="0" cy="0" r="4" fill="#fde047"/>
-            </g>
         </svg>
 
         <svg class="fixed top-0 right-0 w-44 sm:w-64 h-44 sm:h-64 opacity-90 drop-shadow-[0_6px_16px_rgba(0,0,0,0.7)]" viewBox="0 0 240 240" fill="none">
@@ -485,21 +447,6 @@
                 <circle cx="-9.5" cy="-3" r="8" fill="#facc15"/><circle cx="0" cy="0" r="4" fill="#dc2626"/>
             </g>
             <g transform="translate(65, 48) scale(0.9)">
-                <circle cx="0" cy="-10" r="8" fill="#fde047"/><circle cx="9.5" cy="-3" r="8" fill="#facc15"/>
-                <circle cx="6" cy="8" r="8" fill="#fde047"/><circle cx="-6" cy="8" r="8" fill="#facc15"/>
-                <circle cx="-9.5" cy="-3" r="8" fill="#fde047"/><circle cx="0" cy="0" r="4" fill="#dc2626"/>
-            </g>
-            <g transform="translate(165, 45) scale(0.85)">
-                <circle cx="0" cy="-10" r="8" fill="#facc15"/><circle cx="9.5" cy="-3" r="8" fill="#fde047"/>
-                <circle cx="6" cy="8" r="8" fill="#facc15"/><circle cx="-6" cy="8" r="8" fill="#fde047"/>
-                <circle cx="-9.5" cy="-3" r="8" fill="#facc15"/><circle cx="0" cy="0" r="4" fill="#dc2626"/>
-            </g>
-            <g transform="translate(135, 195) scale(0.8)">
-                <circle cx="0" cy="-10" r="8" fill="#eab308"/><circle cx="9.5" cy="-3" r="8" fill="#fde047"/>
-                <circle cx="6" cy="8" r="8" fill="#eab308"/><circle cx="-6" cy="8" r="8" fill="#fde047"/>
-                <circle cx="-9.5" cy="-3" r="8" fill="#eab308"/><circle cx="0" cy="0" r="4" fill="#dc2626"/>
-            </g>
-            <g transform="translate(30, 185) scale(0.75)">
                 <circle cx="0" cy="-10" r="8" fill="#fde047"/><circle cx="9.5" cy="-3" r="8" fill="#facc15"/>
                 <circle cx="6" cy="8" r="8" fill="#fde047"/><circle cx="-6" cy="8" r="8" fill="#facc15"/>
                 <circle cx="-9.5" cy="-3" r="8" fill="#fde047"/><circle cx="0" cy="0" r="4" fill="#dc2626"/>
@@ -599,7 +546,7 @@
 
             <!-- Join Room Form -->
             <form id="join-room-form" class="flex flex-col sm:flex-row gap-2.5">
-                <input type="text" id="room-code-input" maxlength="4" placeholder="MÃ PHÒNG (VD: 2303)"
+                <input type="text" id="room-code-input" maxlength="4" placeholder="NHẬP MÃ PHÒNG"
                     class="flex-1 bg-zinc-900/90 border border-zinc-700/80 focus:border-pink-500 focus:ring-2 focus:ring-pink-500/20 rounded-xl px-4 py-3 text-sm font-mono uppercase tracking-widest text-center text-white placeholder-zinc-500 outline-none transition">
                 <button type="submit" id="join-room-btn" disabled
                     class="py-3 px-5 rounded-xl font-semibold text-sm bg-zinc-800 hover:bg-zinc-700 disabled:opacity-50 disabled:cursor-not-allowed text-white border border-zinc-700 flex items-center justify-center gap-2 transition active:scale-[0.98]">
@@ -607,13 +554,6 @@
                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
             </form>
-
-            <!-- Quick VIP Room 2303 Button -->
-            <button type="button" id="quick-join-2303-btn" disabled
-                class="mt-3 w-full py-2.5 px-4 rounded-xl font-semibold text-xs bg-amber-500/15 hover:bg-amber-500/25 disabled:opacity-50 disabled:cursor-not-allowed text-amber-300 border border-amber-500/35 flex items-center justify-center gap-2 transition active:scale-[0.98]">
-                <i data-lucide="crown" class="w-3.5 h-3.5 text-amber-400"></i>
-                <span>Vào Phòng VIP 2303 (Tự Động Lưu Lịch Sử Nhạc)</span>
-            </button>
         </div>
     </div>
 
@@ -629,15 +569,15 @@
                     <i data-lucide="radio" class="w-5 h-5 text-white"></i>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <h1 class="font-bold text-base sm:text-lg text-white">NgheNhacNao SuperGa</h1>
                         <button id="theme-secret-trigger" type="button" title="Trạng thái phòng"
                             class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 cursor-pointer select-none transition">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
                             LIVE
                         </button>
-                        <span id="vip-room-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                            👑 VIP 2303 • LƯU LỊCH SỬ
+                        <span id="vip-room-badge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                            👑 VIP 2303 • Lưu Lịch Sử
                         </span>
                     </div>
                     <p class="text-xs text-zinc-400">YouTube Sync + SoundCloud + Mini-Games</p>
@@ -763,12 +703,12 @@
                         </div>
 
                         <div class="flex-1 min-w-0">
-                            <!-- Sóng nhạc kéo dài sát tới ô YouTube Live -->
+                            <!-- Extended Audio Visualizer stretching all the way right up to YouTube Live badge -->
                             <div class="flex items-center gap-2 mb-1.5 w-full">
                                 <span id="track-source-badge" class="shrink-0 px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/25 text-[10px] font-semibold">
                                     YouTube Live
                                 </span>
-                                <canvas id="audio-visualizer-canvas" class="flex-1 min-w-0 h-5 rounded-md bg-zinc-950/60 border border-purple-500/25"></canvas>
+                                <canvas id="audio-visualizer-canvas" class="h-6 flex-1 min-w-0 rounded-md bg-zinc-950/70 border border-purple-500/25"></canvas>
                             </div>
                             <h2 id="track-title" class="text-sm sm:text-base font-bold text-white line-clamp-1">
                                 Chưa có bài hát nào đang phát
@@ -854,19 +794,17 @@
                         <div id="yt-search-results-list" class="flex flex-col gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
                     </div>
 
-                    <!-- YouTube Up Next Queue (Highlights Currently Playing Song) -->
+                    <!-- YouTube Up Next Queue (With Active Song Highlight & VIP 2303 History Persistence) -->
                     <div id="yt-upnext-box" class="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-2.5">
-                        <div class="flex items-center justify-between mb-1.5">
+                        <div class="flex items-center justify-between mb-1.5 gap-2">
                             <span class="text-[11px] font-bold text-purple-300 flex items-center gap-1.5">
                                 <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-purple-400"></i>
                                 <span>Phát tiếp theo (YouTube)</span>
+                                <span id="yt-vip-saved-tag" class="hidden px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[9px] font-semibold">Đã lưu 2303</span>
                             </span>
-                            <div class="flex items-center gap-2">
-                                <span id="yt-history-saved-tag" class="hidden text-[10px] text-amber-300 font-semibold">💾 Đã lưu 2303</span>
-                                <span id="yt-queue-count" class="text-[10px] font-mono text-zinc-400">0 bài trong list</span>
-                            </div>
+                            <span id="yt-queue-count" class="text-[10px] font-mono text-zinc-400">0 bài chờ</span>
                         </div>
-                        <div id="yt-queue-list" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto pr-1">
+                        <div id="yt-queue-list" class="flex flex-col gap-1.5 max-h-32 overflow-y-auto pr-1">
                             <p class="text-[11px] text-zinc-500 text-center py-2">Dán link hoặc tìm bài rồi bấm <b>Phát tiếp</b> để xếp hàng mà không ngắt nhạc đang nghe.</p>
                         </div>
                     </div>
@@ -968,19 +906,17 @@
                         <div id="sc-search-results-list" class="flex flex-col gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
                     </div>
 
-                    <!-- SoundCloud Up Next Queue (Highlights Currently Playing Song) -->
+                    <!-- SoundCloud Up Next Queue (With Active Song Highlight & VIP 2303 History Persistence) -->
                     <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-2.5">
-                        <div class="flex items-center justify-between mb-1.5">
+                        <div class="flex items-center justify-between mb-1.5 gap-2">
                             <span class="text-[11px] font-bold text-orange-300 flex items-center gap-1.5">
                                 <i data-lucide="list-ordered" class="w-3.5 h-3.5 text-orange-400"></i>
                                 <span>Phát tiếp theo (SoundCloud)</span>
+                                <span id="sc-vip-saved-tag" class="hidden px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[9px] font-semibold">Đã lưu 2303</span>
                             </span>
-                            <div class="flex items-center gap-2">
-                                <span id="sc-history-saved-tag" class="hidden text-[10px] text-amber-300 font-semibold">💾 Đã lưu 2303</span>
-                                <span id="sc-queue-count" class="text-[10px] font-mono text-zinc-400">0 bài trong list</span>
-                            </div>
+                            <span id="sc-queue-count" class="text-[10px] font-mono text-zinc-400">0 bài chờ</span>
                         </div>
-                        <div id="sc-queue-list" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto pr-1">
+                        <div id="sc-queue-list" class="flex flex-col gap-1.5 max-h-32 overflow-y-auto pr-1">
                             <p class="text-[11px] text-zinc-500 text-center py-2">Dán link hoặc tìm bài rồi bấm <b>Phát tiếp</b> để xếp hàng mà không làm ngắt bài SoundCloud hiện tại.</p>
                         </div>
                     </div>
@@ -1010,7 +946,7 @@
             </div>
         </section>
 
-        <!-- BOTTOM ROW: Mini-Game Hub (Caro 15x15 + Cờ Vua + Vòng Quay May Mắn) & Listeners + Chat -->
+        <!-- BOTTOM ROW: Mini-Game Hub (Caro 15x15 + Cờ Vua + Vòng Quay May Mắn Tùy Chỉnh) & Listeners + Chat -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
             <!-- Mini-Game Hub Panel (5 cols) -->
@@ -1175,11 +1111,11 @@
                     </div>
                 </div>
 
-                <!-- GAME 3: VÒNG QUAY MAY MẮN TÙY CHỈNH TÊN & SỐ Ô + GIAN LẬN ẤN TÊN -->
-                <div id="game-wheel-view" class="hidden mt-3 space-y-2.5">
+                <!-- GAME 3: VÒNG QUAY MAY MẮN TÙY CHỈNH TÊN & SỐ Ô + GIAN LẬN ẤN CHỌN TÊN -->
+                <div id="game-wheel-view" class="hidden mt-3 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                            <span>🎡 Vòng Quay May Mắn</span>
+                            <span>🎡 Vòng Quay May Mắn Tùy Chỉnh</span>
                         </span>
                         <div class="flex items-center gap-2">
                             <button id="wheel-cheat-toggle-btn" type="button" title="Mở bảng điều khiển bí mật"
@@ -1189,42 +1125,30 @@
                         </div>
                     </div>
 
-                    <!-- Custom Wheel Options Setup (Số ô & Tên tùy ý) -->
-                    <div class="p-2.5 rounded-2xl bg-zinc-950/85 border border-zinc-800 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <label for="wheel-slot-count-input" class="text-[11px] font-semibold text-zinc-300 flex items-center gap-1.5">
-                                <span>Số ô quay:</span>
-                                <input type="number" id="wheel-slot-count-input" min="2" max="20" value="6"
-                                    class="w-14 bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-lg px-2 py-1 text-xs text-center font-bold text-amber-300 outline-none">
+                    <!-- Custom Slice Count & Names Editor -->
+                    <div class="p-2.5 rounded-xl bg-zinc-950/90 border border-zinc-800 space-y-2">
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                            <label for="wheel-slice-count" class="text-zinc-300 font-semibold flex items-center gap-1.5">
+                                <span>Số ô:</span>
+                                <input type="number" id="wheel-slice-count" min="2" max="16" value="6"
+                                    class="w-14 bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-center text-amber-300 font-bold outline-none focus:border-amber-500">
                             </label>
                             <div class="flex items-center gap-1.5">
-                                <button id="wheel-fill-listeners-btn" type="button" title="Lấy tên tất cả mọi người trong phòng"
+                                <button id="wheel-fill-listeners-btn" type="button" title="Lấy tên tất cả người đang trong phòng"
                                     class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 text-[10px] font-semibold transition">
                                     👥 Lấy tên phòng
                                 </button>
-                                <button id="wheel-apply-options-btn" type="button"
-                                    class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40 text-[10px] font-bold transition">
-                                    ✓ Cập nhật ô
+                                <button id="wheel-apply-names-btn" type="button"
+                                    class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[10px] font-bold transition">
+                                    Cập nhật vòng
                                 </button>
                             </div>
                         </div>
-
-                        <div class="flex gap-1.5">
-                            <input type="text" id="wheel-names-input"
-                                value="Mai Chi Gà, Hiếu Đẹp Zai, Uống 1 Ly, Hát 1 Bài, Bao Nước, Thoát Nạn"
-                                placeholder="Nhập tên các ô cách nhau bằng dấu phẩy..."
-                                class="flex-1 bg-zinc-900 border border-zinc-700 focus:border-amber-500 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 outline-none">
-                        </div>
-
-                        <!-- Interactive Slice Chips (Bấm trực tiếp vào tên để ép kết quả khi mở gian lận) -->
-                        <div class="flex items-center justify-between text-[10px] text-zinc-400">
-                            <span id="wheel-chips-guide">Danh sách các ô trên vòng quay:</span>
-                            <button id="wheel-cheat-clear-btn" type="button" class="hidden text-amber-300 hover:underline font-semibold">↻ Trả về ngẫu nhiên</button>
-                        </div>
-                        <div id="wheel-slices-chips" class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto"></div>
+                        <textarea id="wheel-names-input" rows="2" placeholder="Nhập tên các ô, cách nhau bằng dấu phẩy hoặc xuống dòng (VD: Hiếu, Mai Chi, Gà, Vịt...)"
+                            class="w-full bg-zinc-900/95 border border-zinc-700/80 focus:border-amber-500 rounded-lg p-2 text-xs text-white placeholder-zinc-500 outline-none">Hiếu Đẹp Zai, Mai Chi Gà, Uống 1 Ly, Hát 1 Bài, Miễn Phạt, Quay Lại</textarea>
                     </div>
 
-                    <!-- Secret Auth Prompt for Wheel -->
+                    <!-- Secret Cheat Password Prompt -->
                     <div id="wheel-secret-auth" class="hidden p-2.5 rounded-xl bg-zinc-950/95 border border-amber-500/40 flex items-center gap-2">
                         <input type="password" id="wheel-secret-pass-input" placeholder="Nhập mật khẩu bí mật..."
                             class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
@@ -1235,24 +1159,31 @@
                         <button id="wheel-secret-close-auth" type="button" class="text-zinc-400 hover:text-white px-1 text-xs">✕</button>
                     </div>
 
-                    <!-- Secret Cheat Status Banner -->
-                    <div id="wheel-cheat-panel" class="hidden p-2 rounded-xl bg-gradient-to-r from-amber-950/85 via-rose-950/80 to-zinc-900 border border-amber-500/45 flex items-center justify-between gap-2 text-[11px]">
-                        <span id="wheel-cheat-status" class="text-amber-200 font-medium">⚡ Chế độ gian lận BẬT: Bấm vào tên ô bất kỳ ở trên để ép vòng quay dừng đúng tên đó!</span>
-                        <button id="wheel-cheat-hide-btn" type="button" class="text-zinc-400 hover:text-white text-[10px] underline shrink-0">Ẩn</button>
+                    <!-- Secret Cheat Panel: Click Any Name to Force Stop On That Name -->
+                    <div id="wheel-cheat-panel" class="hidden p-2.5 rounded-xl bg-gradient-to-r from-amber-950/85 via-rose-950/80 to-zinc-900 border border-amber-500/45 space-y-2">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-amber-300">⚡ Ép Kết Quả Vòng Quay (Ấn tên để ép ra!)</span>
+                            <div class="flex items-center gap-2">
+                                <button id="wheel-cheat-clear-btn" type="button" class="text-[10px] text-zinc-300 hover:text-white underline">Ngẫu nhiên</button>
+                                <button id="wheel-cheat-hide-btn" type="button" class="text-[10px] text-zinc-400 hover:text-white underline">Ẩn</button>
+                            </div>
+                        </div>
+                        <div id="wheel-cheat-names-list" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+                        <p id="wheel-cheat-status" class="text-[10px] text-amber-200/85">Chế độ hiện tại: Ngẫu nhiên (Bấm vào tên muốn ép ra ở lượt quay tới!)</p>
                     </div>
 
                     <!-- Wheel Canvas & Spin Button -->
                     <div class="relative flex flex-col items-center justify-center py-1">
                         <div class="text-amber-400 text-lg font-black leading-none mb-1 drop-shadow">▼</div>
-                        <canvas id="lucky-wheel-canvas" width="245" height="245" class="rounded-full shadow-[0_0_25px_rgba(245,158,11,0.25)] border-4 border-zinc-800"></canvas>
+                        <canvas id="lucky-wheel-canvas" width="250" height="250" class="rounded-full shadow-[0_0_25px_rgba(245,158,11,0.25)] border-4 border-zinc-800"></canvas>
                         <button id="spin-wheel-btn" type="button"
-                            class="mt-2.5 px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-zinc-950 font-extrabold text-xs shadow-lg shadow-amber-500/30 transition transform active:scale-95">
+                            class="mt-3 px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-zinc-950 font-extrabold text-xs shadow-lg shadow-amber-500/30 transition transform active:scale-95">
                             🎡 QUAY VÒNG MAY MẮN (ĐỒNG BỘ PHÒNG)
                         </button>
                     </div>
 
                     <div id="wheel-result-box" class="p-2.5 rounded-xl bg-zinc-900/90 border border-amber-500/30 text-center text-xs text-zinc-300">
-                        Nhập tên & số ô rồi bấm <b>Quay Vòng May Mắn</b> đồng bộ cùng cả phòng!
+                        Nhập tên tùy ý rồi bấm <b>Quay Vòng May Mắn</b> để quay đồng bộ cùng cả phòng!
                     </div>
                 </div>
             </section>
@@ -1380,6 +1311,9 @@
         };
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'chill-together-music';
+        const VIP_ROOM_ID = '2303';
+        const VIP_STORAGE_KEY = 'nghenhacnao_vip_2303_history_v1';
+
         const savedFbConfigRaw = window.name && window.name.startsWith('CT_FB:') ? window.name.slice(6) : '';
         let firebaseConfig = null;
         let isCustomFirebase = false;
@@ -1410,10 +1344,6 @@
         let currentUser = null;
         let userId = null;
 
-        const VIP_ROOM_ID = '2303';
-        const VIP_STORAGE_KEY_YT = 'superga_room_2303_yt_queue_v1';
-        const VIP_STORAGE_KEY_SC = 'superga_room_2303_sc_queue_v1';
-
         function getRoomDocRef(roomId) {
             return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomId);
         }
@@ -1430,32 +1360,37 @@
             return collection(db, 'artifacts', appId, 'public', 'data', `room_${roomId}_reactions`);
         }
 
-        // Local Backup Helpers for VIP Room 2303 Up Next History
-        function saveVip2303LocalHistory(ytQueue, scQueue) {
+        // Persistent VIP 2303 Local Backup Helpers
+        function saveVip2303LocalBackup(ytQueue, scQueue, currentTrack, soundCloudTrack) {
+            if (state.roomId !== VIP_ROOM_ID) return;
             try {
-                if (Array.isArray(ytQueue)) {
-                    localStorage.setItem(VIP_STORAGE_KEY_YT, JSON.stringify(ytQueue));
-                }
-                if (Array.isArray(scQueue)) {
-                    localStorage.setItem(VIP_STORAGE_KEY_SC, JSON.stringify(scQueue));
-                }
+                const payload = {
+                    ytQueue: Array.isArray(ytQueue) ? ytQueue : [],
+                    scQueue: Array.isArray(scQueue) ? scQueue : [],
+                    currentTrack: currentTrack || null,
+                    soundCloudTrack: soundCloudTrack || null,
+                    savedAt: Date.now()
+                };
+                localStorage.setItem(VIP_STORAGE_KEY, JSON.stringify(payload));
             } catch (e) {}
         }
 
-        function loadVip2303LocalHistory() {
-            let yt = [];
-            let sc = [];
+        function loadVip2303LocalBackup() {
             try {
-                const rawYt = localStorage.getItem(VIP_STORAGE_KEY_YT);
-                if (rawYt) yt = JSON.parse(rawYt);
-                const rawSc = localStorage.getItem(VIP_STORAGE_KEY_SC);
-                if (rawSc) sc = JSON.parse(rawSc);
-            } catch (e) {}
-            return {
-                ytQueue: Array.isArray(yt) ? yt : [],
-                scQueue: Array.isArray(sc) ? sc : []
-            };
+                const raw = localStorage.getItem(VIP_STORAGE_KEY);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (e) {
+                return null;
+            }
         }
+
+        const WHEEL_COLORS = [
+            '#b91c1c', '#15803d', '#1d4ed8', '#b45309',
+            '#7e22ce', '#be185d', '#0f766e', '#c2410c',
+            '#4338ca', '#a16207', '#047857', '#9f1239',
+            '#1e40af', '#6d28d9', '#b91c1c', '#0e7490'
+        ];
 
         // Application State
         const state = {
@@ -1496,7 +1431,7 @@
             lastFakeLagAt: 0,
             wheelLastSpinAt: 0,
             wheelAngle: 0,
-            wheelOptions: ['Mai Chi Gà', 'Hiếu Đẹp Zai', 'Uống 1 Ly', 'Hát 1 Bài', 'Bao Nước', 'Thoát Nạn'],
+            wheelItems: ['Hiếu Đẹp Zai', 'Mai Chi Gà', 'Uống 1 Ly', 'Hát 1 Bài', 'Miễn Phạt', 'Quay Lại'],
             forcedWheelIdx: null,
             caro: {
                 board: Array(225).fill(''),
@@ -1534,6 +1469,7 @@
         const els = {
             lobbyView: document.getElementById('lobby-view'),
             roomView: document.getElementById('room-view'),
+            vipRoomBadge: document.getElementById('vip-room-badge'),
             moneyLayer: document.getElementById('money-layer'),
             rainLayer: document.getElementById('rain-layer'),
             noonLayer: document.getElementById('noon-layer'),
@@ -1543,7 +1479,6 @@
             tetLayer: document.getElementById('tet-layer'),
             tetPetalsContainer: document.getElementById('tet-petals-container'),
             themeSecretTrigger: document.getElementById('theme-secret-trigger'),
-            vipRoomBadge: document.getElementById('vip-room-badge'),
             themePasswordBox: document.getElementById('theme-password-box'),
             themePassInput: document.getElementById('theme-pass-input'),
             themePassSubmit: document.getElementById('theme-pass-submit'),
@@ -1559,7 +1494,6 @@
             joinRoomForm: document.getElementById('join-room-form'),
             roomCodeInput: document.getElementById('room-code-input'),
             joinRoomBtn: document.getElementById('join-room-btn'),
-            quickJoin2303Btn: document.getElementById('quick-join-2303-btn'),
             displayRoomCode: document.getElementById('display-room-code'),
             copyRoomBtn: document.getElementById('copy-room-btn'),
             leaveRoomBtn: document.getElementById('leave-room-btn'),
@@ -1597,7 +1531,7 @@
             ytSearchStatus: document.getElementById('yt-search-status'),
             ytSearchResultsList: document.getElementById('yt-search-results-list'),
             closeSearchResultsBtn: document.getElementById('close-search-results-btn'),
-            ytHistorySavedTag: document.getElementById('yt-history-saved-tag'),
+            ytVipSavedTag: document.getElementById('yt-vip-saved-tag'),
             ytQueueCount: document.getElementById('yt-queue-count'),
             ytQueueList: document.getElementById('yt-queue-list'),
             scWidgetIframe: document.getElementById('sc-widget-iframe'),
@@ -1620,7 +1554,7 @@
             scSearchStatus: document.getElementById('sc-search-status'),
             scSearchResultsList: document.getElementById('sc-search-results-list'),
             closeScResultsBtn: document.getElementById('close-sc-results-btn'),
-            scHistorySavedTag: document.getElementById('sc-history-saved-tag'),
+            scVipSavedTag: document.getElementById('sc-vip-saved-tag'),
             scQueueCount: document.getElementById('sc-queue-count'),
             scQueueList: document.getElementById('sc-queue-list'),
             settingsModal: document.getElementById('settings-modal'),
@@ -1678,13 +1612,11 @@
             cheatMoveOppBtn: document.getElementById('cheat-move-opp-btn'),
             cheatSwapBtn: document.getElementById('cheat-swap-btn'),
             cheatAiBtn: document.getElementById('cheat-ai-btn'),
-            wheelCheatToggleBtn: document.getElementById('wheel-cheat-toggle-btn'),
-            wheelSlotCountInput: document.getElementById('wheel-slot-count-input'),
+            wheelSliceCount: document.getElementById('wheel-slice-count'),
             wheelFillListenersBtn: document.getElementById('wheel-fill-listeners-btn'),
-            wheelApplyOptionsBtn: document.getElementById('wheel-apply-options-btn'),
+            wheelApplyNamesBtn: document.getElementById('wheel-apply-names-btn'),
             wheelNamesInput: document.getElementById('wheel-names-input'),
-            wheelChipsGuide: document.getElementById('wheel-chips-guide'),
-            wheelSlicesChips: document.getElementById('wheel-slices-chips'),
+            wheelCheatToggleBtn: document.getElementById('wheel-cheat-toggle-btn'),
             wheelSecretAuth: document.getElementById('wheel-secret-auth'),
             wheelSecretPassInput: document.getElementById('wheel-secret-pass-input'),
             wheelSecretUnlockBtn: document.getElementById('wheel-secret-unlock-btn'),
@@ -1692,6 +1624,7 @@
             wheelCheatPanel: document.getElementById('wheel-cheat-panel'),
             wheelCheatHideBtn: document.getElementById('wheel-cheat-hide-btn'),
             wheelCheatClearBtn: document.getElementById('wheel-cheat-clear-btn'),
+            wheelCheatNamesList: document.getElementById('wheel-cheat-names-list'),
             wheelCheatStatus: document.getElementById('wheel-cheat-status'),
             luckyWheelCanvas: document.getElementById('lucky-wheel-canvas'),
             spinWheelBtn: document.getElementById('spin-wheel-btn'),
@@ -1896,11 +1829,10 @@
                 els.chessCheatBar?.classList.remove('hidden');
             } else if (state.activeGameTab === 'wheel') {
                 els.wheelCheatPanel?.classList.remove('hidden');
-                els.wheelCheatClearBtn?.classList.remove('hidden');
+                renderWheelCheatButtons();
             }
             renderCaroBoard();
             renderChessBoard();
-            renderWheelSliceChips();
         }
 
         els.themeSecretTrigger?.addEventListener('click', () => {
@@ -1947,8 +1879,8 @@
                     crimson: '❤️ Đỏ Huyết Dụ Đậm',
                     indigo: '🌌 Tím Than Hoàng Gia',
                     obsidian: '✨ Vàng Đồng Đen Huyền Bí',
-                    noel: '🎄 Giáng Sinh Noel (Tuyết rơi & Ông già Noel)',
-                    tet: '🧧 Tết Nguyên Đán (Hoa Mai & Hoa Đào)'
+                    noel: '🎄 Giáng Sinh Noel',
+                    tet: '🧧 Tết Nguyên Đán'
                 };
                 showToast(`Đã đổi màu nền cả phòng: ${labels[t] || t}`, 'info');
                 if (state.roomId && currentUser) {
@@ -1960,7 +1892,7 @@
         });
 
         // ------------------------------------------
-        // SAMSUNG INTERNET / MOBILE INSTANT MEDIA UNLOCKER
+        // MOBILE INSTANT MEDIA UNLOCKER
         // ------------------------------------------
         function unlockMobileMediaSession() {
             state.userGestureUnlocked = true;
@@ -2038,9 +1970,10 @@
 
         function triggerWelcomeEffect(nickname, roomId) {
             if (!els.welcomeOverlay) return;
-            els.welcomeTitle.textContent = `Welcome, ${nickname}!`;
-            els.welcomeSubtitle.textContent = roomId === VIP_ROOM_ID
-                ? `Chào mừng gia nhập Phòng VIP #2303 (Đã khôi phục lịch sử Phát tiếp theo) 👑`
+            const isVip = roomId === VIP_ROOM_ID;
+            els.welcomeTitle.textContent = isVip ? `Welcome VIP, ${nickname}! 👑` : `Welcome, ${nickname}!`;
+            els.welcomeSubtitle.textContent = isVip
+                ? `Phòng VIP #${roomId} • Đã tự động khôi phục lịch sử Phát tiếp theo!`
                 : `Chào mừng bạn gia nhập phòng #${roomId} ✨`;
             els.welcomeOverlay.classList.remove('hidden');
             const card = document.getElementById('welcome-card');
@@ -2301,7 +2234,6 @@
                 els.userIdDisplay.textContent = `ID: ${userId.slice(0, 6)}...`;
                 els.createRoomBtn.disabled = false;
                 els.joinRoomBtn.disabled = false;
-                if (els.quickJoin2303Btn) els.quickJoin2303Btn.disabled = false;
             } catch (error) {
                 console.error("Authentication failed:", error);
                 els.authStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
@@ -2425,18 +2357,14 @@
                                         event.data === YT.PlayerState.PLAYING
                                     );
                                     if (state.roomData?.currentTrack && state.roomData.currentTrack.title !== vData.title && state.roomId) {
-                                        const updatedQueue = Array.isArray(state.roomData.ytQueue)
-                                            ? state.roomData.ytQueue.map(qItem => {
-                                                if (qItem.youtubeId && qItem.youtubeId === state.roomData.currentTrack.youtubeId && (!qItem.title || qItem.title.startsWith('Đang tải'))) {
-                                                    return { ...qItem, title: vData.title, artist: vData.author || 'YouTube' };
-                                                }
-                                                return qItem;
-                                            })
-                                            : [];
+                                        const curVid = state.roomData.currentTrack.youtubeId;
+                                        const updatedQ = (state.roomData.ytQueue || []).map(item =>
+                                            item.youtubeId === curVid ? { ...item, title: vData.title, artist: vData.author || 'YouTube' } : item
+                                        );
                                         updateDoc(getRoomDocRef(state.roomId), {
                                             'currentTrack.title': vData.title,
                                             'currentTrack.artist': vData.author || 'YouTube',
-                                            ytQueue: updatedQueue
+                                            ytQueue: updatedQ
                                         }).catch(() => {});
                                     }
                                 }
@@ -2471,7 +2399,7 @@
         };
 
         // ------------------------------------------
-        // 5. LOBBY ACTIONS (INCLUDING DEDICATED PERSISTENT ROOM 2303)
+        // 5. LOBBY ACTIONS & DEDICATED VIP ROOM 2303
         // ------------------------------------------
         function getRequiredNickname() {
             const raw = els.nicknameInput.value.trim();
@@ -2485,7 +2413,7 @@
             return raw;
         }
 
-        async function enterOrCreateVip2303Room() {
+        async function enterOrInitVip2303Room() {
             if (!currentUser) return;
             const validName = getRequiredNickname();
             if (!validName) return;
@@ -2493,15 +2421,14 @@
             state.nickname = validName;
             unlockMobileMediaSession();
             els.joinRoomBtn.disabled = true;
-            if (els.quickJoin2303Btn) els.quickJoin2303Btn.disabled = true;
 
             try {
                 const roomRef = getRoomDocRef(VIP_ROOM_ID);
-                const roomSnap = await getDoc(roomRef);
-                const localBackup = loadVip2303LocalHistory();
+                const snap = await getDoc(roomRef);
+                const localBackup = loadVip2303LocalBackup();
 
-                if (!roomSnap.exists()) {
-                    const initialTrack = localBackup.ytQueue[0] || {
+                if (!snap.exists()) {
+                    const defaultTrack = localBackup?.currentTrack || {
                         type: 'youtube',
                         url: 'https://www.youtube.com/watch?v=rUxyKA_-grg',
                         youtubeId: 'rUxyKA_-grg',
@@ -2510,51 +2437,52 @@
                         cover: 'https://img.youtube.com/vi/rUxyKA_-grg/hqdefault.jpg',
                         addedBy: state.nickname
                     };
-                    const initialYtQueue = localBackup.ytQueue.length > 0 ? localBackup.ytQueue : [initialTrack];
-                    const initialScUrl = localBackup.scQueue[0]?.url || "https://soundcloud.com/chillhopdotcom/sets/lofi-hip-hop-beats";
-                    const initialScTitle = localBackup.scQueue[0]?.title || "Chillhop Lofi Beats";
+                    const restoredYtQ = Array.isArray(localBackup?.ytQueue) && localBackup.ytQueue.length > 0
+                        ? localBackup.ytQueue
+                        : [defaultTrack];
+                    const restoredScTrack = localBackup?.soundCloudTrack || {
+                        url: "https://soundcloud.com/chillhopdotcom/sets/lofi-hip-hop-beats",
+                        embedSrc: "",
+                        title: "Chillhop Lofi Beats",
+                        isPlaying: false,
+                        position: 0,
+                        addedBy: state.nickname,
+                        updatedAt: Date.now()
+                    };
+                    const restoredScQ = Array.isArray(localBackup?.scQueue) ? localBackup.scQueue : [];
 
                     await setDoc(roomRef, {
                         roomId: VIP_ROOM_ID,
-                        isVip2303: true,
+                        isVipPersistent: true,
                         hostId: userId,
                         roomTheme: state.currentTheme || 'cyberpunk',
-                        currentTrack: initialTrack,
-                        ytQueue: initialYtQueue,
+                        currentTrack: defaultTrack,
+                        ytQueue: restoredYtQ,
                         ytQueueIndex: 0,
-                        soundCloudTrack: {
-                            url: initialScUrl,
-                            embedSrc: "",
-                            title: initialScTitle,
-                            isPlaying: false,
-                            position: 0,
-                            addedBy: state.nickname,
-                            updatedAt: Date.now()
-                        },
-                        scQueue: localBackup.scQueue,
-                        scQueueIndex: localBackup.scQueue.length > 0 ? 0 : -1,
+                        soundCloudTrack: restoredScTrack,
+                        scQueue: restoredScQ,
+                        scQueueIndex: restoredScQ.length > 0 ? 0 : -1,
                         isPlaying: true,
                         position: 0,
                         updatedAt: Date.now()
                     });
                 } else {
-                    const existing = roomSnap.data();
-                    const mergedYt = (Array.isArray(existing.ytQueue) && existing.ytQueue.length > 0)
-                        ? existing.ytQueue
-                        : localBackup.ytQueue;
-                    const mergedSc = (Array.isArray(existing.scQueue) && existing.scQueue.length > 0)
-                        ? existing.scQueue
-                        : localBackup.scQueue;
-                    saveVip2303LocalHistory(mergedYt, mergedSc);
-                    if ((!existing.ytQueue || existing.ytQueue.length === 0) && mergedYt.length > 0) {
-                        await updateDoc(roomRef, { ytQueue: mergedYt, scQueue: mergedSc });
+                    const existing = snap.data();
+                    if ((!existing.ytQueue || existing.ytQueue.length === 0) && localBackup?.ytQueue?.length > 0) {
+                        await updateDoc(roomRef, {
+                            ytQueue: localBackup.ytQueue,
+                            scQueue: existing.scQueue?.length ? existing.scQueue : (localBackup.scQueue || []),
+                            isVipPersistent: true
+                        });
+                    } else if (!existing.isVipPersistent) {
+                        await updateDoc(roomRef, { isVipPersistent: true });
                     }
                 }
 
                 await addDoc(getChatColRef(VIP_ROOM_ID), {
                     senderId: 'system',
-                    senderName: 'Hệ thống',
-                    text: `👑 ${state.nickname} đã vào Phòng VIP 2303 (Lịch sử Phát tiếp theo được lưu tự động).`,
+                    senderName: 'Hệ thống VIP 2303',
+                    text: `👑 ${state.nickname} đã vào phòng riêng 2303 (Tự động lưu lịch sử Phát tiếp theo)!`,
                     type: 'system',
                     createdAt: serverTimestamp()
                 });
@@ -2565,11 +2493,8 @@
                 console.error("Enter VIP 2303 error:", error);
                 showToast(`Lỗi vào phòng 2303: ${error.code || error.message}`, "error");
                 els.joinRoomBtn.disabled = false;
-                if (els.quickJoin2303Btn) els.quickJoin2303Btn.disabled = false;
             }
         }
-
-        els.quickJoin2303Btn?.addEventListener('click', enterOrCreateVip2303Room);
 
         els.createRoomBtn.addEventListener('click', async () => {
             if (!currentUser) return;
@@ -2639,12 +2564,12 @@
 
             const code = els.roomCodeInput.value.trim().toUpperCase();
             if (code === VIP_ROOM_ID) {
-                await enterOrCreateVip2303Room();
+                await enterOrInitVip2303Room();
                 return;
             }
 
             if (code.length < 3) {
-                showToast("Vui lòng nhập mã phòng hợp lệ (100-500 hoặc 2303).", "error");
+                showToast("Vui lòng nhập mã phòng hợp lệ.", "error");
                 return;
             }
 
@@ -2685,10 +2610,10 @@
             state.initialReactionsLoaded = false;
             state.lastReactionIds.clear();
 
-            const isVip2303 = roomId === VIP_ROOM_ID;
-            els.vipRoomBadge?.classList.toggle('hidden', !isVip2303);
-            els.ytHistorySavedTag?.classList.toggle('hidden', !isVip2303);
-            els.scHistorySavedTag?.classList.toggle('hidden', !isVip2303);
+            const isVip = roomId === VIP_ROOM_ID;
+            els.vipRoomBadge?.classList.toggle('hidden', !isVip);
+            els.ytVipSavedTag?.classList.toggle('hidden', !isVip);
+            els.scVipSavedTag?.classList.toggle('hidden', !isVip);
 
             els.displayRoomCode.textContent = roomId;
             els.lobbyView.classList.add('hidden');
@@ -2700,7 +2625,6 @@
             initSoundCloudWidget();
             if (!state.chess.board.length) state.chess.board = createInitialChessBoard();
             renderChessBoard();
-            renderWheelSliceChips();
             drawLuckyWheel(0);
 
             registerPresence();
@@ -2709,6 +2633,15 @@
         }
 
         async function leaveRoom() {
+            if (state.roomId === VIP_ROOM_ID && state.roomData) {
+                saveVip2303LocalBackup(
+                    state.roomData.ytQueue,
+                    state.roomData.scQueue,
+                    state.roomData.currentTrack,
+                    state.roomData.soundCloudTrack
+                );
+            }
+
             if (state.roomId && userId) {
                 try {
                     await deleteDoc(getListenerDocRef(state.roomId, userId));
@@ -2729,7 +2662,6 @@
             state.roomData = null;
             els.createRoomBtn.disabled = false;
             els.joinRoomBtn.disabled = false;
-            if (els.quickJoin2303Btn) els.quickJoin2303Btn.disabled = false;
             els.vipRoomBadge?.classList.add('hidden');
             els.roomView.classList.add('hidden');
             els.lobbyView.classList.remove('hidden');
@@ -2774,20 +2706,17 @@
                 const trackChanged = prevTrackUrl !== data.currentTrack?.url;
                 state.roomData = data;
 
+                if (roomId === VIP_ROOM_ID) {
+                    saveVip2303LocalBackup(data.ytQueue, data.scQueue, data.currentTrack, data.soundCloudTrack);
+                }
+
                 if (trackChanged && data.currentTrack?.url) {
                     assignPetForTrack('youtube', data.currentTrack.youtubeId || data.currentTrack.url);
                 }
 
-                const ytQueue = Array.isArray(data.ytQueue) ? data.ytQueue : [];
-                const scQueue = Array.isArray(data.scQueue) ? data.scQueue : [];
-
-                if (roomId === VIP_ROOM_ID) {
-                    saveVip2303LocalHistory(ytQueue, scQueue);
-                }
-
                 updatePlayerUI(data);
                 syncPlaybackEngine(data, trackChanged);
-                renderYouTubeQueue(ytQueue);
+                renderYouTubeQueue(Array.isArray(data.ytQueue) ? data.ytQueue : []);
 
                 if (data.roomTheme && data.roomTheme !== state.currentTheme) {
                     applyTheme(data.roomTheme);
@@ -2796,7 +2725,7 @@
                 if (data.soundCloudTrack && data.soundCloudTrack.url) {
                     syncSoundCloudFromRoom(data.soundCloudTrack, false);
                 }
-                renderSoundCloudQueue(scQueue);
+                renderSoundCloudQueue(Array.isArray(data.scQueue) ? data.scQueue : []);
 
                 if (data.caroGame) {
                     syncCaroFromRoom(data.caroGame);
@@ -2812,14 +2741,14 @@
                 }
 
                 if (data.luckyWheel) {
-                    if (Array.isArray(data.luckyWheel.options) && data.luckyWheel.options.length >= 2) {
-                        const incomingJoined = data.luckyWheel.options.join('|');
-                        const currentJoined = state.wheelOptions.join('|');
-                        if (incomingJoined !== currentJoined) {
-                            state.wheelOptions = [...data.luckyWheel.options];
-                            els.wheelSlotCountInput.value = state.wheelOptions.length;
-                            els.wheelNamesInput.value = state.wheelOptions.join(', ');
-                            renderWheelSliceChips();
+                    if (Array.isArray(data.luckyWheel.items) && data.luckyWheel.items.length >= 2) {
+                        const remoteStr = data.luckyWheel.items.join('|');
+                        const localStr = state.wheelItems.join('|');
+                        if (remoteStr !== localStr) {
+                            state.wheelItems = [...data.luckyWheel.items];
+                            els.wheelSliceCount.value = state.wheelItems.length;
+                            els.wheelNamesInput.value = state.wheelItems.join(', ');
+                            renderWheelCheatButtons();
                             drawLuckyWheel(state.wheelAngle);
                         }
                     }
@@ -2935,7 +2864,7 @@
                 }
             } catch (e) {}
 
-            let smoothedBars = new Float32Array(48).fill(0.12);
+            let smoothedBars = new Float32Array(64).fill(0.12);
             let phase = 0;
 
             function renderFrame() {
@@ -2951,11 +2880,7 @@
                 if (w <= 0 || h <= 0) return;
                 ctx.clearRect(0, 0, w, h);
 
-                const barCount = Math.max(18, Math.min(60, Math.floor(w / 5)));
-                if (smoothedBars.length !== barCount) {
-                    smoothedBars = new Float32Array(barCount).fill(0.12);
-                }
-
+                const barCount = Math.max(20, Math.min(64, Math.floor(w / 5)));
                 const ytPlaying = Boolean(state.roomData?.isPlaying);
                 const isAnyPlaying = ytPlaying || scIsPlayingState;
                 const volScale = state.isMuted ? 0.15 : Math.max(0.25, state.localVolume / 100);
@@ -2968,20 +2893,22 @@
                     }
                 }
 
-                phase += isAnyPlaying ? 0.14 : 0.02;
+                phase += isAnyPlaying ? 0.15 : 0.025;
 
                 const gap = 2;
                 const barWidth = Math.max(2, (w - gap * (barCount - 1)) / barCount);
 
                 for (let i = 0; i < barCount; i++) {
                     let targetLevel = 0.08;
-                    if (hasRealAudio && i < freqDataArray.length) {
-                        targetLevel = (freqDataArray[i] / 255) * 0.95 + 0.05;
+                    if (hasRealAudio) {
+                        const binIdx = Math.min(freqDataArray.length - 1, Math.floor((i / barCount) * freqDataArray.length));
+                        targetLevel = (freqDataArray[binIdx] / 255) * 0.95 + 0.05;
                     } else if (isAnyPlaying) {
-                        const bassBoost = Math.max(0, 1 - i / barCount) * 0.35;
-                        const wave1 = Math.sin(phase * 1.8 + i * 0.45) * 0.28;
-                        const wave2 = Math.cos(phase * 2.9 - i * 0.72) * 0.22;
-                        const pulse = Math.pow(Math.abs(Math.sin(phase * 1.15)), 3) * 0.35;
+                        const normPos = i / barCount;
+                        const bassBoost = Math.max(0, 1 - normPos * 1.15) * 0.35;
+                        const wave1 = Math.sin(phase * 1.9 + i * 0.42) * 0.28;
+                        const wave2 = Math.cos(phase * 3.1 - i * 0.68) * 0.22;
+                        const pulse = Math.pow(Math.abs(Math.sin(phase * 1.2 + normPos * 2.2)), 3) * 0.35;
                         targetLevel = Math.min(1, Math.max(0.12, (0.28 + bassBoost + wave1 + wave2 + pulse) * volScale));
                     }
 
@@ -2996,7 +2923,7 @@
                         grad.addColorStop(1, '#fbbf24');
                     } else {
                         grad.addColorStop(0, '#a855f7');
-                        grad.addColorStop(0.6, '#ec4899');
+                        grad.addColorStop(0.55, '#ec4899');
                         grad.addColorStop(1, '#38bdf8');
                     }
 
@@ -3260,6 +3187,7 @@
                 els.scPlayIcon.setAttribute('data-lucide', 'pause');
                 els.scPlayLabel.textContent = 'Tạm dừng';
                 lucide.createIcons();
+                renderSoundCloudQueue(Array.isArray(state.roomData?.scQueue) ? state.roomData.scQueue : []);
 
                 state.scWidget.getCurrentSound((sound) => {
                     const title = sound?.title || els.scTrackTitle.textContent;
@@ -3280,6 +3208,7 @@
                 els.scPlayIcon.setAttribute('data-lucide', 'play');
                 els.scPlayLabel.textContent = 'Phát tiếp';
                 lucide.createIcons();
+                renderSoundCloudQueue(Array.isArray(state.roomData?.scQueue) ? state.roomData.scQueue : []);
 
                 if (!state.scIgnoreRemoteSync && state.roomId && currentUser) {
                     const title = els.scTrackTitle.textContent;
@@ -3344,17 +3273,26 @@
             if (!state.roomId || !currentUser) return;
             const now = Date.now();
             state.scLastSyncedAt = now;
+
+            const cleanUrl = extractSoundCloudUrl(url);
+            const existingQ = Array.isArray(state.roomData?.scQueue) ? [...state.roomData.scQueue] : [];
+            const alreadyInQ = existingQ.some(item => extractSoundCloudUrl(item.url) === cleanUrl);
+            if (!alreadyInQ && cleanUrl && !cleanUrl.includes('/sets/lofi-hip-hop-beats')) {
+                existingQ.push({ url: cleanUrl, title: title || cleanUrl, addedBy: state.nickname });
+            }
+
             try {
                 await updateDoc(getRoomDocRef(state.roomId), {
                     soundCloudTrack: {
-                        url: url,
+                        url: cleanUrl,
                         embedSrc: embedSrc || '',
-                        title: title || url,
+                        title: title || cleanUrl,
                         isPlaying: Boolean(isPlaying),
                         position: Number(positionSec || 0),
                         addedBy: state.nickname,
                         updatedAt: now
-                    }
+                    },
+                    scQueue: existingQ
                 });
             } catch (err) {}
         }
@@ -3513,34 +3451,33 @@
             playNextSoundCloudFromQueue(true);
         });
 
-        // SoundCloud Up Next Queue with Prominent Highlight on Currently Playing Song
         function renderSoundCloudQueue(queue) {
             const currentScUrl = extractSoundCloudUrl(state.roomData?.soundCloudTrack?.url || state.scCurrentUrl);
-            const activeScIdx = Number(state.roomData?.scQueueIndex ?? -1);
+            const isScPlaying = Boolean(state.roomData?.soundCloudTrack?.isPlaying ?? scIsPlayingState);
             els.scQueueCount.textContent = `${queue.length} bài trong list`;
             if (!queue.length) {
                 els.scQueueList.innerHTML = `<p class="text-[11px] text-zinc-500 text-center py-2">Dán link hoặc tìm bài rồi bấm <b>Phát tiếp</b> để xếp hàng mà không làm ngắt bài SoundCloud hiện tại.</p>`;
                 return;
             }
             els.scQueueList.innerHTML = queue.map((item, idx) => {
-                const isCurrent = (activeScIdx === idx) || (extractSoundCloudUrl(item.url) === currentScUrl);
+                const isCurrent = extractSoundCloudUrl(item.url) === currentScUrl;
                 return `
-                <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition ${isCurrent ? 'queue-item-active-sc' : 'bg-zinc-900/90 border border-orange-500/20'}">
+                <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition ${isCurrent
+                    ? 'bg-gradient-to-r from-orange-600/35 via-amber-500/20 to-zinc-900 border-2 border-orange-400 shadow-[0_0_16px_rgba(249,115,22,0.3)]'
+                    : 'bg-zinc-900/90 border border-orange-500/20 hover:border-orange-500/40'}">
                     <div class="min-w-0 flex items-center gap-2">
                         ${isCurrent ? `
-                            <span class="inline-flex items-end gap-0.5 h-3.5 px-1.5 py-0.5 rounded bg-orange-500/30 border border-orange-400/50 shrink-0" title="Đang phát">
-                                <span class="eq-mini-bar bg-orange-300" style="animation-delay:0s"></span>
-                                <span class="eq-mini-bar bg-amber-300" style="animation-delay:0.2s"></span>
-                                <span class="eq-mini-bar bg-orange-200" style="animation-delay:0.4s"></span>
+                            <span class="inline-flex items-end gap-0.5 h-3 shrink-0" title="Đang phát">
+                                <span class="eq-bar bg-orange-400" style="animation-delay: 0s; ${!isScPlaying ? 'animation-play-state: paused;' : ''}"></span>
+                                <span class="eq-bar bg-amber-300" style="animation-delay: 0.2s; ${!isScPlaying ? 'animation-play-state: paused;' : ''}"></span>
+                                <span class="eq-bar bg-orange-400" style="animation-delay: 0.4s; ${!isScPlaying ? 'animation-play-state: paused;' : ''}"></span>
                             </span>
-                        ` : `
-                            <span class="text-[10px] font-mono text-orange-400 font-bold shrink-0">#${idx + 1}</span>
-                        `}
+                        ` : `<span class="text-[10px] font-mono text-orange-400 font-bold">#${idx + 1}</span>`}
                         <span class="text-xs ${isCurrent ? 'text-white font-extrabold' : 'text-zinc-200'} truncate">${escapeHtml(item.title || item.url)}</span>
-                        ${isCurrent ? `<span class="shrink-0 px-1.5 py-0.5 rounded-full bg-orange-500 text-white text-[9px] font-extrabold uppercase tracking-wide">Đang hát</span>` : ''}
+                        ${isCurrent ? `<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-orange-500 text-zinc-950 text-[9px] font-extrabold uppercase tracking-wider">Đang hát</span>` : ''}
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-scq-play="${idx}" title="Phát bài này" class="p-1 rounded ${isCurrent ? 'bg-orange-500 text-white' : 'bg-orange-500/20 hover:bg-orange-500/40 text-orange-300'}">
+                        <button type="button" data-scq-play="${idx}" title="Phát bài này (giữ nguyên danh sách)" class="p-1 rounded bg-orange-500/25 hover:bg-orange-500/45 text-orange-200">
                             <i data-lucide="play" class="w-3 h-3"></i>
                         </button>
                         <button type="button" data-scq-del="${idx}" title="Xóa khỏi danh sách" class="p-1 rounded bg-zinc-800 hover:bg-rose-500/30 text-zinc-400 hover:text-rose-300">
@@ -3662,17 +3599,6 @@
             }
             if (!titleToUse) titleToUse = cleanUrl;
 
-            // Ensure playing track is in scQueue so it highlights in Up Next list
-            if (state.roomId && currentUser) {
-                const q = [...(state.roomData?.scQueue || [])];
-                let existingIdx = q.findIndex(item => extractSoundCloudUrl(item.url) === cleanUrl);
-                if (existingIdx === -1) {
-                    q.push({ url: cleanUrl, title: titleToUse, addedBy: state.nickname });
-                    existingIdx = q.length - 1;
-                }
-                await updateDoc(getRoomDocRef(state.roomId), { scQueue: q, scQueueIndex: existingIdx });
-            }
-
             loadSoundCloudPlayerFrame(cleanUrl, embedSrc, true, titleToUse, 0);
             await pushSoundCloudStateToRoom(cleanUrl, embedSrc, titleToUse, true, 0);
             showToast(`Đang phát SoundCloud: ${titleToUse}`, "success");
@@ -3760,31 +3686,31 @@
         function renderYouTubeQueue(queue) {
             const currentYtUrl = state.roomData?.currentTrack?.url || '';
             const currentYtId = state.roomData?.currentTrack?.youtubeId || '';
-            const activeYtIdx = Number(state.roomData?.ytQueueIndex ?? -1);
+            const isYtPlaying = Boolean(state.roomData?.isPlaying);
             els.ytQueueCount.textContent = `${queue.length} bài trong list`;
             if (!queue.length) {
                 els.ytQueueList.innerHTML = `<p class="text-[11px] text-zinc-500 text-center py-2">Dán link hoặc tìm bài rồi bấm <b>Phát tiếp</b> để xếp hàng mà không ngắt nhạc đang nghe.</p>`;
                 return;
             }
             els.ytQueueList.innerHTML = queue.map((item, idx) => {
-                const isCurrent = (activeYtIdx === idx) || (currentYtId && item.youtubeId === currentYtId) || (currentYtUrl && item.url === currentYtUrl);
+                const isCurrent = (currentYtId && item.youtubeId === currentYtId) || (currentYtUrl && item.url === currentYtUrl);
                 return `
-                <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition ${isCurrent ? 'queue-item-active-yt' : 'bg-zinc-900/90 border border-purple-500/20'}">
+                <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl transition ${isCurrent
+                    ? 'bg-gradient-to-r from-purple-600/40 via-pink-500/25 to-zinc-900 border-2 border-purple-400 shadow-[0_0_16px_rgba(168,85,247,0.35)]'
+                    : 'bg-zinc-900/90 border border-purple-500/20 hover:border-purple-500/40'}">
                     <div class="min-w-0 flex items-center gap-2">
                         ${isCurrent ? `
-                            <span class="inline-flex items-end gap-0.5 h-3.5 px-1.5 py-0.5 rounded bg-purple-500/35 border border-pink-400/50 shrink-0" title="Đang hát">
-                                <span class="eq-mini-bar bg-pink-300" style="animation-delay:0s"></span>
-                                <span class="eq-mini-bar bg-purple-300" style="animation-delay:0.22s"></span>
-                                <span class="eq-mini-bar bg-sky-300" style="animation-delay:0.44s"></span>
+                            <span class="inline-flex items-end gap-0.5 h-3 shrink-0" title="Đang phát">
+                                <span class="eq-bar bg-purple-300" style="animation-delay: 0s; ${!isYtPlaying ? 'animation-play-state: paused;' : ''}"></span>
+                                <span class="eq-bar bg-pink-400" style="animation-delay: 0.2s; ${!isYtPlaying ? 'animation-play-state: paused;' : ''}"></span>
+                                <span class="eq-bar bg-purple-300" style="animation-delay: 0.4s; ${!isYtPlaying ? 'animation-play-state: paused;' : ''}"></span>
                             </span>
-                        ` : `
-                            <span class="text-[10px] font-mono text-purple-400 font-bold shrink-0">#${idx + 1}</span>
-                        `}
+                        ` : `<span class="text-[10px] font-mono text-purple-400 font-bold">#${idx + 1}</span>`}
                         <span class="text-xs ${isCurrent ? 'text-white font-extrabold' : 'text-zinc-200'} truncate">${escapeHtml(item.title || item.url)}</span>
-                        ${isCurrent ? `<span class="shrink-0 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white text-[9px] font-extrabold uppercase tracking-wide shadow">Đang hát</span>` : ''}
+                        ${isCurrent ? `<span class="shrink-0 px-1.5 py-0.5 rounded-md bg-gradient-to-r from-purple-500 to-pink-500 text-white text-[9px] font-extrabold uppercase tracking-wider">Đang hát</span>` : ''}
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-ytq-play="${idx}" title="Phát bài này" class="p-1 rounded ${isCurrent ? 'bg-pink-500 text-white' : 'bg-purple-500/20 hover:bg-purple-500/40 text-purple-300'}">
+                        <button type="button" data-ytq-play="${idx}" title="Phát bài này (giữ nguyên danh sách)" class="p-1 rounded bg-purple-500/25 hover:bg-purple-500/45 text-purple-200">
                             <i data-lucide="play" class="w-3 h-3"></i>
                         </button>
                         <button type="button" data-ytq-del="${idx}" title="Xóa khỏi danh sách" class="p-1 rounded bg-zinc-800 hover:bg-rose-500/30 text-zinc-400 hover:text-rose-300">
@@ -3803,7 +3729,7 @@
                     const selected = q[idx];
                     if (selected) {
                         await updateDoc(getRoomDocRef(state.roomId), { ytQueueIndex: idx });
-                        await playTrackImmediately(selected, idx);
+                        await playTrackImmediately(selected);
                     }
                 });
             });
@@ -3852,11 +3778,11 @@
             }
             const nextIdx = (curIdx + 1) % q.length;
             const nextTrack = q[nextIdx];
-            await playTrackImmediately(nextTrack, nextIdx);
+            await updateDoc(getRoomDocRef(state.roomId), { ytQueueIndex: nextIdx });
+            await playTrackImmediately(nextTrack);
         }
 
-        // Plays a track immediately and ensures it appears & highlights in ytQueue
-        async function playTrackImmediately(trackObj, forcedIdx = null) {
+        async function playTrackImmediately(trackObj) {
             if (!state.roomId || !currentUser) return;
             unlockMobileMediaSession();
             try {
@@ -3871,22 +3797,17 @@
                     addedBy: trackObj.addedBy || state.nickname
                 };
 
-                let targetIdx = forcedIdx;
-                if (targetIdx === null || targetIdx < 0 || targetIdx >= preservedQueue.length) {
-                    targetIdx = preservedQueue.findIndex(item =>
-                        (cleanTrack.youtubeId && item.youtubeId === cleanTrack.youtubeId) ||
-                        (cleanTrack.url && item.url === cleanTrack.url)
-                    );
-                    if (targetIdx === -1) {
-                        preservedQueue.push(cleanTrack);
-                        targetIdx = preservedQueue.length - 1;
-                    }
+                const existsInQ = preservedQueue.some(item =>
+                    (cleanTrack.youtubeId && item.youtubeId === cleanTrack.youtubeId) ||
+                    (cleanTrack.url && item.url === cleanTrack.url)
+                );
+                if (!existsInQ) {
+                    preservedQueue.push(cleanTrack);
                 }
 
                 await updateDoc(getRoomDocRef(state.roomId), {
                     currentTrack: cleanTrack,
                     ytQueue: preservedQueue,
-                    ytQueueIndex: targetIdx,
                     isPlaying: true,
                     position: 0,
                     updatedAt: Date.now()
@@ -4006,7 +3927,7 @@
         });
 
         // ------------------------------------------
-        // 7C. MINI-GAME TABS: CARO 15x15 + CỜ VUA + VÒNG QUAY MAY MẮN
+        // 7C. MINI-GAME TABS: CARO 15x15 + CỜ VUA + VÒNG QUAY MAY MẮN TÙY CHỈNH
         // ------------------------------------------
         function switchMiniGameTab(tab) {
             state.activeGameTab = tab;
@@ -4031,9 +3952,8 @@
             } else if (tab === 'wheel') {
                 if (state.caro.cheatUnlocked) {
                     els.wheelCheatPanel?.classList.remove('hidden');
-                    els.wheelCheatClearBtn?.classList.remove('hidden');
+                    renderWheelCheatButtons();
                 }
-                renderWheelSliceChips();
                 drawLuckyWheel(state.wheelAngle);
             }
         }
@@ -4319,7 +4239,6 @@
 
                 if (capturedPiece && capturedPiece[1] === 'K') {
                     state.chess.winner = myColor;
-                    showToast(`🏆 ${state.nickname} đã chiếu hết Vua đối phương!`, "success");
                 } else {
                     state.chess.turn = myColor === 'w' ? 'b' : 'w';
                 }
@@ -4332,17 +4251,17 @@
         els.chessJoinWhiteBtn?.addEventListener('click', async () => {
             if (!state.roomId || !currentUser) return;
             state.chess.whitePlayer = { uid: userId, nickname: state.nickname };
-            if (state.chess.blackPlayer?.uid === userId) state.chess.blackPlayer = null;
             renderChessBoard();
             await pushChessState();
+            showToast("Bạn đã chọn cầm quân Trắng ♔!", "success");
         });
 
         els.chessJoinBlackBtn?.addEventListener('click', async () => {
             if (!state.roomId || !currentUser) return;
             state.chess.blackPlayer = { uid: userId, nickname: state.nickname };
-            if (state.chess.whitePlayer?.uid === userId) state.chess.whitePlayer = null;
             renderChessBoard();
             await pushChessState();
+            showToast("Bạn đã chọn cầm quân Đen ♚!", "success");
         });
 
         els.chessResetBtn?.addEventListener('click', async () => {
@@ -4370,10 +4289,12 @@
             }
             state.chess.hintFrom = best.from;
             state.chess.hintTo = best.to;
-            state.chess.selectedIdx = best.from;
-            state.chess.validMoves = getPseudoChessMoves(state.chess.board, best.from);
             renderChessBoard();
-            els.chessCheatHint.textContent = `💡 Gợi ý: Đi quân ${CHESS_UNICODE[best.piece]} từ ô ${best.from + 1} sang ô ${best.to + 1}!`;
+            const cols = 'abcdefgh';
+            const fromCoord = `${cols[best.from % 8]}${8 - Math.floor(best.from / 8)}`;
+            const toCoord = `${cols[best.to % 8]}${8 - Math.floor(best.to / 8)}`;
+            els.chessCheatHint.innerHTML = `💡 Gợi ý nước đi tốt nhất: Di chuyển <b>${CHESS_UNICODE[best.piece]} ${fromCoord} → ${toCoord}</b> (đã tô xanh lá trên bàn cờ)!`;
+            showToast(`💡 Gợi ý: ${fromCoord} → ${toCoord}`, "success");
         });
 
         els.chessTrapToggleBtn?.addEventListener('click', async () => {
@@ -4383,403 +4304,19 @@
                 ? 'text-[10px] text-emerald-300 font-semibold'
                 : 'text-[10px] text-zinc-400 font-semibold';
             await pushChessState();
-            showToast(state.chess.trapEnabled ? "🧲 Đã BẬT bẫy làm đối phương ấn trượt khi ăn quân!" : "Đã tắt bẫy trượt tay.", "info");
+            showToast(state.chess.trapEnabled ? "🧲 Đã bật bẫy khiến đối phương trượt tay khi định ăn quân!" : "Đã tắt bẫy trượt tay Cờ Vua.", "info");
         });
 
         els.chessCheatHideBtn?.addEventListener('click', () => {
-            els.chessCheatBar.classList.add('hidden');
+            els.chessCheatBar?.classList.add('hidden');
         });
 
-        // --- VÒNG QUAY MAY MẮN TÙY CHỈNH TÊN & SỐ Ô + GIAN LẬN ẤN TÊN ---
-        const WHEEL_PALETTE = [
-            '#e11d48', '#7c3aed', '#0284c7', '#059669',
-            '#d97706', '#db2777', '#4f46e5', '#0d9488',
-            '#ea580c', '#9333ea', '#2563eb', '#16a34a'
-        ];
-
-        function parseWheelOptionsFromInputs() {
-            const rawCount = Math.min(20, Math.max(2, parseInt(els.wheelSlotCountInput?.value || '6', 10) || 6));
-            if (els.wheelSlotCountInput) els.wheelSlotCountInput.value = rawCount;
-
-            const rawNames = (els.wheelNamesInput?.value || '')
-                .split(/[\n,;]+/)
-                .map(s => s.trim())
-                .filter(Boolean);
-
-            const result = [];
-            for (let i = 0; i < rawCount; i++) {
-                if (rawNames[i]) {
-                    result.push(rawNames[i]);
-                } else {
-                    result.push(`Ô số ${i + 1}`);
-                }
-            }
-            return result;
-        }
-
-        function renderWheelSliceChips() {
-            if (!els.wheelSlicesChips) return;
-            const isCheatOn = Boolean(state.caro.cheatUnlocked);
-            els.wheelChipsGuide.textContent = isCheatOn
-                ? '⚡ Ấn vào một tên bên dưới để ép vòng quay dừng đúng tên đó:'
-                : 'Danh sách các ô trên vòng quay:';
-            els.wheelCheatClearBtn?.classList.toggle('hidden', !isCheatOn || state.forcedWheelIdx === null);
-
-            els.wheelSlicesChips.innerHTML = state.wheelOptions.map((label, idx) => {
-                const isForced = isCheatOn && state.forcedWheelIdx === idx;
-                const colorDot = WHEEL_PALETTE[idx % WHEEL_PALETTE.length];
-                return `
-                    <button type="button" data-wheel-chip="${idx}"
-                        class="px-2 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 border transition ${
-                            isForced
-                                ? 'bg-amber-500 text-zinc-950 border-amber-300 font-extrabold shadow-md shadow-amber-500/30'
-                                : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border-zinc-700/80'
-                        }">
-                        <span class="w-2 h-2 rounded-full shrink-0" style="background:${colorDot}"></span>
-                        <span class="truncate max-w-[110px]">${escapeHtml(label)}</span>
-                        ${isForced ? '<span class="text-[9px]">🎯</span>' : ''}
-                    </button>
-                `;
-            }).join('');
-
-            els.wheelSlicesChips.querySelectorAll('[data-wheel-chip]').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const idx = Number(btn.getAttribute('data-wheel-chip'));
-                    if (!state.caro.cheatUnlocked) {
-                        return;
-                    }
-                    if (state.forcedWheelIdx === idx) {
-                        state.forcedWheelIdx = null;
-                        els.wheelCheatStatus.textContent = '⚡ Chế độ gian lận BẬT: Bấm vào tên ô bất kỳ để ép kết quả!';
-                    } else {
-                        state.forcedWheelIdx = idx;
-                        const chosenName = state.wheelOptions[idx] || `Ô #${idx + 1}`;
-                        els.wheelCheatStatus.textContent = `🎯 Đã khóa kết quả ép ra: "${chosenName}" ở lượt quay tiếp theo!`;
-                        showToast(`🎯 Đã chọn ép kết quả: ${chosenName}`, "success");
-                    }
-                    renderWheelSliceChips();
-                });
-            });
-        }
-
-        function drawLuckyWheel(angleRad = 0) {
-            const canvas = els.luckyWheelCanvas;
-            if (!canvas) return;
-            const ctx = canvas.getContext('2d');
-            const w = canvas.width;
-            const h = canvas.height;
-            const cx = w / 2;
-            const cy = h / 2;
-            const radius = Math.min(cx, cy) - 6;
-            const items = state.wheelOptions.length >= 2 ? state.wheelOptions : ['Ô 1', 'Ô 2'];
-            const count = items.length;
-            const arc = (Math.PI * 2) / count;
-
-            ctx.clearRect(0, 0, w, h);
-
-            for (let i = 0; i < count; i++) {
-                const startAngle = angleRad + i * arc;
-                const endAngle = startAngle + arc;
-                ctx.beginPath();
-                ctx.moveTo(cx, cy);
-                ctx.arc(cx, cy, radius, startAngle, endAngle);
-                ctx.closePath();
-                ctx.fillStyle = WHEEL_PALETTE[i % WHEEL_PALETTE.length];
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = '#18181b';
-                ctx.stroke();
-
-                ctx.save();
-                ctx.translate(cx, cy);
-                ctx.rotate(startAngle + arc / 2);
-                ctx.textAlign = 'right';
-                ctx.fillStyle = '#ffffff';
-                ctx.shadowColor = 'rgba(0,0,0,0.85)';
-                ctx.shadowBlur = 4;
-                const fontSize = count > 12 ? 10 : (count > 8 ? 11 : 12.5);
-                ctx.font = `bold ${fontSize}px Inter, sans-serif`;
-                const rawText = items[i] || '';
-                const maxChars = count > 10 ? 11 : 14;
-                const displayText = rawText.length > maxChars ? rawText.slice(0, maxChars - 1) + '…' : rawText;
-                ctx.fillText(displayText, radius - 14, 4);
-                ctx.restore();
-            }
-
-            // Center hub
-            ctx.beginPath();
-            ctx.arc(cx, cy, 20, 0, Math.PI * 2);
-            ctx.fillStyle = '#18181b';
-            ctx.fill();
-            ctx.lineWidth = 3;
-            ctx.strokeStyle = '#fbbf24';
-            ctx.stroke();
-
-            ctx.fillStyle = '#fbbf24';
-            ctx.font = 'bold 10px Inter, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('QUAY', cx, cy + 3.5);
-        }
-
-        function animateLuckyWheelToResult(wheelData) {
-            const optionsList = Array.isArray(wheelData.options) && wheelData.options.length >= 2
-                ? wheelData.options
-                : state.wheelOptions;
-            const count = optionsList.length;
-            const targetIdx = Math.min(count - 1, Math.max(0, Number(wheelData.targetIndex || 0)));
-            const arc = (Math.PI * 2) / count;
-            const targetCenterAngle = -Math.PI / 2 - (targetIdx * arc + arc / 2);
-            const normalizedTarget = ((targetCenterAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-            const currentNorm = ((state.wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-            let delta = normalizedTarget - currentNorm;
-            if (delta < 0) delta += Math.PI * 2;
-
-            const totalRotation = Math.PI * 2 * 6 + delta;
-            const startAngle = state.wheelAngle;
-            const duration = 3600;
-            const startTime = performance.now();
-
-            els.spinWheelBtn.disabled = true;
-            els.wheelResultBox.innerHTML = `<span class="text-amber-300 font-semibold animate-pulse">🎡 ${escapeHtml(wheelData.spunBy || 'Thành viên')} đang quay vòng may mắn...</span>`;
-
-            function frame(now) {
-                const elapsed = now - startTime;
-                const t = Math.min(1, elapsed / duration);
-                const easeOut = 1 - Math.pow(1 - t, 4);
-                state.wheelAngle = startAngle + totalRotation * easeOut;
-                drawLuckyWheel(state.wheelAngle);
-
-                if (t < 1) {
-                    requestAnimationFrame(frame);
-                } else {
-                    els.spinWheelBtn.disabled = false;
-                    const landedName = optionsList[targetIdx] || wheelData.resultLabel || `Ô #${targetIdx + 1}`;
-                    els.wheelResultBox.innerHTML = `
-                        <div class="text-sm font-extrabold text-amber-300">🎉 Kết quả: ${escapeHtml(landedName)}</div>
-                        <div class="text-[11px] text-zinc-400 mt-0.5">Người quay: <b>${escapeHtml(wheelData.spunBy || 'Thành viên')}</b></div>
-                    `;
-                }
-            }
-            requestAnimationFrame(frame);
-        }
-
-        els.wheelApplyOptionsBtn?.addEventListener('click', async () => {
-            const newOptions = parseWheelOptionsFromInputs();
-            state.wheelOptions = newOptions;
-            if (state.forcedWheelIdx !== null && state.forcedWheelIdx >= newOptions.length) {
-                state.forcedWheelIdx = null;
-            }
-            renderWheelSliceChips();
-            drawLuckyWheel(state.wheelAngle);
-            showToast(`Đã cập nhật vòng quay gồm ${newOptions.length} ô!`, "success");
-
-            if (state.roomId && currentUser) {
-                try {
-                    await updateDoc(getRoomDocRef(state.roomId), {
-                        'luckyWheel.options': newOptions
-                    });
-                } catch (e) {}
-            }
-        });
-
-        els.wheelFillListenersBtn?.addEventListener('click', async () => {
-            const names = state.listeners.map(u => u.nickname).filter(Boolean);
-            if (!names.length) {
-                showToast("Chưa có danh sách thành viên trong phòng!", "info");
-                return;
-            }
-            const uniqueNames = [...new Set(names)];
-            if (uniqueNames.length === 1) uniqueNames.push('Thêm 1 lượt');
-            els.wheelSlotCountInput.value = uniqueNames.length;
-            els.wheelNamesInput.value = uniqueNames.join(', ');
-            els.wheelApplyOptionsBtn.click();
-        });
-
-        els.wheelCheatToggleBtn?.addEventListener('click', () => {
-            if (state.caro.cheatUnlocked) {
-                els.wheelCheatPanel.classList.toggle('hidden');
-                els.wheelCheatClearBtn?.classList.toggle('hidden', els.wheelCheatPanel.classList.contains('hidden'));
-                renderWheelSliceChips();
-                return;
-            }
-            els.wheelSecretAuth.classList.toggle('hidden');
-            if (!els.wheelSecretAuth.classList.contains('hidden')) {
-                els.wheelSecretPassInput.focus();
-            }
-        });
-
-        els.wheelSecretCloseAuth?.addEventListener('click', () => {
-            els.wheelSecretAuth.classList.add('hidden');
-        });
-
-        els.wheelSecretUnlockBtn?.addEventListener('click', () => {
-            const pass = els.wheelSecretPassInput.value.trim();
-            if (pass === GAME_CHEAT_PASSWORD) {
-                els.wheelSecretPassInput.value = '';
-                els.wheelSecretAuth.classList.add('hidden');
-                unlockGameCheatsOnly();
-                showToast("🔓 Đã mở khóa gian lận Vòng Quay May Mắn (Ấn vào tên để ép kết quả)!", "success");
-            } else {
-                showToast("Sai mật khẩu!", "error");
-            }
-        });
-
-        els.wheelCheatHideBtn?.addEventListener('click', () => {
-            els.wheelCheatPanel.classList.add('hidden');
-            els.wheelCheatClearBtn?.classList.add('hidden');
-        });
-
-        els.wheelCheatClearBtn?.addEventListener('click', () => {
-            state.forcedWheelIdx = null;
-            els.wheelCheatStatus.textContent = '⚡ Chế độ gian lận BẬT: Bấm vào tên ô bất kỳ ở trên để ép vòng quay dừng đúng tên đó!';
-            renderWheelSliceChips();
-            showToast("Đã trả về chế độ quay ngẫu nhiên!", "info");
-        });
-
-        els.spinWheelBtn?.addEventListener('click', async () => {
-            if (!state.roomId || !currentUser) return;
-            const currentOptions = parseWheelOptionsFromInputs();
-            state.wheelOptions = currentOptions;
-
-            const hasValidForced = state.caro.cheatUnlocked
-                && state.forcedWheelIdx !== null
-                && state.forcedWheelIdx >= 0
-                && state.forcedWheelIdx < currentOptions.length;
-
-            const chosenIdx = hasValidForced
-                ? state.forcedWheelIdx
-                : Math.floor(Math.random() * currentOptions.length);
-
-            const resultLabel = currentOptions[chosenIdx] || `Ô #${chosenIdx + 1}`;
-            const payload = {
-                options: currentOptions,
-                targetIndex: chosenIdx,
-                resultLabel: resultLabel,
-                spunBy: state.nickname,
-                spunAt: Date.now()
-            };
-            state.wheelLastSpinAt = payload.spunAt;
-            animateLuckyWheelToResult(payload);
-            try {
-                await updateDoc(getRoomDocRef(state.roomId), { luckyWheel: payload });
-            } catch (e) {}
-        });
-
-        // --- CARO 15x15 ---
-        const CARO_SIZE = 15;
-
-        function checkCaroWinner(board, symbol) {
-            const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
-            for (let r = 0; r < CARO_SIZE; r++) {
-                for (let c = 0; c < CARO_SIZE; c++) {
-                    const idx = r * CARO_SIZE + c;
-                    if (board[idx] !== symbol) continue;
-                    for (const [dr, dc] of dirs) {
-                        const line = [idx];
-                        for (let step = 1; step < 5; step++) {
-                            const nr = r + dr * step;
-                            const nc = c + dc * step;
-                            if (nr < 0 || nr >= CARO_SIZE || nc < 0 || nc >= CARO_SIZE) break;
-                            const nIdx = nr * CARO_SIZE + nc;
-                            if (board[nIdx] === symbol) line.push(nIdx);
-                            else break;
-                        }
-                        if (line.length === 5) return line;
-                    }
-                }
-            }
-            return null;
-        }
-
-        function evaluateCaroCellScore(board, idx, symbol) {
-            if (board[idx] !== '') return -1;
-            const r = Math.floor(idx / CARO_SIZE);
-            const c = idx % CARO_SIZE;
-            const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
-            let totalScore = 0;
-
-            for (const [dr, dc] of dirs) {
-                let count = 1;
-                let openEnds = 0;
-
-                let step = 1;
-                while (step < 5) {
-                    const nr = r + dr * step, nc = c + dc * step;
-                    if (nr < 0 || nr >= CARO_SIZE || nc < 0 || nc >= CARO_SIZE) break;
-                    const val = board[nr * CARO_SIZE + nc];
-                    if (val === symbol) count++;
-                    else { if (val === '') openEnds++; break; }
-                    step++;
-                }
-
-                step = 1;
-                while (step < 5) {
-                    const nr = r - dr * step, nc = c - dc * step;
-                    if (nr < 0 || nr >= CARO_SIZE || nc < 0 || nc >= CARO_SIZE) break;
-                    const val = board[nr * CARO_SIZE + nc];
-                    if (val === symbol) count++;
-                    else { if (val === '') openEnds++; break; }
-                    step++;
-                }
-
-                if (count >= 5) totalScore += 100000;
-                else if (count === 4 && openEnds === 2) totalScore += 15000;
-                else if (count === 4 && openEnds === 1) totalScore += 4000;
-                else if (count === 3 && openEnds === 2) totalScore += 2500;
-                else if (count === 3 && openEnds === 1) totalScore += 300;
-                else if (count === 2 && openEnds === 2) totalScore += 120;
-                else totalScore += count * 10;
-            }
-            return totalScore;
-        }
-
-        function findBestCaroMove(board, mySymbol) {
-            const oppSymbol = mySymbol === 'X' ? 'O' : 'X';
-            let bestIdx = -1;
-            let bestVal = -1;
-
-            for (let i = 0; i < 225; i++) {
-                if (board[i] !== '') continue;
-                const attack = evaluateCaroCellScore(board, i, mySymbol);
-                const defend = evaluateCaroCellScore(board, i, oppSymbol);
-                const centerDist = Math.abs(Math.floor(i / 15) - 7) + Math.abs((i % 15) - 7);
-                const score = Math.max(attack * 1.15, defend) + (14 - centerDist);
-                if (score > bestVal) {
-                    bestVal = score;
-                    bestIdx = i;
-                }
-            }
-            return bestIdx;
-        }
-
-        function detectCaroThreats(board, mySymbol) {
-            const oppSymbol = mySymbol === 'X' ? 'O' : 'X';
-            const dangerCells = [];
-            const doubleThreatCells = [];
-
-            for (let i = 0; i < 225; i++) {
-                if (board[i] !== '') continue;
-                const oppScore = evaluateCaroCellScore(board, i, oppSymbol);
-                if (oppScore >= 2400) dangerCells.push(i);
-
-                const myScore = evaluateCaroCellScore(board, i, mySymbol);
-                if (myScore >= 2400) doubleThreatCells.push(i);
-            }
-            return { dangerCells, doubleThreatCells };
-        }
-
-        function getMyCaroSymbol() {
-            if (state.caro.playerX?.uid === userId) return 'X';
-            if (state.caro.playerO?.uid === userId) return 'O';
-            return null;
-        }
-
-        function triggerFakeLagMask() {
-            if (!els.caroFakelagOverlay) return;
+        // --- CARO 15x15 + MENU BÍ MẬT 2303 ---
+        function triggerFakeLagOverlay() {
             els.caroFakelagOverlay.classList.remove('hidden');
             setTimeout(() => {
                 els.caroFakelagOverlay.classList.add('hidden');
-            }, 680);
+            }, 1150);
         }
 
         function syncCaroFromRoom(caroData) {
@@ -4796,26 +4333,19 @@
 
             if (caroData.fakeLagAt && caroData.fakeLagAt !== state.lastFakeLagAt) {
                 state.lastFakeLagAt = caroData.fakeLagAt;
-                triggerFakeLagMask();
+                triggerFakeLagOverlay();
             }
-
-            if (state.caro.cheatUnlocked) {
-                const mySym = getMyCaroSymbol() || state.caro.turn;
-                const threats = detectCaroThreats(state.caro.board, mySym);
-                state.caro.dangerCells = threats.dangerCells;
-                state.caro.doubleThreatCells = threats.doubleThreatCells;
-                if (threats.dangerCells.length > 0 && !state.caro.winner) {
-                    els.caroCheatHint.textContent = `🚨 CẢNH BÁO: Đối phương sắp thắng! Hãy chặn ngay ô nhấp nháy ĐỎ!`;
-                }
-            }
-
             renderCaroBoard();
         }
 
         async function pushCaroState(withFakeLag = false) {
             if (!state.roomId || !currentUser) return;
             const lagTs = withFakeLag ? Date.now() : (state.caro.fakeLagAt || 0);
-            state.caro.fakeLagAt = lagTs;
+            if (withFakeLag) {
+                state.caro.fakeLagAt = lagTs;
+                state.lastFakeLagAt = lagTs;
+                triggerFakeLagOverlay();
+            }
             try {
                 await updateDoc(getRoomDocRef(state.roomId), {
                     caroGame: {
@@ -4826,60 +4356,149 @@
                         winner: state.caro.winner,
                         winLine: state.caro.winLine,
                         lastMove: state.caro.lastMove,
-                        freezeSymbol: state.caro.freezeSymbol,
+                        freezeSymbol: state.caro.freezeSymbol || null,
                         fakeLagAt: lagTs,
                         updatedAt: Date.now()
                     }
                 });
-            } catch (e) {}
+            } catch (err) {}
+        }
+
+        function checkCaroWinner(board, idx, symbol) {
+            const size = 15;
+            const r = Math.floor(idx / size);
+            const c = idx % size;
+            const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+
+            for (const [dr, dc] of dirs) {
+                const line = [idx];
+                let step = 1;
+                while (r + dr * step >= 0 && r + dr * step < size && c + dc * step >= 0 && c + dc * step < size) {
+                    const ni = (r + dr * step) * size + (c + dc * step);
+                    if (board[ni] === symbol) { line.push(ni); step++; } else break;
+                }
+                step = 1;
+                while (r - dr * step >= 0 && r - dr * step < size && c - dc * step >= 0 && c - dc * step < size) {
+                    const ni = (r - dr * step) * size + (c - dc * step);
+                    if (board[ni] === symbol) { line.push(ni); step++; } else break;
+                }
+                if (line.length >= 5) return line;
+            }
+            return null;
+        }
+
+        function getMyCaroSymbol() {
+            if (state.caro.playerX?.uid === userId) return 'X';
+            if (state.caro.playerO?.uid === userId) return 'O';
+            return null;
+        }
+
+        function getThreatScoreAtCell(board, idx, symbol) {
+            if (board[idx] !== '') return 0;
+            const size = 15;
+            const r = Math.floor(idx / size);
+            const c = idx % size;
+            const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+            let maxScore = 0;
+
+            for (const [dr, dc] of dirs) {
+                let count = 1;
+                let openEnds = 0;
+                let s = 1;
+                while (r + dr * s >= 0 && r + dr * s < size && c + dc * s >= 0 && c + dc * s < size) {
+                    const v = board[(r + dr * s) * size + (c + dc * s)];
+                    if (v === symbol) { count++; s++; }
+                    else { if (v === '') openEnds++; break; }
+                }
+                s = 1;
+                while (r - dr * s >= 0 && r - dr * s < size && c - dc * s >= 0 && c - dc * s < size) {
+                    const v = board[(r - dr * s) * size + (c - dc * s)];
+                    if (v === symbol) { count++; s++; }
+                    else { if (v === '') openEnds++; break; }
+                }
+                if (count >= 5) maxScore = Math.max(maxScore, 10000);
+                else if (count === 4 && openEnds >= 1) maxScore = Math.max(maxScore, 5000);
+                else if (count === 3 && openEnds === 2) maxScore = Math.max(maxScore, 2500);
+                else if (count === 3 && openEnds === 1) maxScore = Math.max(maxScore, 800);
+                else if (count === 2 && openEnds === 2) maxScore = Math.max(maxScore, 400);
+            }
+            return maxScore;
+        }
+
+        function scanDangerousCellsForCheat() {
+            const mySym = getMyCaroSymbol() || 'X';
+            const oppSym = mySym === 'X' ? 'O' : 'X';
+            const dangers = [];
+            const doubleThreats = [];
+
+            for (let i = 0; i < 225; i++) {
+                if (state.caro.board[i] !== '') continue;
+                const oppScore = getThreatScoreAtCell(state.caro.board, i, oppSym);
+                if (oppScore >= 2500) dangers.push({ idx: i, score: oppScore });
+
+                const myScore = getThreatScoreAtCell(state.caro.board, i, mySym);
+                if (myScore >= 2500) doubleThreats.push({ idx: i, score: myScore });
+            }
+            dangers.sort((a, b) => b.score - a.score);
+            doubleThreats.sort((a, b) => b.score - a.score);
+
+            state.caro.dangerCells = dangers.slice(0, 4).map(d => d.idx);
+            state.caro.doubleThreatCells = doubleThreats.slice(0, 3).map(d => d.idx);
         }
 
         function renderCaroBoard() {
             if (!els.caroBoard) return;
-            const { board, turn, playerX, playerO, winner, winLine, lastMove, freezeSymbol, selectedOppIdx, dangerCells, doubleThreatCells } = state.caro;
+            const { board, turn, playerX, playerO, winner, winLine, lastMove, cheatUnlocked, selectedOppIdx, freezeSymbol } = state.caro;
+
+            if (cheatUnlocked && !winner) {
+                scanDangerousCellsForCheat();
+            } else {
+                state.caro.dangerCells = [];
+                state.caro.doubleThreatCells = [];
+            }
 
             els.caroPlayerXName.textContent = playerX ? playerX.nickname : 'Trống (Bấm chọn)';
             els.caroPlayerOName.textContent = playerO ? playerO.nickname : 'Trống (Bấm chọn)';
 
             if (winner) {
-                const winName = winner === 'X' ? (playerX?.nickname || 'X') : (playerO?.nickname || 'O');
-                els.caroTurnBadge.textContent = `🏆 ${winName} (${winner}) THẮNG!`;
+                const winName = winner === 'X' ? (playerX?.nickname || 'Quân X') : (playerO?.nickname || 'Quân O');
+                els.caroTurnBadge.textContent = `🏆 ${winName} (${winner}) thắng!`;
                 els.caroTurnBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold';
+            } else if (freezeSymbol) {
+                els.caroTurnBadge.textContent = `❄️ Đóng băng lượt ${freezeSymbol}`;
+                els.caroTurnBadge.className = 'px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40 text-[10px] font-bold';
             } else {
-                const freezeTag = freezeSymbol ? ` • ❄️ ${freezeSymbol} bị đóng băng` : '';
-                els.caroTurnBadge.textContent = `Lượt: ${turn}${freezeTag}`;
+                els.caroTurnBadge.textContent = `Lượt: ${turn}`;
                 els.caroTurnBadge.className = turn === 'X'
-                    ? 'px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-semibold'
-                    : 'px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[10px] font-semibold';
+                    ? 'px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 text-[10px] font-bold'
+                    : 'px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold';
             }
 
             els.caroBoard.innerHTML = board.map((cell, idx) => {
                 const isWin = winLine.includes(idx);
                 const isLast = idx === lastMove;
-                const isSelectedOpp = idx === selectedOppIdx;
-                const isDanger = state.caro.cheatUnlocked && dangerCells.includes(idx);
-                const isDoubleThreat = state.caro.cheatUnlocked && doubleThreatCells.includes(idx);
+                const isSelectedOpp = cheatUnlocked && idx === selectedOppIdx;
+                const isDanger = cheatUnlocked && state.caro.dangerCells.includes(idx);
+                const isDoubleThreat = cheatUnlocked && state.caro.doubleThreatCells.includes(idx);
 
                 let bgClass = 'bg-zinc-900/70 hover:bg-zinc-800/90';
-                if (isWin) bgClass = 'bg-amber-500/35 ring-1 ring-amber-400';
-                else if (isSelectedOpp) bgClass = 'bg-amber-500/40 ring-2 ring-amber-300 animate-pulse';
-                else if (isDanger) bgClass = 'bg-rose-600/40 ring-1 ring-rose-400 animate-pulse';
-                else if (isDoubleThreat) bgClass = 'bg-emerald-500/30 ring-1 ring-emerald-400';
+                if (isWin) bgClass = 'bg-emerald-500/35 ring-1 ring-emerald-400';
+                else if (isSelectedOpp) bgClass = 'bg-amber-500/35 ring-1 ring-amber-400';
+                else if (isDanger) bgClass = 'bg-rose-600/35 ring-1 ring-rose-400 animate-pulse';
+                else if (isDoubleThreat) bgClass = 'bg-emerald-600/30 ring-1 ring-emerald-400';
                 else if (isLast) bgClass = 'bg-purple-500/25';
 
-                const textClass = cell === 'X'
-                    ? 'text-rose-400 font-black'
+                const textHtml = cell === 'X'
+                    ? '<span class="text-rose-400 font-extrabold text-xs sm:text-sm leading-none">X</span>'
                     : cell === 'O'
-                        ? 'text-cyan-400 font-black'
-                        : '';
+                        ? '<span class="text-cyan-400 font-extrabold text-xs sm:text-sm leading-none">O</span>'
+                        : isDanger
+                            ? '<span class="text-rose-300 text-[9px] font-bold leading-none">!</span>'
+                            : isDoubleThreat
+                                ? '<span class="text-emerald-300 text-[9px] font-bold leading-none">★</span>'
+                                : '';
 
-                return `
-                    <button type="button" data-caro-idx="${idx}"
-                        class="border-[0.5px] border-zinc-800/80 flex items-center justify-center text-[11px] sm:text-xs leading-none transition ${bgClass} ${textClass}"
-                        style="aspect-ratio: 1 / 1;">
-                        ${cell}
-                    </button>
-                `;
+                return `<button type="button" data-caro-idx="${idx}" class="border border-zinc-800/80 flex items-center justify-center transition ${bgClass}" style="aspect-ratio: 1 / 1;">${textHtml}</button>`;
             }).join('');
 
             els.caroBoard.querySelectorAll('[data-caro-idx]').forEach(btn => {
@@ -4889,55 +4508,50 @@
 
         async function handleCaroCellClick(idx) {
             if (!state.roomId || !currentUser) return;
+            const mySym = getMyCaroSymbol();
+            const oppSym = mySym === 'X' ? 'O' : 'X';
 
-            if (state.caro.cheatUnlocked && state.caro.cheatMode) {
-                const mySym = getMyCaroSymbol() || state.caro.turn;
-                const oppSym = mySym === 'X' ? 'O' : 'X';
-
-                if (state.caro.cheatMode === 'move_opp') {
-                    if (state.caro.selectedOppIdx === -1) {
-                        if (state.caro.board[idx] === oppSym) {
-                            state.caro.selectedOppIdx = idx;
-                            els.caroCheatHint.textContent = `Đã chọn quân ${oppSym} ở ô #${idx + 1}. Hãy bấm vào 1 ô trống để dời đi!`;
-                            renderCaroBoard();
-                        } else {
-                            showToast(`Hãy bấm vào quân ${oppSym} của đối phương trước!`, "info");
-                        }
-                        return;
-                    } else {
-                        if (state.caro.board[idx] === '') {
-                            state.caro.board[idx] = oppSym;
-                            state.caro.board[state.caro.selectedOppIdx] = '';
-                            state.caro.selectedOppIdx = -1;
-                            state.caro.cheatMode = null;
-                            els.caroCheatHint.textContent = "Đã dời quân & tạo hiệu ứng đồng bộ che dấu vết!";
-                            triggerFakeLagMask();
-                            renderCaroBoard();
-                            await pushCaroState(true);
-                            showToast("🔀 Đã dời quân địch sang chỗ khác!", "success");
-                        } else {
-                            showToast("Hãy chọn một ô trống để đặt quân địch vào!", "info");
-                        }
-                        return;
+            if (state.caro.cheatUnlocked && state.caro.cheatMode === 'swap' && mySym) {
+                if (state.caro.board[idx] === oppSym) {
+                    state.caro.board[idx] = mySym;
+                    state.caro.lastMove = idx;
+                    state.caro.cheatMode = null;
+                    els.caroCheatHint.textContent = "Đã tráo đổi thành quân của bạn và tạo nhiễu xóa dấu vết!";
+                    const winLine = checkCaroWinner(state.caro.board, idx, mySym);
+                    if (winLine) {
+                        state.caro.winner = mySym;
+                        state.caro.winLine = winLine;
                     }
+                    renderCaroBoard();
+                    await pushCaroState(true);
+                    return;
+                } else {
+                    showToast(`Hãy bấm vào một quân ${oppSym} của đối phương để biến thành ${mySym}!`, "info");
+                    return;
                 }
+            }
 
-                if (state.caro.cheatMode === 'swap_to_mine') {
+            if (state.caro.cheatUnlocked && state.caro.cheatMode === 'move_opp' && mySym) {
+                if (state.caro.selectedOppIdx === -1) {
                     if (state.caro.board[idx] === oppSym) {
-                        state.caro.board[idx] = mySym;
-                        state.caro.lastMove = idx;
+                        state.caro.selectedOppIdx = idx;
+                        els.caroCheatHint.textContent = `Đã chọn quân ${oppSym}. Giờ hãy bấm vào một ô trống bất kỳ để dời nó đi!`;
+                        renderCaroBoard();
+                    } else {
+                        showToast(`Hãy chọn một quân ${oppSym} trên bàn cờ trước!`, "info");
+                    }
+                    return;
+                } else {
+                    if (state.caro.board[idx] === '') {
+                        state.caro.board[state.caro.selectedOppIdx] = '';
+                        state.caro.board[idx] = oppSym;
+                        state.caro.selectedOppIdx = -1;
                         state.caro.cheatMode = null;
-                        const winLine = checkCaroWinner(state.caro.board, mySym);
-                        if (winLine) {
-                            state.caro.winner = mySym;
-                            state.caro.winLine = winLine;
-                        }
-                        triggerFakeLagMask();
+                        els.caroCheatHint.textContent = "Đã dời quân đối phương và tạo đồng bộ giả xóa dấu vết!";
                         renderCaroBoard();
                         await pushCaroState(true);
-                        showToast(`🔄 Đã biến quân ${oppSym} thành quân ${mySym} của bạn!`, "success");
                     } else {
-                        showToast(`Hãy bấm vào quân ${oppSym} của đối phương để biến đổi!`, "info");
+                        showToast("Ô này đã có quân, hãy chọn ô trống!", "error");
                     }
                     return;
                 }
@@ -4949,42 +4563,38 @@
             }
             if (state.caro.board[idx] !== '') return;
 
-            let mySym = getMyCaroSymbol();
-            if (!mySym) {
+            let activeSym = mySym;
+            if (!activeSym) {
                 if (!state.caro.playerX) {
                     state.caro.playerX = { uid: userId, nickname: state.nickname };
-                    mySym = 'X';
+                    activeSym = 'X';
                 } else if (!state.caro.playerO) {
                     state.caro.playerO = { uid: userId, nickname: state.nickname };
-                    mySym = 'O';
+                    activeSym = 'O';
                 } else {
-                    showToast("Phòng Caro đã đủ 2 người chơi X và O!", "info");
+                    showToast("Bàn cờ đã đủ 2 người chơi!", "info");
                     return;
                 }
             }
 
-            if (state.caro.turn !== mySym) {
+            if (state.caro.freezeSymbol === activeSym) {
+                showToast(`Mạng đang tạm nghẽn lượt ${activeSym}, chờ chút nhé!`, "info");
+                return;
+            }
+
+            if (state.caro.turn !== activeSym) {
                 showToast(`Đang là lượt của quân ${state.caro.turn}!`, "info");
                 return;
             }
 
-            state.caro.board[idx] = mySym;
+            state.caro.board[idx] = activeSym;
             state.caro.lastMove = idx;
-
-            const winLine = checkCaroWinner(state.caro.board, mySym);
+            const winLine = checkCaroWinner(state.caro.board, idx, activeSym);
             if (winLine) {
-                state.caro.winner = mySym;
+                state.caro.winner = activeSym;
                 state.caro.winLine = winLine;
-                showToast(`🎉 Chúc mừng ${state.nickname} (${mySym}) đã thắng Cờ Caro!`, "success");
             } else {
-                const nextSym = mySym === 'X' ? 'O' : 'X';
-                if (state.caro.freezeSymbol === nextSym) {
-                    state.caro.freezeSymbol = null;
-                    state.caro.turn = mySym;
-                    showToast(`❄️ Quân ${nextSym} bị đóng băng mất lượt! Tiếp tục lượt của bạn!`, "info");
-                } else {
-                    state.caro.turn = nextSym;
-                }
+                state.caro.turn = activeSym === 'X' ? 'O' : 'X';
             }
 
             renderCaroBoard();
@@ -4994,17 +4604,17 @@
         els.caroJoinXBtn.addEventListener('click', async () => {
             if (!state.roomId || !currentUser) return;
             state.caro.playerX = { uid: userId, nickname: state.nickname };
-            if (state.caro.playerO?.uid === userId) state.caro.playerO = null;
             renderCaroBoard();
-            await pushCaroState();
+            await pushCaroState(false);
+            showToast("Bạn đã chọn cầm quân X!", "success");
         });
 
         els.caroJoinOBtn.addEventListener('click', async () => {
             if (!state.roomId || !currentUser) return;
             state.caro.playerO = { uid: userId, nickname: state.nickname };
-            if (state.caro.playerX?.uid === userId) state.caro.playerX = null;
             renderCaroBoard();
-            await pushCaroState();
+            await pushCaroState(false);
+            showToast("Bạn đã chọn cầm quân O!", "success");
         });
 
         els.caroResetBtn.addEventListener('click', async () => {
@@ -5015,24 +4625,16 @@
             state.caro.winLine = [];
             state.caro.lastMove = -1;
             state.caro.freezeSymbol = null;
-            state.caro.cheatMode = null;
             state.caro.selectedOppIdx = -1;
-            state.caro.dangerCells = [];
-            state.caro.doubleThreatCells = [];
+            state.caro.cheatMode = null;
             renderCaroBoard();
-            await pushCaroState();
-            showToast("Đã bắt đầu ván Cờ Caro mới!", "info");
+            await pushCaroState(false);
+            showToast("Đã làm mới bàn cờ Caro!", "info");
         });
 
-        // Secret Game Cheat Password Trigger
         els.caroSecretTrigger.addEventListener('click', () => {
             if (state.caro.cheatUnlocked) {
-                if (state.activeGameTab === 'caro') els.caroCheatBar.classList.toggle('hidden');
-                else if (state.activeGameTab === 'chess') els.chessCheatBar.classList.toggle('hidden');
-                else if (state.activeGameTab === 'wheel') {
-                    els.wheelCheatPanel.classList.toggle('hidden');
-                    els.wheelCheatClearBtn?.classList.toggle('hidden', els.wheelCheatPanel.classList.contains('hidden'));
-                }
+                els.caroCheatBar.classList.toggle('hidden');
                 return;
             }
             els.caroSecretAuth.classList.toggle('hidden');
@@ -5046,12 +4648,11 @@
         });
 
         els.caroSecretUnlockBtn.addEventListener('click', () => {
-            const pass = els.caroSecretPassInput.value.trim();
-            if (pass === GAME_CHEAT_PASSWORD) {
+            if (els.caroSecretPassInput.value.trim() === GAME_CHEAT_PASSWORD) {
                 els.caroSecretPassInput.value = '';
                 els.caroSecretAuth.classList.add('hidden');
                 unlockGameCheatsOnly();
-                showToast("🔓 Đã mở khóa gian lận Cờ Caro, Cờ Vua & Vòng Quay!", "success");
+                showToast("⚡ Đã mở khóa Menu Gian Lận Trò Chơi (Caro, Cờ Vua & Vòng Quay)!", "success");
             } else {
                 showToast("Sai mật khẩu!", "error");
             }
@@ -5064,100 +4665,343 @@
             renderCaroBoard();
         });
 
-        els.cheatFreezeBtn?.addEventListener('click', async () => {
-            const mySym = getMyCaroSymbol() || state.caro.turn;
+        els.cheatFreezeBtn.addEventListener('click', async () => {
+            const mySym = getMyCaroSymbol();
+            if (!mySym) { showToast("Hãy chọn quân X hoặc O trước!", "info"); return; }
             const oppSym = mySym === 'X' ? 'O' : 'X';
-            state.caro.freezeSymbol = oppSym;
-            els.caroCheatHint.textContent = `❄️ Đã đặt bẫy đóng băng: Sau nước đi của bạn, quân ${oppSym} sẽ mất lượt!`;
-            renderCaroBoard();
-            await pushCaroState();
-            showToast(`❄️ Quân ${oppSym} sẽ bị đóng băng ở lượt kế tiếp!`, "success");
-        });
-
-        els.cheatDoubleThreatBtn?.addEventListener('click', () => {
-            const mySym = getMyCaroSymbol() || state.caro.turn;
-            const threats = detectCaroThreats(state.caro.board, mySym);
-            state.caro.doubleThreatCells = threats.doubleThreatCells;
-            if (threats.doubleThreatCells.length > 0) {
-                els.caroCheatHint.textContent = `⚔️ Tìm thấy ${threats.doubleThreatCells.length} ô tạo thế tấn công nguy hiểm (highlight XANH LÁ)!`;
+            if (state.caro.freezeSymbol === oppSym) {
+                state.caro.freezeSymbol = null;
+                els.caroCheatHint.textContent = "Đã gỡ đóng băng lượt đối phương!";
             } else {
-                const best = findBestCaroMove(state.caro.board, mySym);
-                if (best !== -1) state.caro.doubleThreatCells = [best];
-                els.caroCheatHint.textContent = `⚔️ Đã highlight ô tấn công tối ưu nhất trên bàn cờ!`;
+                state.caro.freezeSymbol = oppSym;
+                state.caro.turn = mySym;
+                els.caroCheatHint.textContent = `❄️ Đã đóng băng lượt ${oppSym} — bạn có thể đánh liên tiếp!`;
             }
             renderCaroBoard();
+            await pushCaroState(false);
         });
 
-        els.cheatDangerBtn?.addEventListener('click', () => {
-            const mySym = getMyCaroSymbol() || state.caro.turn;
-            const threats = detectCaroThreats(state.caro.board, mySym);
-            state.caro.dangerCells = threats.dangerCells;
-            if (threats.dangerCells.length > 0) {
-                els.caroCheatHint.textContent = `🚨 Phát hiện ${threats.dangerCells.length} ô đối phương sắp tạo hàng 4-5 (nhấp nháy ĐỎ)!`;
-                showToast(`🚨 Cảnh báo: Có ${threats.dangerCells.length} điểm nguy hiểm cần chặn!`, "error");
-            } else {
-                els.caroCheatHint.textContent = `✅ Bàn cờ an toàn: Đối phương chưa có chuỗi 3-4 nguy hiểm!`;
-                showToast("Bàn cờ đang an toàn!", "info");
-            }
+        els.cheatDoubleThreatBtn.addEventListener('click', () => {
+            scanDangerousCellsForCheat();
             renderCaroBoard();
+            if (state.caro.doubleThreatCells.length > 0) {
+                els.caroCheatHint.textContent = `⚔️ Đã tô xanh lá ${state.caro.doubleThreatCells.length} ô tạo thế 3-4 nước đôi hiểm hóc (dấu ★)!`;
+                showToast("⚔️ Đã tìm thấy ô đánh tạo nước đôi!", "success");
+            } else {
+                els.caroCheatHint.textContent = "Chưa có thế nước đôi rõ rệt, hãy đánh vào trung tâm bàn cờ!";
+            }
+        });
+
+        els.cheatDangerBtn.addEventListener('click', () => {
+            scanDangerousCellsForCheat();
+            renderCaroBoard();
+            if (state.caro.dangerCells.length > 0) {
+                els.caroCheatHint.textContent = `🚨 CẢNH BÁO: Đã tô đỏ ${state.caro.dangerCells.length} ô đối phương sắp tạo hàng 4-5 (dấu !)!`;
+                showToast(`🚨 Cảnh báo: Có ${state.caro.dangerCells.length} điểm nguy hiểm cần chặn ngay!`, "error");
+            } else {
+                els.caroCheatHint.textContent = "✅ Bàn cờ đang an toàn, đối phương chưa có nước nguy hiểm!";
+                showToast("✅ Chưa phát hiện nước nguy hiểm từ đối phương.", "info");
+            }
         });
 
         els.cheatMoveOppBtn.addEventListener('click', () => {
+            if (!getMyCaroSymbol()) { showToast("Hãy chọn quân X hoặc O trước!", "info"); return; }
             state.caro.cheatMode = 'move_opp';
             state.caro.selectedOppIdx = -1;
-            els.caroCheatHint.textContent = "Bước 1: Bấm vào 1 quân của đối phương cần dời đi...";
-            renderCaroBoard();
+            els.caroCheatHint.textContent = "Chế độ Dời Quân: Bấm vào 1 quân của đối phương, rồi bấm vào 1 ô trống để dời (tự động lag giả xóa dấu vết)!";
         });
 
         els.cheatSwapBtn.addEventListener('click', () => {
-            state.caro.cheatMode = 'swap_to_mine';
+            if (!getMyCaroSymbol()) { showToast("Hãy chọn quân X hoặc O trước!", "info"); return; }
+            state.caro.cheatMode = 'swap';
             state.caro.selectedOppIdx = -1;
-            els.caroCheatHint.textContent = "Bấm vào 1 quân của đối phương để biến thành quân của bạn!";
-            renderCaroBoard();
+            els.caroCheatHint.textContent = "Chế độ Đổi Quân: Bấm trực tiếp vào 1 quân của đối phương để biến thành quân mình!";
         });
 
         els.cheatAiBtn.addEventListener('click', async () => {
+            const mySym = getMyCaroSymbol();
+            if (!mySym) { showToast("Hãy chọn quân X hoặc O trước!", "info"); return; }
             if (state.caro.winner) return;
-            const mySym = getMyCaroSymbol() || state.caro.turn;
-            const bestIdx = findBestCaroMove(state.caro.board, mySym);
-            if (bestIdx === -1) return;
 
-            if (!getMyCaroSymbol()) {
-                if (!state.caro.playerX) state.caro.playerX = { uid: userId, nickname: state.nickname };
-                else if (!state.caro.playerO) state.caro.playerO = { uid: userId, nickname: state.nickname };
+            const oppSym = mySym === 'X' ? 'O' : 'X';
+            let bestIdx = -1;
+            let bestScore = -1;
+
+            for (let i = 0; i < 225; i++) {
+                if (state.caro.board[i] !== '') continue;
+                const myScore = getThreatScoreAtCell(state.caro.board, i, mySym);
+                const oppScore = getThreatScoreAtCell(state.caro.board, i, oppSym);
+                const r = Math.floor(i / 15), c = i % 15;
+                const centerBonus = 14 - (Math.abs(7 - r) + Math.abs(7 - c));
+                const totalScore = Math.max(myScore * 1.15, oppScore) + centerBonus;
+                if (totalScore > bestScore) {
+                    bestScore = totalScore;
+                    bestIdx = i;
+                }
             }
 
-            state.caro.board[bestIdx] = mySym;
-            state.caro.lastMove = bestIdx;
-            const winLine = checkCaroWinner(state.caro.board, mySym);
-            if (winLine) {
-                state.caro.winner = mySym;
-                state.caro.winLine = winLine;
-                showToast(`🎯 Nước đi quyết định giúp ${state.nickname} chiến thắng!`, "success");
+            if (bestIdx !== -1) {
+                state.caro.turn = mySym;
+                await handleCaroCellClick(bestIdx);
+            }
+        });
+
+        // --- GAME 3: VÒNG QUAY MAY MẮN TÙY CHỈNH TÊN & SỐ Ô + GIAN LẬN ẤN TÊN ---
+        function parseWheelNamesFromInputs() {
+            const count = Math.min(16, Math.max(2, Number(els.wheelSliceCount.value) || 6));
+            els.wheelSliceCount.value = count;
+            const rawNames = els.wheelNamesInput.value
+                .split(/[\n,;|]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const items = [];
+            for (let i = 0; i < count; i++) {
+                if (rawNames[i]) {
+                    items.push(rawNames[i]);
+                } else {
+                    items.push(`Ô #${i + 1}`);
+                }
+            }
+            return items;
+        }
+
+        function drawLuckyWheel(angleRad = 0) {
+            const canvas = els.luckyWheelCanvas;
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const radius = Math.min(cx, cy) - 6;
+
+            const items = state.wheelItems.length >= 2 ? state.wheelItems : ['Ô 1', 'Ô 2'];
+            const n = items.length;
+            const sliceArc = (Math.PI * 2) / n;
+
+            ctx.clearRect(0, 0, w, h);
+
+            for (let i = 0; i < n; i++) {
+                const startAngle = angleRad + i * sliceArc - Math.PI / 2;
+                const endAngle = startAngle + sliceArc;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + sliceArc / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = n > 10 ? 'bold 10px Inter, sans-serif' : 'bold 11px Inter, sans-serif';
+                ctx.shadowColor = 'rgba(0,0,0,0.85)';
+                ctx.shadowBlur = 4;
+                const label = items[i].length > 14 ? items[i].slice(0, 13) + '…' : items[i];
+                ctx.fillText(label, radius - 12, 4);
+                ctx.restore();
+            }
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+            ctx.fillStyle = '#18181b';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#f59e0b';
+            ctx.stroke();
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('SPIN', cx, cy + 3.5);
+        }
+
+        function renderWheelCheatButtons() {
+            if (!els.wheelCheatNamesList) return;
+            els.wheelCheatNamesList.innerHTML = state.wheelItems.map((name, idx) => {
+                const isSelected = state.forcedWheelIdx === idx;
+                return `
+                    <button type="button" data-wheel-force="${idx}"
+                        class="px-2.5 py-1 rounded-lg font-semibold transition border ${isSelected
+                            ? 'bg-amber-400 text-zinc-950 border-amber-200 ring-2 ring-amber-300 shadow'
+                            : 'bg-zinc-900 hover:bg-amber-500/25 text-zinc-200 border-zinc-700'}">
+                        ${isSelected ? '🎯 ' : ''}${escapeHtml(name)}
+                    </button>
+                `;
+            }).join('');
+
+            els.wheelCheatNamesList.querySelectorAll('[data-wheel-force]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.getAttribute('data-wheel-force'));
+                    state.forcedWheelIdx = idx;
+                    renderWheelCheatButtons();
+                    els.wheelCheatStatus.innerHTML = `🎯 Đã khóa kết quả ép ra: <b class="text-amber-300">${escapeHtml(state.wheelItems[idx])}</b>! Bấm Quay để dừng đúng tên này!`;
+                    showToast(`🎯 Đã chọn ép kết quả: ${state.wheelItems[idx]}`, "success");
+                });
+            });
+        }
+
+        els.wheelFillListenersBtn?.addEventListener('click', () => {
+            const names = state.listeners.map(l => l.nickname).filter(Boolean);
+            if (!names.length) {
+                showToast("Chưa có danh sách người trong phòng!", "info");
+                return;
+            }
+            const count = Math.min(16, Math.max(2, names.length));
+            els.wheelSliceCount.value = count;
+            els.wheelNamesInput.value = names.join(', ');
+            els.wheelApplyNamesBtn.click();
+        });
+
+        els.wheelApplyNamesBtn?.addEventListener('click', async () => {
+            const newItems = parseWheelNamesFromInputs();
+            state.wheelItems = newItems;
+            if (state.forcedWheelIdx !== null && state.forcedWheelIdx >= newItems.length) {
+                state.forcedWheelIdx = null;
+            }
+            drawLuckyWheel(state.wheelAngle);
+            renderWheelCheatButtons();
+            showToast(`Đã cập nhật vòng quay ${newItems.length} ô!`, "success");
+
+            if (state.roomId && currentUser) {
+                try {
+                    await updateDoc(getRoomDocRef(state.roomId), {
+                        'luckyWheel.items': newItems
+                    });
+                } catch (e) {}
+            }
+        });
+
+        els.wheelCheatToggleBtn?.addEventListener('click', () => {
+            if (state.caro.cheatUnlocked) {
+                els.wheelCheatPanel.classList.toggle('hidden');
+                renderWheelCheatButtons();
+                return;
+            }
+            els.wheelSecretAuth.classList.toggle('hidden');
+            if (!els.wheelSecretAuth.classList.contains('hidden')) {
+                els.wheelSecretPassInput.focus();
+            }
+        });
+
+        els.wheelSecretCloseAuth?.addEventListener('click', () => {
+            els.wheelSecretAuth.classList.add('hidden');
+        });
+
+        els.wheelSecretUnlockBtn?.addEventListener('click', () => {
+            if (els.wheelSecretPassInput.value.trim() === GAME_CHEAT_PASSWORD) {
+                els.wheelSecretPassInput.value = '';
+                els.wheelSecretAuth.classList.add('hidden');
+                unlockGameCheatsOnly();
+                showToast("⚡ Đã mở khóa Menu Ép Kết Quả Vòng Quay!", "success");
             } else {
-                state.caro.turn = mySym === 'X' ? 'O' : 'X';
-                showToast("🎯 Đã đánh nước chặn/tấn công chuẩn nhất!", "success");
+                showToast("Sai mật khẩu!", "error");
             }
-            renderCaroBoard();
-            await pushCaroState();
+        });
+
+        els.wheelCheatHideBtn?.addEventListener('click', () => {
+            els.wheelCheatPanel.classList.add('hidden');
+        });
+
+        els.wheelCheatClearBtn?.addEventListener('click', () => {
+            state.forcedWheelIdx = null;
+            renderWheelCheatButtons();
+            els.wheelCheatStatus.textContent = "Chế độ hiện tại: Ngẫu nhiên (Bấm vào tên muốn ép ra ở lượt quay tới!)";
+            showToast("Đã trả về chế độ quay ngẫu nhiên!", "info");
+        });
+
+        function animateLuckyWheelToResult(wheelData) {
+            const items = Array.isArray(wheelData.items) && wheelData.items.length >= 2 ? wheelData.items : state.wheelItems;
+            const n = items.length;
+            const winnerIndex = Math.min(n - 1, Math.max(0, Number(wheelData.winnerIndex || 0)));
+            const sliceArc = (Math.PI * 2) / n;
+
+            const targetCenterAngle = -(winnerIndex + 0.5) * sliceArc;
+            const extraSpins = 6 * Math.PI * 2;
+            const startAngle = state.wheelAngle % (Math.PI * 2);
+            let delta = (targetCenterAngle - startAngle) % (Math.PI * 2);
+            if (delta < 0) delta += Math.PI * 2;
+            const finalAngle = startAngle + extraSpins + delta;
+
+            const duration = 3600;
+            const startTime = performance.now();
+            els.spinWheelBtn.disabled = true;
+            els.wheelResultBox.innerHTML = `<span class="text-amber-300 font-semibold animate-pulse">🎡 ${escapeHtml(wheelData.spunBy || 'Ai đó')} đang quay vòng may mắn...</span>`;
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const t = Math.min(1, elapsed / duration);
+                const easeOut = 1 - Math.pow(1 - t, 4);
+                state.wheelAngle = startAngle + (finalAngle - startAngle) * easeOut;
+                drawLuckyWheel(state.wheelAngle);
+
+                if (t < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    els.spinWheelBtn.disabled = false;
+                    const winName = items[winnerIndex] || wheelData.winnerName || 'Trúng thưởng';
+                    els.wheelResultBox.innerHTML = `
+                        <div class="text-sm font-extrabold text-amber-300">🎉 KẾT QUẢ: ${escapeHtml(winName)} 🎉</div>
+                        <div class="text-[11px] text-zinc-400 mt-0.5">Người quay: <b>${escapeHtml(wheelData.spunBy || 'Thành viên')}</b></div>
+                    `;
+                    spawnFloatingEmoji('🎉');
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        els.spinWheelBtn?.addEventListener('click', async () => {
+            if (!state.roomId || !currentUser) return;
+            const currentItems = parseWheelNamesFromInputs();
+            state.wheelItems = currentItems;
+            const n = currentItems.length;
+
+            let chosenIdx = Math.floor(Math.random() * n);
+            if (state.caro.cheatUnlocked && state.forcedWheelIdx !== null && state.forcedWheelIdx >= 0 && state.forcedWheelIdx < n) {
+                chosenIdx = state.forcedWheelIdx;
+            }
+
+            const payload = {
+                items: currentItems,
+                winnerIndex: chosenIdx,
+                winnerName: currentItems[chosenIdx],
+                spunBy: state.nickname,
+                spunAt: Date.now()
+            };
+
+            state.wheelLastSpinAt = payload.spunAt;
+            animateLuckyWheelToResult(payload);
+
+            try {
+                await updateDoc(getRoomDocRef(state.roomId), { luckyWheel: payload });
+            } catch (e) {}
         });
 
         // ------------------------------------------
-        // 8. ONLINE LISTENERS, CHAT & REACTIONS
+        // 8. ONLINE LISTENERS, CHAT & FLOATING REACTIONS
         // ------------------------------------------
         function renderListeners(listeners) {
             els.onlineCountBadge.textContent = `${listeners.length} trực tuyến`;
-            if (!listeners.length) {
-                els.listenersList.innerHTML = `<span class="text-xs text-zinc-500">Chưa có ai...</span>`;
-                return;
-            }
             els.listenersList.innerHTML = listeners.map(user => {
                 const isMe = user.uid === userId;
+                const isHost = user.uid === state.roomData?.hostId;
+                const initial = (user.nickname || '?').charAt(0).toUpperCase();
                 return `
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${isMe ? 'bg-purple-500/20 text-purple-200 border border-purple-500/40' : 'bg-zinc-900/90 text-zinc-300 border border-zinc-800'}">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        <span>${escapeHtml(user.nickname || 'Thành viên')}</span>
-                        ${isMe ? '<span class="text-[10px] text-purple-400">(Bạn)</span>' : ''}
+                    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-900/90 border ${isMe ? 'border-purple-500/40' : 'border-zinc-800/80'}">
+                        <div class="w-5 h-5 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-[10px] font-bold text-white shrink-0">
+                            ${escapeHtml(initial)}
+                        </div>
+                        <span class="text-xs font-medium text-zinc-200 truncate max-w-[100px]">
+                            ${escapeHtml(user.nickname)} ${isMe ? '(Bạn)' : ''}
+                        </span>
+                        ${isHost ? '<span class="px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 text-[9px] font-bold">Chủ</span>' : ''}
                     </div>
                 `;
             }).join('');
@@ -5165,21 +5009,34 @@
 
         function renderChatMessages(messages) {
             if (!messages.length) return;
+            const wasAtBottom = els.chatMessages.scrollHeight - els.chatMessages.scrollTop <= els.chatMessages.clientHeight + 60;
+
             els.chatMessages.innerHTML = messages.map(msg => {
                 if (msg.type === 'system') {
-                    return `<div class="text-center my-1"><span class="inline-block px-3 py-1 rounded-full bg-zinc-900/90 border border-zinc-800 text-[11px] text-zinc-400">${escapeHtml(msg.text)}</span></div>`;
+                    return `
+                        <div class="text-center my-1">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-[11px] text-zinc-400">
+                                ${escapeHtml(msg.text)}
+                            </span>
+                        </div>
+                    `;
                 }
                 const isMe = msg.senderId === userId;
                 return `
                     <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-                        <span class="text-[10px] text-zinc-500 mb-0.5 px-1">${escapeHtml(msg.senderName || 'Thành viên')}</span>
-                        <div class="max-w-[85%] px-3.5 py-2 rounded-2xl text-xs sm:text-sm leading-relaxed break-words ${isMe ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-br-sm' : 'bg-zinc-800/95 text-zinc-100 border border-zinc-700/60 rounded-bl-sm'}">
+                        <span class="text-[10px] text-zinc-500 mb-0.5 px-1">${escapeHtml(msg.senderName)}</span>
+                        <div class="max-w-[85%] px-3 py-1.5 rounded-2xl text-xs leading-relaxed ${
+                            isMe
+                                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-br-sm'
+                                : 'bg-zinc-900 border border-zinc-800 text-zinc-200 rounded-bl-sm'
+                        }">
                             ${escapeHtml(msg.text)}
                         </div>
                     </div>
                 `;
             }).join('');
-            els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
+
+            if (wasAtBottom) els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
         }
 
         els.chatForm.addEventListener('submit', async (e) => {
@@ -5200,64 +5057,69 @@
 
         function spawnFloatingEmoji(emoji) {
             const el = document.createElement('div');
-            el.className = 'floating-emoji select-none';
+            el.className = 'floating-emoji text-4xl sm:text-5xl select-none';
             el.textContent = emoji;
-            el.style.left = `${10 + Math.random() * 80}%`;
-            el.style.fontSize = `${44 + Math.random() * 22}px`;
+            const randomLeft = 10 + Math.random() * 80;
+            el.style.left = `${randomLeft}%`;
             els.reactionsLayer.appendChild(el);
-            setTimeout(() => el.remove(), 2650);
+            setTimeout(() => el.remove(), 2700);
         }
 
         document.querySelectorAll('.reaction-btn').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const emoji = btn.getAttribute('data-emoji');
-                if (!emoji) return;
+                if (!emoji || !state.roomId || !currentUser) return;
                 spawnFloatingEmoji(emoji);
-                if (!state.roomId || !currentUser) return;
                 try {
                     await addDoc(getReactionsColRef(state.roomId), {
                         senderId: userId,
                         emoji: emoji,
-                        createdAt: serverTimestamp()
+                        createdAt: Date.now()
                     });
                 } catch (e) {}
             });
         });
 
         // ------------------------------------------
-        // 9. SETTINGS MODAL LOGIC
+        // 9. SETTINGS MODAL HANDLERS
         // ------------------------------------------
         function openSettingsModal() {
-            els.customFirebaseInput.value = savedFbConfigRaw || '';
-            els.customYtKeyInput.value = sessionStorage.getItem('ct_yt_api_key') || '';
+            const currentFb = window.name && window.name.startsWith('CT_FB:') ? window.name.slice(6) : '';
+            const currentYt = sessionStorage.getItem('ct_yt_api_key') || '';
+            els.customFirebaseInput.value = currentFb;
+            els.customYtKeyInput.value = currentYt;
             els.settingsModal.classList.remove('hidden');
         }
+
         function closeSettingsModal() {
             els.settingsModal.classList.add('hidden');
         }
+
         els.openSettingsLobbyBtn?.addEventListener('click', openSettingsModal);
         els.openSettingsRoomBtn?.addEventListener('click', openSettingsModal);
         els.closeSettingsBtn?.addEventListener('click', closeSettingsModal);
 
         els.saveSettingsBtn?.addEventListener('click', () => {
-            const fbText = els.customFirebaseInput.value.trim();
-            const ytKey = els.customYtKeyInput.value.trim();
-            if (fbText) {
+            const fbRaw = els.customFirebaseInput.value.trim();
+            const ytRaw = els.customYtKeyInput.value.trim();
+
+            if (fbRaw) {
                 try {
-                    const parsed = JSON.parse(fbText);
+                    const parsed = JSON.parse(fbRaw);
                     if (!parsed.apiKey || !parsed.projectId) {
-                        showToast("Firebase Config thiếu apiKey hoặc projectId!", "error");
+                        showToast("Firebase JSON cần có apiKey và projectId!", "error");
                         return;
                     }
                     window.name = 'CT_FB:' + JSON.stringify(parsed);
-                } catch (err) {
-                    showToast("JSON Firebase Config không hợp lệ.", "error");
+                } catch (e) {
+                    showToast("Cấu hình Firebase JSON không hợp lệ!", "error");
                     return;
                 }
             } else {
                 window.name = '';
             }
-            if (ytKey) sessionStorage.setItem('ct_yt_api_key', ytKey);
+
+            if (ytRaw) sessionStorage.setItem('ct_yt_api_key', ytRaw);
             else sessionStorage.removeItem('ct_yt_api_key');
 
             showToast("Đã lưu cấu hình! Đang tải lại...", "success");
@@ -5271,7 +5133,9 @@
             setTimeout(() => window.location.reload(), 600);
         });
 
-        // Boot Application
+        // ------------------------------------------
+        // BOOTSTRAP APPLICATION
+        // ------------------------------------------
         applyTheme('cyberpunk');
         applyLocalVolume();
         initRealtimeVisualizer();
