@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NgheNhacNao SuperGa — Nghe nhạc đồng bộ YouTube & SoundCloud cùng bạn bè, trò chuyện và chơi mini-game trực tuyến.">
     <title>NgheNhacNao SuperGa — Nghe Nhạc Chung YouTube & SoundCloud</title>
     <!-- Preconnect for Instant YouTube & SoundCloud Loading on Mobile -->
     <link rel="preconnect" href="https://www.youtube.com">
@@ -506,9 +507,9 @@
                     <span id="auth-status-text" class="text-zinc-300 font-medium truncate">Đang kết nối máy chủ...</span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button id="retry-auth-btn" type="button" title="Thử kết nối lại máy chủ"
+                    <button id="retry-auth-btn" type="button" title="Thử kết nối lại máy chủ Cloud"
                         class="hidden px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-semibold transition">
-                        Thử lại
+                        Kết nối lại
                     </button>
                     <span id="user-id-display" class="text-zinc-500 font-mono truncate max-w-[90px]" title="ID người dùng">---</span>
                     <button id="open-settings-lobby-btn" type="button" title="Cấu hình Firebase & YouTube API"
@@ -1313,12 +1314,32 @@
 
         let currentUser = null;
         let userId = null;
-        let isLocalFallbackMode = false;
+        let isLocalFallbackMode = true;
         const localRoomStore = new Map();
         const localListenersStore = new Map();
         const localChatStore = new Map();
         const localReactionsStore = new Map();
-        const localSyncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('nghenhacnao_superga_sync') : null;
+        let localSyncChannel = null;
+        try {
+            if (typeof BroadcastChannel !== 'undefined') {
+                localSyncChannel = new BroadcastChannel('nghenhacnao_superga_sync');
+            }
+        } catch (e) {}
+
+        function readLocalBackup(key, fallback) {
+            try {
+                const raw = localStorage.getItem('superga_' + key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function writeLocalBackup(key, val) {
+            try {
+                localStorage.setItem('superga_' + key, JSON.stringify(val));
+            } catch (e) {}
+        }
 
         function getRoomDocRef(roomId) {
             return doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomId);
@@ -1338,18 +1359,40 @@
 
         // Unified Storage Helpers (Auto-switch between Cloud Firestore & Local Mode)
         function notifyLocalSubscribers(roomId) {
+            const room = localRoomStore.get(roomId) || null;
+            const listeners = localListenersStore.get(roomId) || {};
+            const chat = localChatStore.get(roomId) || [];
+            const reactions = localReactionsStore.get(roomId) || [];
+
+            if (room) writeLocalBackup(`room_${roomId}`, room);
+            writeLocalBackup(`listeners_${roomId}`, listeners);
+            writeLocalBackup(`chat_${roomId}`, chat);
+            writeLocalBackup(`reactions_${roomId}`, reactions);
+
             if (localSyncChannel) {
-                localSyncChannel.postMessage({
-                    type: 'SYNC_STATE',
-                    roomId,
-                    room: localRoomStore.get(roomId) || null,
-                    listeners: localListenersStore.get(roomId) || {},
-                    chat: localChatStore.get(roomId) || [],
-                    reactions: localReactionsStore.get(roomId) || []
-                });
+                try {
+                    localSyncChannel.postMessage({
+                        type: 'SYNC_STATE',
+                        roomId,
+                        room,
+                        listeners,
+                        chat,
+                        reactions
+                    });
+                } catch (e) {}
             }
             window.dispatchEvent(new CustomEvent('ct-local-update', { detail: { roomId } }));
         }
+
+        window.addEventListener('storage', (ev) => {
+            if (!ev.key || !ev.key.startsWith('superga_') || !state.roomId) return;
+            const r = readLocalBackup(`room_${state.roomId}`, null);
+            if (r) localRoomStore.set(state.roomId, r);
+            localListenersStore.set(state.roomId, readLocalBackup(`listeners_${state.roomId}`, {}));
+            localChatStore.set(state.roomId, readLocalBackup(`chat_${state.roomId}`, []));
+            localReactionsStore.set(state.roomId, readLocalBackup(`reactions_${state.roomId}`, []));
+            window.dispatchEvent(new CustomEvent('ct-local-update', { detail: { roomId: state.roomId } }));
+        });
 
         if (localSyncChannel) {
             localSyncChannel.onmessage = (ev) => {
@@ -1374,6 +1417,10 @@
 
         async function fetchRoomData(roomId) {
             if (isLocalFallbackMode || !db) {
+                if (!localRoomStore.has(roomId)) {
+                    const cached = readLocalBackup(`room_${roomId}`, null);
+                    if (cached) localRoomStore.set(roomId, cached);
+                }
                 return localRoomStore.get(roomId) || null;
             }
             const snap = await getDoc(getRoomDocRef(roomId));
@@ -2140,12 +2187,18 @@
         // ------------------------------------------
         // 4. AUTHENTICATION & YOUTUBE PLAYER ENGINE
         // ------------------------------------------
+        function isGeminiSandboxEnv() {
+            const host = window.location.hostname || '';
+            const proto = window.location.protocol || '';
+            return proto === 'about:' || host === '' || host.includes('googleusercontent.com') || host.includes('scf.usercontent.goog');
+        }
+
         function activateLocalFallbackMode(reasonText) {
             isLocalFallbackMode = true;
             userId = userId || ('local_' + Math.random().toString(36).slice(2, 10));
             currentUser = { uid: userId, isAnonymous: true, isLocal: true };
             els.authStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0';
-            els.authStatusText.textContent = reasonText || 'Sẵn sàng (Chế độ Cục bộ)';
+            els.authStatusText.textContent = reasonText || 'Chế độ Demo Cục bộ';
             els.userIdDisplay.textContent = `ID: ${userId.slice(0, 8)}`;
             els.retryAuthBtn?.classList.remove('hidden');
             els.createRoomBtn.disabled = false;
@@ -2153,12 +2206,18 @@
         }
 
         async function initAuth() {
-            els.authStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
-            els.authStatusText.textContent = 'Đang kết nối máy chủ...';
-            els.retryAuthBtn?.classList.add('hidden');
+            const inSandbox = isGeminiSandboxEnv();
+
+            // Nếu đang xem trong khung preview của Gemini, mở khóa nút ngay để test tức thì
+            if (inSandbox) {
+                activateLocalFallbackMode('Sẵn sàng (Demo Preview)');
+            } else {
+                els.authStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
+                els.authStatusText.textContent = 'Đang kết nối máy chủ Cloud...';
+            }
 
             if (!auth || !db) {
-                activateLocalFallbackMode('Sẵn sàng (Chế độ Cục bộ)');
+                activateLocalFallbackMode('Chế độ Cục bộ (Chưa có Firebase)');
                 return;
             }
 
@@ -2167,35 +2226,33 @@
                     ? signInWithCustomToken(auth, __initial_auth_token)
                     : signInAnonymously(auth);
 
+                const timeoutMs = inSandbox ? 3500 : 8000;
                 const timeoutPromise = new Promise((_, reject) =>
-                    setTimeout(() => reject(new Error('TIMEOUT')), 6500)
+                    setTimeout(() => reject(new Error('TIMEOUT')), timeoutMs)
                 );
 
                 await Promise.race([authPromise, timeoutPromise]);
+
+                // Nếu người dùng đã vào phòng bằng chế độ Demo trước đó thì giữ nguyên để không mất dữ liệu
+                if (state.roomId) return;
 
                 isLocalFallbackMode = false;
                 currentUser = auth.currentUser;
                 userId = currentUser?.uid || ('user_' + Math.random().toString(36).slice(2, 10));
                 els.authStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
-                els.authStatusText.textContent = 'Đã kết nối máy chủ';
+                els.authStatusText.textContent = 'Đã kết nối máy chủ trực tuyến';
                 els.userIdDisplay.textContent = `ID: ${userId.slice(0, 6)}...`;
+                els.retryAuthBtn?.classList.add('hidden');
                 els.createRoomBtn.disabled = false;
                 els.joinRoomBtn.disabled = false;
             } catch (error) {
-                console.warn("Firebase Auth fallback triggered:", error);
-                const isTimeout = error?.message === 'TIMEOUT';
-                const isRestricted = error?.code === 'auth/operation-not-allowed' || error?.code === 'auth/admin-restricted-operation';
-                const label = isTimeout
-                    ? 'Mạng chậm • Dùng chế độ Cục bộ'
-                    : isRestricted
-                        ? 'Chưa bật Auth • Dùng Cục bộ'
-                        : 'Lỗi Cloud • Dùng chế độ Cục bộ';
-                activateLocalFallbackMode(label);
-                showToast("Không kết nối được máy chủ đám mây, đã tự động chuyển sang chế độ Cục bộ để bạn dùng ngay!", "info");
+                console.warn("Firebase Auth fallback:", error);
+                activateLocalFallbackMode(inSandbox ? 'Sẵn sàng (Demo Preview)' : 'Mất kết nối Cloud • Chế độ Cục bộ');
             }
         }
 
         els.retryAuthBtn?.addEventListener('click', () => {
+            showToast("Đang kết nối lại máy chủ Cloud...", "info");
             initAuth();
         });
 
