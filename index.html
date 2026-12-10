@@ -613,11 +613,11 @@
                         class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-indigo-700 to-violet-950 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
                     <button type="button" data-theme="obsidian" title="Vàng Đồng Đen Huyền Bí"
                         class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-amber-700 to-stone-900 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
-                    <button type="button" data-theme="money" title="💸 Tiền Rơi Tung Tóe"
-                        class="theme-btn px-1.5 py-0.5 rounded-full bg-gradient-to-r from-emerald-600 to-amber-500 text-[10px] leading-none opacity-85 hover:opacity-100 transition transform hover:scale-110">
+                    <span class="w-px h-3.5 bg-zinc-800 mx-0.5"></span>
+                    <button type="button" data-theme="money" data-locked-theme="true" title="💸 Tiền Rơi Tung Tóe"
+                        class="theme-btn px-1.5 py-0.5 rounded-full bg-gradient-to-r from-emerald-600 to-amber-500 text-[10px] leading-none opacity-60 hover:opacity-100 transition transform hover:scale-110">
                         💸
                     </button>
-                    <span class="w-px h-3.5 bg-zinc-800 mx-0.5"></span>
                     <button type="button" data-theme="rain" data-locked-theme="true" title="🌧️ Mưa Rơi Lofi"
                         class="theme-btn px-1.5 py-0.5 rounded-full bg-gradient-to-r from-sky-700 to-indigo-800 text-[10px] leading-none opacity-60 hover:opacity-100 transition transform hover:scale-110">
                         🌧️
@@ -1636,7 +1636,7 @@
         // ------------------------------------------
         // 2. SYNCHRONIZED COLOR, MONEY RAIN & LOCKED FESTIVE THEMES
         // ------------------------------------------
-        const LOCKED_THEMES = new Set(['rain', 'noon', 'noel', 'tet']);
+        const LOCKED_THEMES = new Set(['money', 'rain', 'noon', 'noel', 'tet']);
         const THEME_SECRET_PASSWORD = '2303';
         const GAME_CHEAT_PASSWORD = '2303';
 
@@ -1786,7 +1786,7 @@
 
         els.themeSecretTrigger?.addEventListener('click', () => {
             if (state.effectsUnlocked) {
-                showToast("Hiệu ứng Mưa, Nắng Trưa, Noel & Tết đã được mở khóa sẵn!", "info");
+                showToast("Hiệu ứng Tiền Rơi, Mưa, Nắng Trưa, Noel & Tết đã được mở khóa sẵn!", "info");
                 return;
             }
             els.themePasswordBox.classList.toggle('hidden');
@@ -1805,7 +1805,7 @@
                 els.themePassInput.value = '';
                 els.themePasswordBox.classList.add('hidden');
                 unlockThemeEffectsOnly();
-                showToast("🔓 Đã mở khóa hiệu ứng Mưa, Nắng Trưa, Noel & Tết!", "success");
+                showToast("🔓 Đã mở khóa hiệu ứng Tiền Rơi, Mưa, Nắng Trưa, Noel & Tết!", "success");
             } else {
                 showToast("Sai mật khẩu mở khóa hiệu ứng!", "error");
             }
@@ -2380,6 +2380,7 @@
                     roomTheme: state.currentTheme || 'cyberpunk',
                     currentTrack: initialTrack,
                     ytQueue: [],
+                    ytQueueIndex: -1,
                     soundCloudTrack: {
                         url: "https://soundcloud.com/chillhopdotcom/sets/lofi-hip-hop-beats",
                         embedSrc: "",
@@ -2390,6 +2391,7 @@
                         updatedAt: Date.now()
                     },
                     scQueue: [],
+                    scQueueIndex: -1,
                     isPlaying: true,
                     position: 0,
                     updatedAt: Date.now()
@@ -3257,36 +3259,40 @@
         });
 
         function renderSoundCloudQueue(queue) {
-            els.scQueueCount.textContent = `${queue.length} bài chờ`;
+            const currentScUrl = extractSoundCloudUrl(state.roomData?.soundCloudTrack?.url || state.scCurrentUrl);
+            els.scQueueCount.textContent = `${queue.length} bài trong list`;
             if (!queue.length) {
                 els.scQueueList.innerHTML = `<p class="text-[11px] text-zinc-500 text-center py-2">Dán link hoặc tìm bài rồi bấm <b>Phát tiếp</b> để xếp hàng mà không làm ngắt bài SoundCloud hiện tại.</p>`;
                 return;
             }
-            els.scQueueList.innerHTML = queue.map((item, idx) => `
-                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-zinc-900/90 border border-orange-500/20">
+            els.scQueueList.innerHTML = queue.map((item, idx) => {
+                const isCurrent = extractSoundCloudUrl(item.url) === currentScUrl;
+                return `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl ${isCurrent ? 'bg-orange-500/20 border border-orange-400/50' : 'bg-zinc-900/90 border border-orange-500/20'}">
                     <div class="min-w-0 flex items-center gap-2">
                         <span class="text-[10px] font-mono text-orange-400 font-bold">#${idx + 1}</span>
-                        <span class="text-xs text-zinc-200 truncate">${escapeHtml(item.title || item.url)}</span>
+                        <span class="text-xs ${isCurrent ? 'text-orange-200 font-bold' : 'text-zinc-200'} truncate">${escapeHtml(item.title || item.url)}</span>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-scq-play="${idx}" title="Phát ngay" class="p-1 rounded bg-orange-500/20 hover:bg-orange-500/40 text-orange-300">
+                        <button type="button" data-scq-play="${idx}" title="Phát bài này (giữ nguyên danh sách)" class="p-1 rounded bg-orange-500/20 hover:bg-orange-500/40 text-orange-300">
                             <i data-lucide="play" class="w-3 h-3"></i>
                         </button>
-                        <button type="button" data-scq-del="${idx}" title="Xóa khỏi hàng chờ" class="p-1 rounded bg-zinc-800 hover:bg-rose-500/30 text-zinc-400 hover:text-rose-300">
+                        <button type="button" data-scq-del="${idx}" title="Xóa khỏi danh sách" class="p-1 rounded bg-zinc-800 hover:bg-rose-500/30 text-zinc-400 hover:text-rose-300">
                             <i data-lucide="x" class="w-3 h-3"></i>
                         </button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
             lucide.createIcons();
 
             els.scQueueList.querySelectorAll('[data-scq-play]').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     const idx = Number(btn.getAttribute('data-scq-play'));
                     const q = [...(state.roomData?.scQueue || [])];
-                    const [selected] = q.splice(idx, 1);
+                    const selected = q[idx];
                     if (selected) {
-                        await updateDoc(getRoomDocRef(state.roomId), { scQueue: q });
+                        await updateDoc(getRoomDocRef(state.roomId), { scQueueIndex: idx });
                         await playSoundCloudDirect(selected.url, selected.title);
                     }
                 });
@@ -3297,7 +3303,9 @@
                     const idx = Number(btn.getAttribute('data-scq-del'));
                     const q = [...(state.roomData?.scQueue || [])];
                     q.splice(idx, 1);
-                    await updateDoc(getRoomDocRef(state.roomId), { scQueue: q });
+                    const curIdx = Number(state.roomData?.scQueueIndex ?? -1);
+                    const nextIdx = curIdx >= q.length ? q.length - 1 : (idx < curIdx ? curIdx - 1 : curIdx);
+                    await updateDoc(getRoomDocRef(state.roomId), { scQueue: q, scQueueIndex: nextIdx });
                 });
             });
         }
@@ -3313,18 +3321,24 @@
             const q = [...(state.roomData?.scQueue || [])];
             q.push({ url: cleanUrl, title: titleToUse, addedBy: state.nickname });
             await updateDoc(getRoomDocRef(state.roomId), { scQueue: q });
-            showToast(`Đã thêm "${titleToUse}" vào hàng chờ SoundCloud!`, "success");
+            showToast(`Đã thêm "${titleToUse}" vào danh sách Phát tiếp theo!`, "success");
         }
 
         async function playNextSoundCloudFromQueue(manualTrigger = false) {
             if (!state.roomId || !currentUser) return;
             const q = [...(state.roomData?.scQueue || [])];
             if (!q.length) {
-                if (manualTrigger) showToast("Hàng chờ SoundCloud đang trống!", "info");
+                if (manualTrigger) showToast("Danh sách SoundCloud đang trống!", "info");
                 return;
             }
-            const nextTrack = q.shift();
-            await updateDoc(getRoomDocRef(state.roomId), { scQueue: q });
+            const currentScUrl = extractSoundCloudUrl(state.roomData?.soundCloudTrack?.url || state.scCurrentUrl);
+            let curIdx = Number(state.roomData?.scQueueIndex ?? -1);
+            if (curIdx < 0 || curIdx >= q.length || extractSoundCloudUrl(q[curIdx]?.url) !== currentScUrl) {
+                curIdx = q.findIndex(item => extractSoundCloudUrl(item.url) === currentScUrl);
+            }
+            const nextIdx = (curIdx + 1) % q.length;
+            const nextTrack = q[nextIdx];
+            await updateDoc(getRoomDocRef(state.roomId), { scQueueIndex: nextIdx });
             await playSoundCloudDirect(nextTrack.url, nextTrack.title);
         }
 
@@ -3467,36 +3481,41 @@
         // 7B-2. YOUTUBE QUEUE & SEARCH HANDLERS
         // ------------------------------------------
         function renderYouTubeQueue(queue) {
-            els.ytQueueCount.textContent = `${queue.length} bài chờ`;
+            const currentYtUrl = state.roomData?.currentTrack?.url || '';
+            const currentYtId = state.roomData?.currentTrack?.youtubeId || '';
+            els.ytQueueCount.textContent = `${queue.length} bài trong list`;
             if (!queue.length) {
                 els.ytQueueList.innerHTML = `<p class="text-[11px] text-zinc-500 text-center py-2">Dán link hoặc tìm bài rồi bấm <b>Phát tiếp</b> để xếp hàng mà không ngắt nhạc đang nghe.</p>`;
                 return;
             }
-            els.ytQueueList.innerHTML = queue.map((item, idx) => `
-                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-zinc-900/90 border border-purple-500/20">
+            els.ytQueueList.innerHTML = queue.map((item, idx) => {
+                const isCurrent = (currentYtId && item.youtubeId === currentYtId) || (currentYtUrl && item.url === currentYtUrl);
+                return `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl ${isCurrent ? 'bg-purple-500/20 border border-purple-400/50' : 'bg-zinc-900/90 border border-purple-500/20'}">
                     <div class="min-w-0 flex items-center gap-2">
                         <span class="text-[10px] font-mono text-purple-400 font-bold">#${idx + 1}</span>
-                        <span class="text-xs text-zinc-200 truncate">${escapeHtml(item.title || item.url)}</span>
+                        <span class="text-xs ${isCurrent ? 'text-purple-200 font-bold' : 'text-zinc-200'} truncate">${escapeHtml(item.title || item.url)}</span>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-ytq-play="${idx}" title="Phát ngay" class="p-1 rounded bg-purple-500/20 hover:bg-purple-500/40 text-purple-300">
+                        <button type="button" data-ytq-play="${idx}" title="Phát bài này (giữ nguyên danh sách)" class="p-1 rounded bg-purple-500/20 hover:bg-purple-500/40 text-purple-300">
                             <i data-lucide="play" class="w-3 h-3"></i>
                         </button>
-                        <button type="button" data-ytq-del="${idx}" title="Xóa khỏi hàng chờ" class="p-1 rounded bg-zinc-800 hover:bg-rose-500/30 text-zinc-400 hover:text-rose-300">
+                        <button type="button" data-ytq-del="${idx}" title="Xóa khỏi danh sách" class="p-1 rounded bg-zinc-800 hover:bg-rose-500/30 text-zinc-400 hover:text-rose-300">
                             <i data-lucide="x" class="w-3 h-3"></i>
                         </button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
             lucide.createIcons();
 
             els.ytQueueList.querySelectorAll('[data-ytq-play]').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     const idx = Number(btn.getAttribute('data-ytq-play'));
                     const q = [...(state.roomData?.ytQueue || [])];
-                    const [selected] = q.splice(idx, 1);
+                    const selected = q[idx];
                     if (selected) {
-                        await updateDoc(getRoomDocRef(state.roomId), { ytQueue: q });
+                        await updateDoc(getRoomDocRef(state.roomId), { ytQueueIndex: idx });
                         await playTrackImmediately(selected);
                     }
                 });
@@ -3507,7 +3526,9 @@
                     const idx = Number(btn.getAttribute('data-ytq-del'));
                     const q = [...(state.roomData?.ytQueue || [])];
                     q.splice(idx, 1);
-                    await updateDoc(getRoomDocRef(state.roomId), { ytQueue: q });
+                    const curIdx = Number(state.roomData?.ytQueueIndex ?? -1);
+                    const nextIdx = curIdx >= q.length ? q.length - 1 : (idx < curIdx ? curIdx - 1 : curIdx);
+                    await updateDoc(getRoomDocRef(state.roomId), { ytQueue: q, ytQueueIndex: nextIdx });
                 });
             });
         }
@@ -3526,18 +3547,25 @@
             const q = [...(state.roomData?.ytQueue || [])];
             q.push(cleanTrack);
             await updateDoc(getRoomDocRef(state.roomId), { ytQueue: q });
-            showToast(`Đã thêm "${cleanTrack.title}" vào hàng chờ phát tiếp!`, "success");
+            showToast(`Đã thêm "${cleanTrack.title}" vào danh sách Phát tiếp theo!`, "success");
         }
 
         async function playNextYouTubeFromQueue(manualTrigger = false) {
             if (!state.roomId || !currentUser) return;
             const q = [...(state.roomData?.ytQueue || [])];
             if (!q.length) {
-                if (manualTrigger) showToast("Hàng chờ YouTube đang trống!", "info");
+                if (manualTrigger) showToast("Danh sách YouTube đang trống!", "info");
                 return;
             }
-            const nextTrack = q.shift();
-            await updateDoc(getRoomDocRef(state.roomId), { ytQueue: q });
+            const currentYtId = state.roomData?.currentTrack?.youtubeId || '';
+            const currentYtUrl = state.roomData?.currentTrack?.url || '';
+            let curIdx = Number(state.roomData?.ytQueueIndex ?? -1);
+            if (curIdx < 0 || curIdx >= q.length || !((currentYtId && q[curIdx]?.youtubeId === currentYtId) || (currentYtUrl && q[curIdx]?.url === currentYtUrl))) {
+                curIdx = q.findIndex(item => (currentYtId && item.youtubeId === currentYtId) || (currentYtUrl && item.url === currentYtUrl));
+            }
+            const nextIdx = (curIdx + 1) % q.length;
+            const nextTrack = q[nextIdx];
+            await updateDoc(getRoomDocRef(state.roomId), { ytQueueIndex: nextIdx });
             await playTrackImmediately(nextTrack);
         }
 
