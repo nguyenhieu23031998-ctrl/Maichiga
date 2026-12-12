@@ -4635,8 +4635,79 @@ Trúng Thưởng</textarea>
         // ------------------------------------------
         // 17. AUTH & ENTER / LEAVE ROOM
         // ------------------------------------------
+        let isLocalOfflineMode = false;
+        const LOCAL_ROOMS_STORAGE_KEY = 'nghenhacnao_local_rooms_v1';
+
+        function getLocalRoomsMap() {
+            try {
+                const raw = localStorage.getItem(LOCAL_ROOMS_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) { return {}; }
+        }
+
+        function saveLocalRoomsMap(map) {
+            try {
+                localStorage.setItem(LOCAL_ROOMS_STORAGE_KEY, JSON.stringify(map));
+            } catch (e) {}
+        }
+
+        async function safeGetRoom(roomId) {
+            if (!isLocalOfflineMode && db) {
+                try {
+                    const snap = await getDoc(getRoomDocRef(roomId));
+                    return { exists: snap.exists(), data: snap.exists() ? snap.data() : null };
+                } catch (e) {
+                    isLocalOfflineMode = true;
+                }
+            }
+            const map = getLocalRoomsMap();
+            return { exists: Boolean(map[roomId]), data: map[roomId] || null };
+        }
+
+        async function safeSetRoom(roomId, payload) {
+            if (!isLocalOfflineMode && db) {
+                try {
+                    await setDoc(getRoomDocRef(roomId), payload);
+                    return;
+                } catch (e) {
+                    isLocalOfflineMode = true;
+                }
+            }
+            const map = getLocalRoomsMap();
+            map[roomId] = { ...payload, createdAt: Date.now() };
+            saveLocalRoomsMap(map);
+            window.dispatchEvent(new StorageEvent('storage', { key: LOCAL_ROOMS_STORAGE_KEY }));
+        }
+
+        async function safeUpdateRoom(roomId, partial) {
+            if (!isLocalOfflineMode && db) {
+                try {
+                    await updateDoc(getRoomDocRef(roomId), partial);
+                    return;
+                } catch (e) {
+                    isLocalOfflineMode = true;
+                }
+            }
+            const map = getLocalRoomsMap();
+            if (map[roomId]) {
+                map[roomId] = { ...map[roomId], ...partial };
+                saveLocalRoomsMap(map);
+                if (state.roomId === roomId && state.roomData) {
+                    Object.assign(state.roomData, partial);
+                }
+            }
+        }
+
         async function initAuth() {
-            if (!auth) { els.authStatusText.textContent = 'Chưa cấu hình Firebase'; return; }
+            if (!auth) {
+                isLocalOfflineMode = true;
+                currentUser = { uid: userId, isAnonymous: true };
+                els.authStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                els.authStatusText.textContent = 'Đã kết nối (Chế độ Cục bộ)';
+                els.createRoomBtn.disabled = false;
+                els.joinRoomBtn.disabled = false;
+                return;
+            }
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && !isCustomFirebase) {
                     try { await signInWithCustomToken(auth, __initial_auth_token); }
@@ -4651,7 +4722,13 @@ Trúng Thưởng</textarea>
                 els.createRoomBtn.disabled = false;
                 els.joinRoomBtn.disabled = false;
             } catch (error) {
-                els.authStatusText.textContent = 'Lỗi kết nối máy chủ';
+                console.warn("Firebase Auth fallback to Local Mode:", error?.code || error?.message);
+                isLocalOfflineMode = true;
+                currentUser = { uid: userId, isAnonymous: true };
+                els.authStatusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+                els.authStatusText.textContent = 'Đã sẵn sàng kết nối';
+                els.createRoomBtn.disabled = false;
+                els.joinRoomBtn.disabled = false;
             }
         }
 
@@ -4666,10 +4743,9 @@ Trúng Thưởng</textarea>
 
             try {
                 const newCode = generateRoomCode();
-                const roomRef = getRoomDocRef(newCode);
                 const defaultYtTabs = createDefaultTabs();
                 const defaultScTabs = createDefaultTabs();
-                await setDoc(roomRef, {
+                await safeSetRoom(newCode, {
                     roomId: newCode,
                     hostId: userId,
                     createdAt: serverTimestamp(),
@@ -4718,15 +4794,14 @@ Trúng Thưởng</textarea>
             els.joinRoomBtn.disabled = true;
 
             try {
-                const roomRef = getRoomDocRef(code);
-                const snap = await getDoc(roomRef);
-                if (!snap.exists()) {
+                const roomCheck = await safeGetRoom(code);
+                if (!roomCheck.exists) {
                     if (code === VIP_ROOM_ID) {
                         const savedLocal = loadVipHistoryLocally();
                         const localWallets = loadLocalNamedWallets();
                         const initialYtTabs = savedLocal?.ytTabs?.length ? savedLocal.ytTabs : createDefaultTabs();
                         const initialScTabs = savedLocal?.scTabs?.length ? savedLocal.scTabs : createDefaultTabs();
-                        await setDoc(roomRef, {
+                        await safeSetRoom(VIP_ROOM_ID, {
                             roomId: VIP_ROOM_ID,
                             hostId: userId,
                             isVipRoom: true,
