@@ -373,7 +373,6 @@
         <div id="noel-snow-container" class="fixed inset-0 pointer-events-none"></div>
     </div>
     <div id="tet-layer" class="hidden fixed inset-0 pointer-events-none z-10 overflow-hidden">
-        <!-- Left & Right Vertical Apricot/Peach Blossoms -->
         <svg class="fixed top-0 left-0 h-screen w-24 sm:w-32 opacity-90 pointer-events-none" viewBox="0 0 120 800" fill="none" preserveAspectRatio="none">
             <path d="M-5 0 Q 48 160, 22 360 T 35 760" stroke="#5c2d16" stroke-width="5" stroke-linecap="round"/>
             <path d="M22 140 Q 68 180, 95 230" stroke="#5c2d16" stroke-width="3" stroke-linecap="round"/>
@@ -479,7 +478,6 @@
                     <span id="auth-status-text" class="text-emerald-300 font-semibold">Đang kết nối...</span>
                 </div>
 
-                <!-- Realtime Clock & Date -->
                 <div class="mt-2">
                     <div id="lockscreen-clock" class="text-2xl font-black tracking-tight text-white font-mono">00:00:00</div>
                     <div id="lockscreen-date" class="text-[11px] text-zinc-400">Chủ Nhật, 13 Tháng 12</div>
@@ -566,7 +564,7 @@
     <!-- ========================================== -->
     <div id="room-view" class="hidden relative z-10 min-h-screen flex flex-col max-w-[1440px] mx-auto px-3 sm:px-5 pb-5 pt-36 sm:pt-28 lg:pt-24 gap-4">
 
-        <!-- Fixed Top Navigation Bar (Always Visible When Scrolling on All Devices) -->
+        <!-- Fixed Top Navigation Bar -->
         <header id="studio-header" class="fixed top-2 left-2 right-2 sm:left-4 sm:right-4 max-w-[1410px] mx-auto z-40 glass-card rounded-2xl px-3.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
             <!-- LEFT: Brand + Room Controls -->
             <div class="flex flex-wrap items-center gap-2">
@@ -585,7 +583,6 @@
                     </span>
                 </div>
 
-                <!-- Room Code + Rename + Leave Room -->
                 <div class="flex items-center gap-1 ml-0.5">
                     <button id="copy-room-btn" title="Sao chép mã phòng"
                         class="flex items-center gap-1 px-2 py-1 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-purple-500/40 text-[11px] font-mono font-bold text-purple-300 transition">
@@ -607,26 +604,26 @@
                 </div>
             </div>
 
-            <!-- CENTER: iPhone Dynamic Island (Always Centered in Header) -->
+            <!-- CENTER: iPhone Dynamic Island (Reflects Active YouTube or SoundCloud) -->
             <div id="dynamic-island-wrapper" class="order-3 xl:order-none w-full xl:w-auto flex justify-center xl:absolute xl:left-1/2 xl:-translate-x-1/2 z-50">
                 <div class="relative">
                     <button id="dynamic-island-pill" type="button"
                         class="dynamic-island-glow flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-black/95 border border-purple-400/75 transition-all duration-300 cursor-pointer">
                         <img id="island-cover-img" src="https://placehold.co/80x80/18181b/a855f7?text=Music" alt="Cover"
                             class="w-6 h-6 rounded-full object-cover border border-purple-400/60 vinyl-spinning vinyl-paused shrink-0">
-                        <span id="island-mini-title" class="text-[11px] font-semibold text-zinc-100 max-w-[130px] sm:max-w-[170px] truncate">
+                        <span id="island-mini-title" class="text-[11px] font-semibold text-zinc-100 max-w-[130px] sm:max-w-[175px] truncate">
                             Chillhop Lofi
                         </span>
                         <canvas id="island-wave-canvas" width="52" height="16" class="w-[52px] h-4 shrink-0"></canvas>
                     </button>
 
-                    <!-- Expanded Dynamic Island Popup (Centered Below Pill, Stays Open When Clicking Play/Pause) -->
+                    <!-- Expanded Dynamic Island Popup -->
                     <div id="dynamic-island-popover" class="hidden fixed sm:absolute left-1/2 -translate-x-1/2 top-24 sm:top-full mt-2 w-[92vw] max-w-[380px] rounded-[2rem] bg-black/95 border border-purple-500/50 shadow-[0_24px_60px_rgba(0,0,0,0.95)] p-4 z-50">
                         <div class="flex items-center gap-3">
                             <img id="island-popup-cover" src="https://placehold.co/120x120/18181b/a855f7?text=Music" alt="Cover"
                                 class="w-12 h-12 rounded-2xl object-cover border border-white/15 shrink-0">
                             <div class="min-w-0 flex-1">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-purple-400">Dynamic Island • Đang Phát</span>
+                                <span id="island-source-label" class="text-[10px] font-bold uppercase tracking-wider text-purple-400">Dynamic Island • YouTube</span>
                                 <h4 id="island-popup-title" class="text-xs font-bold text-white truncate mt-0.5">Chưa có bài hát</h4>
                                 <p id="island-popup-artist" class="text-[11px] text-zinc-400 truncate">NgheNhacNao SuperGa</p>
                             </div>
@@ -671,7 +668,6 @@
 
             <!-- RIGHT: Theme Palette + Blur Slider -->
             <div class="flex flex-wrap items-center gap-2 ml-auto">
-                <!-- Theme Selector Box + Blur Slider -->
                 <div class="flex flex-col sm:flex-row items-start sm:items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-950/90 border border-zinc-800">
                     <div class="flex items-center gap-1.5">
                         <span class="text-[10px] text-zinc-400 font-semibold">Màu nền:</span>
@@ -682,7 +678,6 @@
                         <button type="button" data-theme="sunset" title="Cam Hoàng Hôn" class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-orange-600 to-rose-800 opacity-75 hover:opacity-100 transition"></button>
                         <button type="button" data-theme="obsidian" title="Vàng Đen" class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-amber-600 to-stone-900 opacity-75 hover:opacity-100 transition"></button>
 
-                        <!-- Blur / Transparency Adjustment Button -->
                         <div class="relative ml-1">
                             <button id="blur-settings-btn" type="button" title="Chỉnh độ mờ (Blur) của các khung"
                                 class="p-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700 transition">
@@ -699,7 +694,7 @@
                         </div>
                     </div>
 
-                    <!-- VIP Effects Row (Unlocked via LIVE -> 2303) -->
+                    <!-- VIP Effects Row -->
                     <div id="vip-themes-group" class="hidden flex items-center gap-1.5 pt-1 sm:pt-0 sm:pl-1.5 border-t sm:border-t-0 sm:border-l border-zinc-800 w-full sm:w-auto">
                         <button type="button" data-theme="money" title="💸 Mưa Tiền" class="theme-btn px-1.5 py-0.5 rounded-full bg-emerald-600/80 text-[10px] leading-none">💸</button>
                         <button type="button" data-theme="rain" title="🌧️ Mưa Đêm" class="theme-btn px-1.5 py-0.5 rounded-full bg-sky-700/80 text-[10px] leading-none">🌧️</button>
@@ -707,7 +702,6 @@
                         <button type="button" data-theme="noel" title="🎄 Noel" class="theme-btn px-1.5 py-0.5 rounded-full bg-red-700/80 text-[10px] leading-none">🎄</button>
                         <button type="button" data-theme="tet" title="🧧 Tết" class="theme-btn px-1.5 py-0.5 rounded-full bg-amber-600/80 text-[10px] leading-none">🧧</button>
 
-                        <!-- Sơn Tùng M-TP 11 Wallpapers Picker -->
                         <div class="relative">
                             <button id="mtp-theme-picker-btn" type="button" title="Chọn 11 ảnh nền Sơn Tùng M-TP"
                                 class="px-2 py-0.5 rounded-full bg-gradient-to-r from-sky-500 to-purple-600 text-white font-bold text-[10px] leading-none flex items-center gap-1 shadow">
@@ -805,22 +799,22 @@
                     <!-- Playback & Volume -->
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <button id="sync-now-btn" title="Đồng bộ nhịp"
+                            <button id="sync-now-btn" type="button" title="Đồng bộ nhịp"
                                 class="p-2.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700/70 transition">
                                 <i data-lucide="refresh-cw" class="w-4 h-4"></i>
                             </button>
-                            <button id="play-pause-btn"
+                            <button id="play-pause-btn" type="button"
                                 class="w-10 h-10 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white shadow-lg flex items-center justify-center transition active:scale-95">
                                 <i id="play-pause-icon" data-lucide="play" class="w-4 h-4 fill-current"></i>
                             </button>
-                            <button id="yt-next-btn" title="Bài tiếp theo"
+                            <button id="yt-next-btn" type="button" title="Bài tiếp theo"
                                 class="p-2.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-300 hover:text-white border border-zinc-700/70 transition">
                                 <i data-lucide="skip-forward" class="w-4 h-4"></i>
                             </button>
                         </div>
 
                         <div class="flex items-center gap-2 bg-zinc-900/80 px-3 py-1.5 rounded-xl border border-zinc-800">
-                            <button id="mute-btn" class="text-zinc-400 hover:text-white transition">
+                            <button id="mute-btn" type="button" class="text-zinc-400 hover:text-white transition">
                                 <i id="volume-icon" data-lucide="volume-2" class="w-4 h-4"></i>
                             </button>
                             <input type="range" id="volume-slider" min="0" max="100" value="80" class="w-24">
@@ -1048,14 +1042,15 @@
             </div>
         </section>
 
-        <!-- BOTTOM ROW: MINI-GAMES (9 cols) & COMBINED LISTENERS + CHAT (3 cols - Half Width) -->
+        <!-- BOTTOM ROW: FIXED-HEIGHT MINI-GAMES (9 cols) & FIXED-HEIGHT CHAT ROOM (3 cols) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-            <!-- LEFT BOTTOM (9 cols): UNIFORM MINI-GAME HUB -->
-            <section class="lg:col-span-9 glass-card rounded-3xl p-4 relative overflow-hidden flex flex-col justify-between">
+            <!-- LEFT BOTTOM (9 cols): FIXED-SIZE UNIFORM MINI-GAME HUB -->
+            <section class="lg:col-span-9 glass-card rounded-3xl p-4 relative overflow-hidden flex flex-col h-[620px]">
                 <span class="vip-only-badge hidden top-3 right-3 absolute z-20 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-zinc-950 font-black text-[10px] shadow pointer-events-none">👑 VIP</span>
 
-                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80 flex-wrap pr-14">
+                <!-- Top Game Tabs Bar -->
+                <div class="shrink-0 flex items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80 flex-wrap pr-14">
                     <div class="flex items-center gap-1.5 flex-wrap">
                         <button id="tab-caro-btn" type="button"
                             class="px-2.5 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 text-xs font-bold flex items-center gap-1 transition">
@@ -1077,7 +1072,6 @@
                             <i data-lucide="paintbrush" class="w-3.5 h-3.5 text-pink-400"></i>
                             <span>Vẽ Đoán</span>
                         </button>
-                        <!-- Troll Version Button -->
                         <span id="game-ver-secret-btn" class="text-[11px] font-mono text-zinc-500 hover:text-zinc-300 cursor-pointer select-none ml-1 transition">
                             Ver 1.5
                         </span>
@@ -1094,82 +1088,79 @@
                     </div>
                 </div>
 
-                <!-- VIP 2303 Money Wallet Bar + Secret Custom Amount Cheat Money Controls -->
-                <div id="vip-money-bar" class="hidden mt-2.5 p-2.5 rounded-2xl bg-gradient-to-r from-emerald-950/80 via-zinc-900/90 to-amber-950/75 border border-emerald-500/40 space-y-2">
+                <!-- VIP 2303 Money Wallet Bar (Compact & Fixed) -->
+                <div id="vip-money-bar" class="hidden shrink-0 mt-2 p-2 rounded-2xl bg-gradient-to-r from-emerald-950/80 via-zinc-900/90 to-amber-950/75 border border-emerald-500/40 space-y-1.5">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
-                            <span class="text-sm">💰</span>
-                            <span class="text-[11px] font-extrabold text-emerald-300 uppercase tracking-wide">Ví Tiền VIP 2303:</span>
-                            <span id="my-vip-balance-label" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-xs font-mono font-black text-amber-300">
+                            <span class="text-xs">💰</span>
+                            <span class="text-[10px] font-extrabold text-emerald-300 uppercase tracking-wide">Ví VIP 2303:</span>
+                            <span id="my-vip-balance-label" class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[11px] font-mono font-black text-amber-300">
                                 10,000,000 đ
                             </span>
                         </div>
-                        <span class="text-[10px] text-zinc-400">Cược thắng/thua Caro & Cờ Vua: <b class="text-amber-300">±1,000,000đ</b></span>
+                        <div id="vip-all-balances-list" class="flex flex-wrap gap-1 text-[10px]"></div>
                     </div>
-                    <div id="vip-all-balances-list" class="flex flex-wrap gap-1.5 text-[10px]"></div>
 
-                    <!-- Hidden Cheat Money Controls with Custom Amount Input (Unlocked via Cù Trọng Xoay -> 2303) -->
-                    <div id="vip-cheat-money-controls" class="hidden pt-2 border-t border-amber-500/30 flex flex-wrap items-center gap-1.5">
+                    <div id="vip-cheat-money-controls" class="hidden pt-1.5 border-t border-amber-500/30 flex flex-wrap items-center gap-1.5">
                         <span class="text-[10px] font-bold text-amber-300">⚡ Hack Tiền:</span>
                         <input type="number" id="cheat-money-amount-input" min="1000" step="100000" value="5000000" placeholder="Nhập số tiền..."
-                            class="w-32 bg-zinc-900 border border-amber-500/50 rounded-lg px-2 py-1 text-[11px] font-mono font-bold text-amber-300 outline-none">
+                            class="w-28 bg-zinc-900 border border-amber-500/50 rounded-lg px-2 py-0.5 text-[10px] font-mono font-bold text-amber-300 outline-none">
                         <button id="cheat-add-my-money-btn" type="button"
-                            class="px-2.5 py-1 rounded-lg bg-emerald-600/30 hover:bg-emerald-500/45 border border-emerald-400/50 text-emerald-200 text-[10px] font-bold transition">
+                            class="px-2 py-0.5 rounded-lg bg-emerald-600/30 hover:bg-emerald-500/45 border border-emerald-400/50 text-emerald-200 text-[10px] font-bold transition">
                             ➕ Cộng cho mình
                         </button>
-                        <select id="cheat-deduct-target-select" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-[10px] text-white outline-none">
-                            <option value="">-- Chọn người để trừ tiền --</option>
+                        <select id="cheat-deduct-target-select" class="bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-0.5 text-[10px] text-white outline-none">
+                            <option value="">-- Chọn người trừ tiền --</option>
                         </select>
                         <button id="cheat-deduct-other-money-btn" type="button"
-                            class="px-2.5 py-1 rounded-lg bg-rose-600/30 hover:bg-rose-500/45 border border-rose-400/50 text-rose-200 text-[10px] font-bold transition">
+                            class="px-2 py-0.5 rounded-lg bg-rose-600/30 hover:bg-rose-500/45 border border-rose-400/50 text-rose-200 text-[10px] font-bold transition">
                             ➖ Trừ tiền họ
                         </button>
                     </div>
                 </div>
 
-                <!-- Game Cheat Password Prompt (Triggered ONLY by clicking "Cù Trọng Xoay" in footer) -->
-                <div id="caro-secret-auth" class="hidden mt-2.5 p-2.5 rounded-xl bg-zinc-950/95 border border-amber-500/40 flex items-center gap-2">
+                <!-- Game Cheat Password Prompt -->
+                <div id="caro-secret-auth" class="hidden shrink-0 mt-2 p-2 rounded-xl bg-zinc-950/95 border border-amber-500/40 flex items-center gap-2">
                     <input type="password" id="caro-secret-pass-input" placeholder="Nhập mật khẩu mở khóa trò chơi..."
-                        class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
+                        class="flex-1 bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1 text-xs text-white outline-none">
                     <button id="caro-secret-unlock-btn" type="button"
-                        class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs">
+                        class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs">
                         Mở
                     </button>
                     <button id="caro-secret-close-auth" type="button" class="text-zinc-400 hover:text-white px-1 text-xs">✕</button>
                 </div>
 
-                <!-- TAB 1: CARO 20x20 (Uniform Square Container 440x440) -->
-                <div id="game-caro-view" class="mt-3 flex-1 flex flex-col justify-between gap-2.5">
-                    <div class="flex items-center justify-between gap-2 text-xs">
+                <!-- TAB 1: CARO 20x20 (Fixed Square Stage) -->
+                <div id="game-caro-view" class="mt-2.5 flex-1 min-h-0 flex flex-col items-center justify-center gap-2">
+                    <div class="w-full max-w-[400px] shrink-0 flex items-center justify-between gap-2 text-xs">
                         <button id="caro-join-x-btn" type="button"
-                            class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-rose-500/30 flex items-center justify-between transition">
+                            class="flex-1 py-1 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-rose-500/30 flex items-center justify-between transition">
                             <span class="font-bold text-rose-400">Quân X:</span>
-                            <span id="caro-player-x-name" class="text-zinc-300 truncate max-w-[110px]">Trống</span>
+                            <span id="caro-player-x-name" class="text-zinc-300 truncate max-w-[100px]">Trống</span>
                         </button>
                         <button id="caro-join-o-btn" type="button"
-                            class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-cyan-500/30 flex items-center justify-between transition">
+                            class="flex-1 py-1 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-cyan-500/30 flex items-center justify-between transition">
                             <span class="font-bold text-cyan-400">Quân O:</span>
-                            <span id="caro-player-o-name" class="text-zinc-300 truncate max-w-[110px]">Trống</span>
+                            <span id="caro-player-o-name" class="text-zinc-300 truncate max-w-[100px]">Trống</span>
                         </button>
                     </div>
 
-                    <div id="caro-cheat-bar" class="hidden p-2 rounded-xl bg-gradient-to-r from-amber-950/85 via-purple-950/85 to-zinc-900 border border-amber-500/40 space-y-1.5">
-                        <div class="flex items-center justify-between text-[11px]">
+                    <div id="caro-cheat-bar" class="hidden w-full max-w-[400px] shrink-0 p-1.5 rounded-xl bg-gradient-to-r from-amber-950/85 via-purple-950/85 to-zinc-900 border border-amber-500/40 space-y-1">
+                        <div class="flex items-center justify-between text-[10px]">
                             <span class="font-bold text-amber-300">⚡ Menu Bí Mật 2303</span>
-                            <button id="caro-cheat-hide-btn" type="button" class="text-zinc-400 hover:text-white text-[10px] underline">Ẩn</button>
+                            <button id="caro-cheat-hide-btn" type="button" class="text-zinc-400 hover:text-white underline">Ẩn</button>
                         </div>
                         <div class="grid grid-cols-3 gap-1 text-[10px]">
-                            <button id="cheat-freeze-btn" type="button" class="py-1 px-1.5 rounded-lg bg-zinc-900 border border-sky-500/35 text-sky-200 font-semibold">❄️ Đóng Băng</button>
-                            <button id="cheat-double-threat-btn" type="button" class="py-1 px-1.5 rounded-lg bg-zinc-900 border border-emerald-500/35 text-emerald-200 font-semibold">⚔️ Nước Đôi</button>
-                            <button id="cheat-move-opp-btn" type="button" class="py-1 px-1.5 rounded-lg bg-zinc-900 border border-amber-500/35 text-amber-200 font-semibold">🔀 Dời Quân</button>
-                            <button id="cheat-swap-btn" type="button" class="py-1 px-1.5 rounded-lg bg-zinc-900 border border-purple-500/35 text-purple-200 font-semibold">🔄 Đổi Quân</button>
-                            <button id="cheat-danger-btn" type="button" class="py-1 px-1.5 rounded-lg bg-zinc-900 border border-rose-500/35 text-rose-200 font-semibold">🚨 Báo Chặn</button>
-                            <button id="cheat-ai-btn" type="button" class="py-1 px-1.5 rounded-lg bg-zinc-900 border border-pink-500/35 text-pink-200 font-semibold">🎯 Đánh Hộ</button>
+                            <button id="cheat-freeze-btn" type="button" class="py-0.5 px-1 rounded bg-zinc-900 border border-sky-500/35 text-sky-200 font-semibold">❄️ Đóng Băng</button>
+                            <button id="cheat-double-threat-btn" type="button" class="py-0.5 px-1 rounded bg-zinc-900 border border-emerald-500/35 text-emerald-200 font-semibold">⚔️ Nước Đôi</button>
+                            <button id="cheat-move-opp-btn" type="button" class="py-0.5 px-1 rounded bg-zinc-900 border border-amber-500/35 text-amber-200 font-semibold">🔀 Dời Quân</button>
+                            <button id="cheat-swap-btn" type="button" class="py-0.5 px-1 rounded bg-zinc-900 border border-purple-500/35 text-purple-200 font-semibold">🔄 Đổi Quân</button>
+                            <button id="cheat-danger-btn" type="button" class="py-0.5 px-1 rounded bg-zinc-900 border border-rose-500/35 text-rose-200 font-semibold">🚨 Báo Chặn</button>
+                            <button id="cheat-ai-btn" type="button" class="py-0.5 px-1 rounded bg-zinc-900 border border-pink-500/35 text-pink-200 font-semibold">🎯 Đánh Hộ</button>
                         </div>
-                        <p id="caro-cheat-hint" class="text-[10px] text-amber-200/85">Tự động báo đỏ khi sắp thua!</p>
                     </div>
 
-                    <div class="relative w-full max-w-[440px] aspect-square mx-auto">
+                    <div class="relative w-full max-w-[390px] aspect-square shrink-0">
                         <div id="caro-fakelag-overlay" class="hidden absolute inset-0 z-10 bg-zinc-950/85 backdrop-blur-xs rounded-xl flex flex-col items-center justify-center gap-2 text-xs text-amber-300 font-semibold">
                             <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
                             <span>Đang đồng bộ lại gói tin...</span>
@@ -1178,91 +1169,90 @@
                     </div>
                 </div>
 
-                <!-- TAB 2: CHESS (Uniform Square Container 440x440) -->
-                <div id="game-chess-view" class="hidden mt-3 flex-1 flex flex-col justify-between gap-2.5">
-                    <div class="flex items-center justify-between gap-2 text-xs">
+                <!-- TAB 2: CHESS (Fixed Square Stage) -->
+                <div id="game-chess-view" class="hidden mt-2.5 flex-1 min-h-0 flex flex-col items-center justify-center gap-2">
+                    <div class="w-full max-w-[400px] shrink-0 flex items-center justify-between gap-1.5 text-xs">
                         <button id="chess-join-white-btn" type="button"
-                            class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-600/60 flex items-center justify-between transition">
+                            class="flex-1 py-1 px-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-600/60 flex items-center justify-between transition">
                             <span class="font-bold text-white">♔ Trắng:</span>
-                            <span id="chess-white-name" class="text-zinc-300 truncate max-w-[90px]">Trống</span>
+                            <span id="chess-white-name" class="text-zinc-300 truncate max-w-[75px]">Trống</span>
                         </button>
                         <button id="chess-join-black-btn" type="button"
-                            class="flex-1 py-1.5 px-2.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-sky-500/40 flex items-center justify-between transition">
+                            class="flex-1 py-1 px-2 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-sky-500/40 flex items-center justify-between transition">
                             <span class="font-bold text-sky-400">♚ Xanh:</span>
-                            <span id="chess-black-name" class="text-zinc-300 truncate max-w-[90px]">Trống</span>
+                            <span id="chess-black-name" class="text-zinc-300 truncate max-w-[75px]">Trống</span>
                         </button>
                         <span id="chess-turn-badge" class="px-2 py-1 rounded-lg bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[10px] font-bold shrink-0">Lượt: Trắng</span>
                         <button id="chess-reset-btn" type="button" class="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-zinc-700"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
                     </div>
 
-                    <div id="chess-cheat-bar" class="hidden p-2.5 rounded-xl bg-gradient-to-r from-purple-950/85 via-amber-950/80 to-zinc-900 border border-amber-500/45 space-y-1.5">
-                        <div class="flex items-center justify-between text-[11px]">
+                    <div id="chess-cheat-bar" class="hidden w-full max-w-[400px] shrink-0 p-1.5 rounded-xl bg-gradient-to-r from-purple-950/85 via-amber-950/80 to-zinc-900 border border-amber-500/45 space-y-1">
+                        <div class="flex items-center justify-between text-[10px]">
                             <span class="font-bold text-amber-300">⚡ Bí Kíp Cờ Vua (2303)</span>
                             <div class="flex items-center gap-2">
-                                <span id="chess-cheat-badge" class="text-[10px] text-emerald-300 font-semibold">Bẫy trượt tay: BẬT</span>
-                                <button id="chess-cheat-hide-btn" type="button" class="text-zinc-400 hover:text-white text-[10px] underline">Ẩn</button>
+                                <span id="chess-cheat-badge" class="text-emerald-300 font-semibold">Bẫy trượt tay: BẬT</span>
+                                <button id="chess-cheat-hide-btn" type="button" class="text-zinc-400 hover:text-white underline">Ẩn</button>
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                            <button id="chess-hint-btn" type="button" class="py-1.5 px-2 rounded-lg bg-zinc-900 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 font-semibold">💡 Chỉ Nước Đi Tốt Nhất</button>
-                            <button id="chess-trap-toggle-btn" type="button" class="py-1.5 px-2 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 font-semibold">🧲 Bẫy Trượt Tay Khi Bị Ăn</button>
+                        <div class="grid grid-cols-2 gap-1 text-[10px]">
+                            <button id="chess-hint-btn" type="button" class="py-1 px-2 rounded bg-zinc-900 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-200 font-semibold">💡 Chỉ Nước Đi Tốt Nhất</button>
+                            <button id="chess-trap-toggle-btn" type="button" class="py-1 px-2 rounded bg-amber-500/25 border border-amber-400 text-amber-200 font-semibold">🧲 Bẫy Trượt Tay</button>
                         </div>
-                        <p id="chess-cheat-hint" class="text-[10px] text-amber-200/85">Tự động làm đối phương ấn trượt sang ô bên cạnh khi định ăn quân của bạn!</p>
                     </div>
 
-                    <div class="w-full max-w-[440px] aspect-square mx-auto">
+                    <div class="w-full max-w-[390px] aspect-square shrink-0">
                         <div id="chess-board" class="grid w-full h-full border-2 border-zinc-700 rounded-xl overflow-hidden shadow-inner select-none" style="grid-template-columns: repeat(8, minmax(0, 1fr));"></div>
                     </div>
                 </div>
 
-                <!-- TAB 3: CUSTOM LUCKY WHEEL (Uniform 440x440 Frame) -->
-                <div id="game-wheel-view" class="hidden mt-3 flex-1 flex flex-col justify-between gap-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-amber-300">🎡 Vòng Quay May Mắn Tùy Chỉnh</span>
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-[11px] text-zinc-400">Số ô:</span>
-                            <input type="number" id="wheel-slice-count-input" min="2" max="20" value="6"
-                                class="w-14 bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-center font-bold text-amber-300 outline-none">
-                            <button type="button" id="wheel-apply-config-btn"
-                                class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-[11px] font-bold">
-                                Cập nhật
-                            </button>
+                <!-- TAB 3: CUSTOM LUCKY WHEEL (Fixed Square Stage) -->
+                <div id="game-wheel-view" class="hidden mt-2.5 flex-1 min-h-0 flex flex-col items-center justify-center gap-2">
+                    <div class="w-full max-w-[400px] shrink-0 space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-amber-300">🎡 Vòng Quay May Mắn</span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] text-zinc-400">Số ô:</span>
+                                <input type="number" id="wheel-slice-count-input" min="2" max="20" value="6"
+                                    class="w-12 bg-zinc-900 border border-zinc-700 rounded-lg px-1.5 py-0.5 text-xs text-center font-bold text-amber-300 outline-none">
+                                <button type="button" id="wheel-apply-config-btn"
+                                    class="px-2 py-0.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-[10px] font-bold">
+                                    Cập nhật
+                                </button>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="w-full max-w-[440px] mx-auto space-y-2">
                         <textarea id="wheel-names-input" rows="2" placeholder="Nhập danh sách tên (mỗi tên 1 dòng)..."
-                            class="w-full bg-zinc-900/90 border border-zinc-700/80 focus:border-amber-500 rounded-xl p-2 text-xs text-white placeholder-zinc-500 outline-none resize-none">Mai Chi Gà
+                            class="w-full bg-zinc-900/90 border border-zinc-700/80 focus:border-amber-500 rounded-xl p-1.5 text-[11px] text-white placeholder-zinc-500 outline-none resize-none">Mai Chi Gà
 Hiếu Đẹp Zai
 Uống 1 Ly
 Hát 1 Bài
 Thoát Nạn
 Trúng Thưởng</textarea>
 
-                        <div id="wheel-cheat-panel" class="hidden p-2 rounded-xl bg-amber-950/75 border border-amber-400/50 space-y-1">
+                        <div id="wheel-cheat-panel" class="hidden p-1.5 rounded-xl bg-amber-950/75 border border-amber-400/50 space-y-1">
                             <div class="flex items-center justify-between text-[10px]">
-                                <span class="font-bold text-amber-300">🎯 Ép kết quả (bấm chọn tên):</span>
+                                <span class="font-bold text-amber-300">🎯 Ép kết quả:</span>
                                 <button type="button" id="wheel-cheat-clear-btn" class="text-zinc-300 hover:text-white underline">Ngẫu nhiên</button>
                             </div>
-                            <div id="wheel-cheat-targets" class="flex flex-wrap gap-1 max-h-16 overflow-y-auto"></div>
-                            <p id="wheel-cheat-status" class="text-[10px] text-emerald-300">Đang chọn: Ngẫu nhiên</p>
+                            <div id="wheel-cheat-targets" class="flex flex-wrap gap-1 max-h-12 overflow-y-auto"></div>
+                            <p id="wheel-cheat-status" class="text-[9px] text-emerald-300">Đang chọn: Ngẫu nhiên</p>
                         </div>
                     </div>
 
-                    <div class="w-full max-w-[440px] aspect-square mx-auto rounded-2xl bg-zinc-950/60 border border-zinc-800/80 p-3 flex flex-col items-center justify-center">
-                        <div class="text-amber-400 text-lg font-black leading-none mb-1 drop-shadow">▼</div>
-                        <canvas id="lucky-wheel-canvas" width="275" height="275" class="rounded-full shadow-[0_0_32px_rgba(245,158,11,0.3)] border-4 border-zinc-800"></canvas>
+                    <div class="w-full max-w-[390px] aspect-square shrink-0 rounded-2xl bg-zinc-950/60 border border-zinc-800/80 p-2.5 flex flex-col items-center justify-center">
+                        <div class="text-amber-400 text-base font-black leading-none mb-0.5 drop-shadow">▼</div>
+                        <canvas id="lucky-wheel-canvas" width="235" height="235" class="rounded-full shadow-[0_0_28px_rgba(245,158,11,0.3)] border-4 border-zinc-800"></canvas>
                         <button id="spin-wheel-btn" type="button"
-                            class="mt-3 px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-zinc-950 font-extrabold text-xs shadow-lg shadow-amber-500/30 transition transform active:scale-95">
+                            class="mt-2 px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-zinc-950 font-extrabold text-xs shadow-lg shadow-amber-500/30 transition transform active:scale-95">
                             🎡 Bấm để quay
                         </button>
-                        <div id="wheel-result-box" class="hidden mt-2 w-full p-2 rounded-xl bg-zinc-900/90 border border-amber-500/30 text-center text-xs text-zinc-300"></div>
+                        <div id="wheel-result-box" class="hidden mt-1.5 w-full px-2 py-1 rounded-lg bg-zinc-900/90 border border-amber-500/30 text-center text-[11px] text-zinc-300"></div>
                     </div>
                 </div>
 
-                <!-- TAB 4: PICTIONARY / FREEHAND DRAWING GUESSING GAME (Uniform 440x440 Frame) -->
-                <div id="game-draw-view" class="hidden mt-3 flex-1 flex flex-col justify-between gap-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- TAB 4: PICTIONARY / FREEHAND DRAWING GUESSING GAME (Fixed Square Stage) -->
+                <div id="game-draw-view" class="hidden mt-2.5 flex-1 min-h-0 flex flex-col items-center justify-center gap-2">
+                    <div class="w-full max-w-[400px] shrink-0 flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5">
                             <span class="text-xs font-bold text-pink-300">🎨 Vẽ Tay Đoán Chữ</span>
                             <span id="draw-artist-badge" class="px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-200 border border-pink-500/30 text-[10px] font-semibold">
@@ -1270,23 +1260,23 @@ Trúng Thưởng</textarea>
                             </span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <button type="button" data-draw-color="#ffffff" class="draw-color-btn w-5 h-5 rounded-full bg-white ring-2 ring-pink-400 transition"></button>
-                            <button type="button" data-draw-color="#f43f5e" class="draw-color-btn w-5 h-5 rounded-full bg-rose-500 transition"></button>
-                            <button type="button" data-draw-color="#facc15" class="draw-color-btn w-5 h-5 rounded-full bg-yellow-400 transition"></button>
-                            <button type="button" data-draw-color="#38bdf8" class="draw-color-btn w-5 h-5 rounded-full bg-sky-400 transition"></button>
-                            <button type="button" data-draw-color="#4ade80" class="draw-color-btn w-5 h-5 rounded-full bg-green-400 transition"></button>
+                            <button type="button" data-draw-color="#ffffff" class="draw-color-btn w-4 h-4 rounded-full bg-white ring-2 ring-pink-400 transition"></button>
+                            <button type="button" data-draw-color="#f43f5e" class="draw-color-btn w-4 h-4 rounded-full bg-rose-500 transition"></button>
+                            <button type="button" data-draw-color="#facc15" class="draw-color-btn w-4 h-4 rounded-full bg-yellow-400 transition"></button>
+                            <button type="button" data-draw-color="#38bdf8" class="draw-color-btn w-4 h-4 rounded-full bg-sky-400 transition"></button>
+                            <button type="button" data-draw-color="#4ade80" class="draw-color-btn w-4 h-4 rounded-full bg-green-400 transition"></button>
                             <button type="button" id="draw-clear-btn"
-                                class="ml-1 px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-200 text-[11px] font-bold">
-                                🗑️ Xóa bảng
+                                class="ml-1 px-2 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/40 text-rose-200 text-[10px] font-bold">
+                                🗑️ Xóa
                             </button>
                         </div>
                     </div>
 
-                    <div class="w-full max-w-[440px] aspect-square mx-auto rounded-2xl overflow-hidden border-2 border-zinc-700/90 bg-zinc-950 shadow-xl relative">
-                        <canvas id="pictionary-canvas" width="440" height="440" class="w-full h-full block touch-none cursor-crosshair"></canvas>
+                    <div class="w-full max-w-[390px] aspect-square shrink-0 rounded-2xl overflow-hidden border-2 border-zinc-700/90 bg-zinc-950 shadow-xl relative">
+                        <canvas id="pictionary-canvas" width="390" height="390" class="w-full h-full block touch-none cursor-crosshair"></canvas>
                         <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 pointer-events-none">
-                            <span class="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-xs text-[10px] text-zinc-300 border border-white/10">
-                                Vẽ hình & nhắn đáp án vào khung chat bên cạnh!
+                            <span class="px-2 py-1 rounded-lg bg-black/70 backdrop-blur-xs text-[10px] text-zinc-300 border border-white/10">
+                                Vẽ hình & nhắn đáp án bên cạnh!
                             </span>
                             <button type="button" id="draw-correct-cheer-btn"
                                 class="pointer-events-auto px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-[10px] shadow">
@@ -1297,12 +1287,12 @@ Trúng Thưởng</textarea>
                 </div>
             </section>
 
-            <!-- RIGHT BOTTOM (3 cols - Half Width): COMBINED LISTENERS + CHAT ROOM -->
-            <section class="lg:col-span-3 glass-card rounded-3xl p-3.5 relative flex flex-col justify-between min-h-[470px]">
+            <!-- RIGHT BOTTOM (3 cols): FIXED-SIZE COMBINED LISTENERS + CHAT ROOM -->
+            <section class="lg:col-span-3 glass-card rounded-3xl p-3.5 relative flex flex-col h-[620px]">
                 <span class="vip-only-badge hidden top-3 right-3 absolute z-20 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-zinc-950 font-black text-[9px] shadow pointer-events-none">👑 VIP</span>
 
-                <!-- Top Section: Mấy con gà đang nghe -->
-                <div class="pb-2.5 border-b border-zinc-800/80 space-y-2 pr-12">
+                <!-- Top Section: Mấy con gà đang nghe (Fixed Max Height) -->
+                <div class="shrink-0 pb-2.5 border-b border-zinc-800/80 space-y-2 pr-12">
                     <div class="flex items-center justify-between gap-1">
                         <h3 class="font-bold text-[11px] uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
                             <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-400"></i>
@@ -1315,9 +1305,9 @@ Trúng Thưởng</textarea>
                     <div id="listeners-list" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto"></div>
                 </div>
 
-                <!-- Middle Section: Trò Chuyện Phòng -->
+                <!-- Middle Section: Trò Chuyện Phòng (Scrollable Fixed Flex Box) -->
                 <div class="flex-1 flex flex-col min-h-0 pt-2">
-                    <div class="flex items-center justify-between pb-1.5">
+                    <div class="shrink-0 flex items-center justify-between pb-1.5">
                         <h3 class="font-bold text-xs text-white flex items-center gap-1.5">
                             <i data-lucide="message-circle" class="w-3.5 h-3.5 text-pink-400"></i>
                             <span>Trò Chuyện Phòng</span>
@@ -1330,20 +1320,20 @@ Trúng Thưởng</textarea>
                         </div>
                     </div>
 
-                    <div id="chat-lock-auth-box" class="hidden mb-2 p-2 rounded-xl bg-zinc-950/95 border border-rose-500/40 flex items-center gap-1.5">
+                    <div id="chat-lock-auth-box" class="hidden shrink-0 mb-2 p-2 rounded-xl bg-zinc-950/95 border border-rose-500/40 flex items-center gap-1.5">
                         <input type="password" id="chat-lock-pass-input" placeholder="Mật khẩu..."
                             class="flex-1 min-w-0 bg-zinc-900 border border-zinc-700 rounded-lg px-2 py-1 text-[11px] text-white outline-none">
                         <button id="chat-lock-submit-btn" type="button" class="px-2 py-1 rounded-lg bg-rose-500 text-white font-bold text-[10px]">Khóa/Mở</button>
                         <button id="chat-lock-close-btn" type="button" class="text-zinc-400 text-[10px] px-1">✕</button>
                     </div>
 
-                    <div id="chat-messages" class="flex-1 overflow-y-auto py-1.5 space-y-2 pr-1">
+                    <div id="chat-messages" class="flex-1 min-h-0 overflow-y-auto py-1.5 space-y-2 pr-1">
                         <div class="text-center text-[11px] text-zinc-500 py-4">
                             Chào mừng đến phòng nghe nhạc! 👋
                         </div>
                     </div>
 
-                    <form id="chat-form" class="pt-2 border-t border-zinc-800/80 flex gap-1.5">
+                    <form id="chat-form" class="shrink-0 pt-2 border-t border-zinc-800/80 flex gap-1.5">
                         <input type="text" id="chat-input" maxlength="300" autocomplete="off" placeholder="Nhập tin nhắn..."
                             class="flex-1 min-w-0 bg-zinc-900/90 border border-zinc-700/80 focus:border-purple-500 rounded-xl px-2.5 py-1.5 text-xs text-white placeholder-zinc-500 outline-none">
                         <button type="submit" id="chat-send-btn"
@@ -1355,15 +1345,13 @@ Trúng Thưởng</textarea>
             </section>
         </div>
 
-        <!-- FOOTER WITH HIDDEN ADMIN BROADCAST ("Giáo sư") & GAME CHEATS ("Cù Trọng Xoay") -->
+        <!-- FOOTER -->
         <footer class="text-center py-3 px-4 text-xs text-zinc-300 border-t border-zinc-800/60 mt-2">
             Bản quyền thuộc sở hữu của <span class="text-amber-300 font-semibold">Mai Chi Gà</span> và <span class="text-purple-300 font-semibold">Hiếu Đẹp Zai</span> cùng sự góp mặt của <span class="text-pink-300 font-semibold">Giê Mi Lai ( Gemini )</span> mọi thắc mắc xin liện hệ <span id="secret-admin-broadcast-trigger" class="cursor-pointer select-none hover:text-amber-200 transition">Giáo sư</span> <span id="secret-game-cheat-trigger" class="cursor-pointer select-none hover:text-cyan-200 transition">Cù Trọng Xoay</span>
         </footer>
     </div>
 
-    <!-- ========================================== -->
-    <!-- RENAME MEMBER MODAL                        -->
-    <!-- ========================================== -->
+    <!-- RENAME MEMBER MODAL -->
     <div id="rename-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
         <div class="glass-card w-full max-w-sm rounded-3xl p-5 border border-purple-500/40">
             <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
@@ -1384,9 +1372,7 @@ Trúng Thưởng</textarea>
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- HIDDEN ADMIN BROADCAST MODAL               -->
-    <!-- ========================================== -->
+    <!-- HIDDEN ADMIN BROADCAST MODAL -->
     <div id="admin-broadcast-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
         <div class="glass-card w-full max-w-md rounded-3xl p-6 border border-amber-500/40">
             <div class="flex items-center justify-between pb-3 border-b border-zinc-800">
@@ -1468,18 +1454,17 @@ Trúng Thưởng</textarea>
             ytPlayer: null,
             ytReady: false,
             ytInitializing: false,
-            ytBurstKickTimer: null,
             scWidget: null,
             scReady: false,
             scCurrentUrl: "https://soundcloud.com/chillhopdotcom/sets/lofi-hip-hop-beats",
             scLoadedTrackKey: "https://soundcloud.com/chillhopdotcom/sets/lofi-hip-hop-beats",
-            scIsLoadingFrame: false,
             scLastSyncedAt: 0,
-            scIgnoreRemoteSync: false,
             scIsSeeking: false,
             scDurationSec: 0,
+            scCurSec: 0,
             scVolume: 80,
             scMuted: false,
+            islandActiveSource: 'youtube', // 'youtube' | 'soundcloud'
             isSeeking: false,
             islandSeeking: false,
             lastReactionIds: new Set(),
@@ -1487,7 +1472,6 @@ Trúng Thưởng</textarea>
             lastAdminBroadcastId: '',
             localVolume: 80,
             isMuted: false,
-            wakeLock: null,
             bgKeepAliveStarted: false,
             userGestureUnlocked: false,
             effectsUnlocked: false,
@@ -1630,6 +1614,7 @@ Trúng Thưởng</textarea>
             islandMiniTitle: document.getElementById('island-mini-title'),
             islandWaveCanvas: document.getElementById('island-wave-canvas'),
             islandPopupWaveCanvas: document.getElementById('island-popup-wave-canvas'),
+            islandSourceLabel: document.getElementById('island-source-label'),
             islandPopupCover: document.getElementById('island-popup-cover'),
             islandPopupTitle: document.getElementById('island-popup-title'),
             islandPopupArtist: document.getElementById('island-popup-artist'),
@@ -1742,7 +1727,6 @@ Trúng Thưởng</textarea>
             chessCheatBadge: document.getElementById('chess-cheat-badge'),
             chessHintBtn: document.getElementById('chess-hint-btn'),
             chessTrapToggleBtn: document.getElementById('chess-trap-toggle-btn'),
-            chessCheatHint: document.getElementById('chess-cheat-hint'),
             chessBoard: document.getElementById('chess-board'),
             caroBoard: document.getElementById('caro-board'),
             caroFakelagOverlay: document.getElementById('caro-fakelag-overlay'),
@@ -1761,7 +1745,6 @@ Trúng Thưởng</textarea>
             caroSecretCloseAuth: document.getElementById('caro-secret-close-auth'),
             caroCheatBar: document.getElementById('caro-cheat-bar'),
             caroCheatHideBtn: document.getElementById('caro-cheat-hide-btn'),
-            caroCheatHint: document.getElementById('caro-cheat-hint'),
             cheatFreezeBtn: document.getElementById('cheat-freeze-btn'),
             cheatDoubleThreatBtn: document.getElementById('cheat-double-threat-btn'),
             cheatDangerBtn: document.getElementById('cheat-danger-btn'),
@@ -1834,7 +1817,6 @@ Trúng Thưởng</textarea>
                 if (els.roomCodeInput.value.length < 4) {
                     els.roomCodeInput.value += digit;
                     updatePinDotsUI();
-                    // Auto-unlock only when 4 digits (e.g., VIP 2303) are entered; 3-digit rooms wait for OK
                     if (els.roomCodeInput.value.length === 4 && !els.joinRoomBtn.disabled) {
                         setTimeout(() => els.joinRoomForm.requestSubmit(), 140);
                     }
@@ -1896,13 +1878,21 @@ Trúng Thưởng</textarea>
                     els.ytProgressPet.style.left = leftCalc;
                     els.ytProgressPet.classList.toggle('progress-pet-paused', !isPlaying);
                 }
-                if (els.islandProgressPet) {
+                if (state.islandActiveSource === 'youtube' && els.islandProgressPet) {
+                    els.islandProgressPet.textContent = state.ytPetEmoji;
                     els.islandProgressPet.style.left = leftCalc;
                     els.islandProgressPet.classList.toggle('progress-pet-paused', !isPlaying);
                 }
-            } else if (els.scProgressPet) {
-                els.scProgressPet.style.left = leftCalc;
-                els.scProgressPet.classList.toggle('progress-pet-paused', !isPlaying);
+            } else {
+                if (els.scProgressPet) {
+                    els.scProgressPet.style.left = leftCalc;
+                    els.scProgressPet.classList.toggle('progress-pet-paused', !isPlaying);
+                }
+                if (state.islandActiveSource === 'soundcloud' && els.islandProgressPet) {
+                    els.islandProgressPet.textContent = state.scPetEmoji;
+                    els.islandProgressPet.style.left = leftCalc;
+                    els.islandProgressPet.classList.toggle('progress-pet-paused', !isPlaying);
+                }
             }
         }
 
@@ -1911,10 +1901,11 @@ Trúng Thưởng</textarea>
             if (playerType === 'youtube') {
                 state.ytPetEmoji = chosen.emoji;
                 if (els.ytProgressPet) els.ytProgressPet.textContent = chosen.emoji;
-                if (els.islandProgressPet) els.islandProgressPet.textContent = chosen.emoji;
+                if (state.islandActiveSource === 'youtube' && els.islandProgressPet) els.islandProgressPet.textContent = chosen.emoji;
             } else {
                 state.scPetEmoji = chosen.emoji;
                 if (els.scProgressPet) els.scProgressPet.textContent = chosen.emoji;
+                if (state.islandActiveSource === 'soundcloud' && els.islandProgressPet) els.islandProgressPet.textContent = chosen.emoji;
             }
         }
 
@@ -1969,9 +1960,7 @@ Trúng Thưởng</textarea>
 
         function applyTheme(themeName, mtpIndex = state.activeMtpIndex) {
             state.currentTheme = themeName;
-            if (typeof mtpIndex === 'number' && MTP_WALLPAPERS[mtpIndex]) {
-                state.activeMtpIndex = mtpIndex;
-            }
+            if (typeof mtpIndex === 'number' && MTP_WALLPAPERS[mtpIndex]) state.activeMtpIndex = mtpIndex;
             document.body.classList.remove(
                 'theme-cyberpunk', 'theme-money', 'theme-rain', 'theme-sunset',
                 'theme-matrix', 'theme-crimson', 'theme-indigo', 'theme-obsidian',
@@ -2059,10 +2048,7 @@ Trúng Thưởng</textarea>
             applyTheme(themeName, mtpIdx);
             if (state.roomId && currentUser) {
                 try {
-                    await updateDoc(getRoomDocRef(state.roomId), {
-                        roomTheme: themeName,
-                        mtpPhotoIndex: mtpIdx
-                    });
+                    await updateDoc(getRoomDocRef(state.roomId), { roomTheme: themeName, mtpPhotoIndex: mtpIdx });
                 } catch (e) {}
             }
         }
@@ -2107,10 +2093,51 @@ Trúng Thưởng</textarea>
         });
 
         // ------------------------------------------
-        // 6. DYNAMIC ISLAND CONTROLS & POPUP
+        // 6. DYNAMIC ISLAND CONTROLS (SUPPORTS BOTH YOUTUBE & SOUNDCLOUD)
         // ------------------------------------------
+        function syncDynamicIslandDisplay() {
+            const ytPlaying = Boolean(state.roomData?.isPlaying);
+            if (scIsPlayingState && !ytPlaying) {
+                state.islandActiveSource = 'soundcloud';
+            } else if (ytPlaying) {
+                state.islandActiveSource = 'youtube';
+            }
+
+            if (state.islandActiveSource === 'soundcloud') {
+                const scTitle = state.roomData?.soundCloudTrack?.title || els.scTrackTitle?.textContent || 'Chillhop Lofi Beats';
+                const scCover = 'https://placehold.co/120x120/18181b/f97316?text=SC';
+                els.islandCoverImg.src = scCover;
+                els.islandMiniTitle.textContent = scTitle;
+                els.islandPopupCover.src = scCover;
+                els.islandPopupTitle.textContent = scTitle;
+                els.islandPopupArtist.textContent = 'SoundCloud Live • Đồng bộ phòng';
+                if (els.islandSourceLabel) els.islandSourceLabel.textContent = 'Dynamic Island • SoundCloud';
+                els.islandCoverImg.classList.toggle('vinyl-paused', !scIsPlayingState);
+                els.islandPlayIcon.setAttribute('data-lucide', scIsPlayingState ? 'pause' : 'play');
+                els.islandProgressPet?.classList.toggle('progress-pet-paused', !scIsPlayingState);
+                if (els.islandProgressPet) els.islandProgressPet.textContent = state.scPetEmoji;
+            } else {
+                const track = state.roomData?.currentTrack;
+                const title = track?.title || 'Chưa có bài hát';
+                const artist = `${track?.artist || 'YouTube'} • Thêm bởi ${track?.addedBy || 'Thành viên'}`;
+                const cover = track?.cover || 'https://placehold.co/200x200/18181b/a855f7?text=Music';
+                els.islandCoverImg.src = cover;
+                els.islandMiniTitle.textContent = title;
+                els.islandPopupCover.src = cover;
+                els.islandPopupTitle.textContent = title;
+                els.islandPopupArtist.textContent = artist;
+                if (els.islandSourceLabel) els.islandSourceLabel.textContent = 'Dynamic Island • YouTube';
+                els.islandCoverImg.classList.toggle('vinyl-paused', !ytPlaying);
+                els.islandPlayIcon.setAttribute('data-lucide', ytPlaying ? 'pause' : 'play');
+                els.islandProgressPet?.classList.toggle('progress-pet-paused', !ytPlaying);
+                if (els.islandProgressPet) els.islandProgressPet.textContent = state.ytPetEmoji;
+            }
+            lucide.createIcons();
+        }
+
         els.dynamicIslandPill?.addEventListener('click', (e) => {
             e.stopPropagation();
+            syncDynamicIslandDisplay();
             els.dynamicIslandPopover.classList.toggle('hidden');
         });
 
@@ -2137,15 +2164,18 @@ Trúng Thưởng</textarea>
 
         els.islandPlayBtn?.addEventListener('click', (e) => {
             e.stopPropagation();
-            els.playPauseBtn?.click();
+            if (state.islandActiveSource === 'soundcloud') els.scPlayPauseBtn?.click();
+            else els.playPauseBtn?.click();
         });
         els.islandSyncBtn?.addEventListener('click', (e) => {
             e.stopPropagation();
-            els.syncNowBtn?.click();
+            if (state.islandActiveSource === 'soundcloud') els.scSyncNowBtn?.click();
+            else els.syncNowBtn?.click();
         });
         els.islandNextBtn?.addEventListener('click', (e) => {
             e.stopPropagation();
-            els.ytNextBtn?.click();
+            if (state.islandActiveSource === 'soundcloud') els.scNextBtn?.click();
+            else els.ytNextBtn?.click();
         });
 
         els.islandSeekSlider?.addEventListener('input', (e) => {
@@ -2153,18 +2183,28 @@ Trúng Thưởng</textarea>
             state.islandSeeking = true;
             const pct = Number(els.islandSeekSlider.value);
             els.islandSeekSlider.style.setProperty('--progress', `${pct}%`);
-            updateProgressPetPosition('youtube', pct, Boolean(state.roomData?.isPlaying));
+            if (state.islandActiveSource === 'soundcloud') {
+                updateProgressPetPosition('soundcloud', pct, scIsPlayingState);
+            } else {
+                updateProgressPetPosition('youtube', pct, Boolean(state.roomData?.isPlaying));
+            }
         });
 
         els.islandSeekSlider?.addEventListener('change', async (e) => {
             e.stopPropagation();
             state.islandSeeking = false;
+            const pct = Number(els.islandSeekSlider.value);
+            if (state.islandActiveSource === 'soundcloud') {
+                if (state.scReady && state.scWidget && state.scDurationSec > 0) {
+                    state.scWidget.seekTo((pct / 100) * state.scDurationSec * 1000);
+                }
+                return;
+            }
             if (!state.roomId || !state.roomData || !currentUser) return;
-            let dur = 0;
-            if (state.ytReady && state.ytPlayer?.getDuration) dur = state.ytPlayer.getDuration() || 0;
-            else dur = els.html5Audio.duration || 0;
+            let dur = state.ytReady && state.ytPlayer?.getDuration ? (state.ytPlayer.getDuration() || 0) : 0;
             if (dur <= 0) return;
-            const newPos = (Number(els.islandSeekSlider.value) / 100) * dur;
+            const newPos = (pct / 100) * dur;
+            if (state.ytReady && state.ytPlayer?.seekTo) state.ytPlayer.seekTo(newPos, true);
             try {
                 await updateDoc(getRoomDocRef(state.roomId), { position: newPos, updatedAt: Date.now() });
             } catch (err) {}
@@ -2202,26 +2242,18 @@ Trúng Thưởng</textarea>
         }
 
         function loadLocalNamedWallets() {
-            try {
-                return JSON.parse(localStorage.getItem(VIP_NAMED_BALANCES_KEY) || '{}') || {};
-            } catch (e) {
-                return {};
-            }
+            try { return JSON.parse(localStorage.getItem(VIP_NAMED_BALANCES_KEY) || '{}') || {}; } catch (e) { return {}; }
         }
 
         function saveLocalNamedWallets(walletsObj) {
-            try {
-                localStorage.setItem(VIP_NAMED_BALANCES_KEY, JSON.stringify(walletsObj || {}));
-            } catch (e) {}
+            try { localStorage.setItem(VIP_NAMED_BALANCES_KEY, JSON.stringify(walletsObj || {})); } catch (e) {}
         }
 
         function syncNamedWalletFromBalances(balancesMap, namedWalletsMap) {
             const nextNamed = { ...loadLocalNamedWallets(), ...(namedWalletsMap || {}) };
             Object.values(balancesMap || {}).forEach(info => {
                 const wKey = getVipNamedWalletKey(info?.nickname);
-                if (wKey && typeof info?.balance === 'number') {
-                    nextNamed[wKey] = info.balance;
-                }
+                if (wKey && typeof info?.balance === 'number') nextNamed[wKey] = info.balance;
             });
             state.vipNamedWallets = nextNamed;
             saveLocalNamedWallets(nextNamed);
@@ -2254,16 +2286,12 @@ Trúng Thưởng</textarea>
             els.vipMatchResultModal.classList.remove('hidden');
         }
 
-        els.closeVipMatchResultBtn?.addEventListener('click', () => {
-            els.vipMatchResultModal.classList.add('hidden');
-        });
+        els.closeVipMatchResultBtn?.addEventListener('click', () => els.vipMatchResultModal.classList.add('hidden'));
 
         function renderVipBalancesUI() {
             if (!isVipRoom()) return;
             const myEntry = state.vipBalances[userId] || { nickname: state.nickname, balance: VIP_INITIAL_MONEY };
-            if (els.myVipBalanceLabel) {
-                els.myVipBalanceLabel.textContent = formatMoneyVnd(myEntry.balance);
-            }
+            if (els.myVipBalanceLabel) els.myVipBalanceLabel.textContent = formatMoneyVnd(myEntry.balance);
             const allEntries = Object.entries(state.vipBalances);
             if (els.vipAllBalancesList) {
                 els.vipAllBalancesList.innerHTML = allEntries.map(([uid, info]) => {
@@ -2273,7 +2301,7 @@ Trúng Thưởng</textarea>
             }
             if (els.cheatDeductTargetSelect) {
                 const currentVal = els.cheatDeductTargetSelect.value;
-                els.cheatDeductTargetSelect.innerHTML = `<option value="">-- Chọn người để trừ tiền --</option>` +
+                els.cheatDeductTargetSelect.innerHTML = `<option value="">-- Chọn người trừ tiền --</option>` +
                     allEntries.filter(([uid]) => uid !== userId).map(([uid, info]) =>
                         `<option value="${escapeHtml(uid)}">${escapeHtml(info.nickname || 'Thành viên')} (${formatMoneyVnd(info.balance)})</option>`
                     ).join('');
@@ -2285,16 +2313,10 @@ Trúng Thưởng</textarea>
             if (!isVipRoom() || !winnerPlayer?.uid || !loserPlayer?.uid || winnerPlayer.uid === loserPlayer.uid) return;
             const balances = { ...state.vipBalances };
             if (!balances[winnerPlayer.uid]) {
-                balances[winnerPlayer.uid] = {
-                    nickname: winnerPlayer.nickname || 'Người thắng',
-                    balance: resolveInitialVipBalance(winnerPlayer.nickname)
-                };
+                balances[winnerPlayer.uid] = { nickname: winnerPlayer.nickname || 'Người thắng', balance: resolveInitialVipBalance(winnerPlayer.nickname) };
             }
             if (!balances[loserPlayer.uid]) {
-                balances[loserPlayer.uid] = {
-                    nickname: loserPlayer.nickname || 'Người thua',
-                    balance: resolveInitialVipBalance(loserPlayer.nickname)
-                };
+                balances[loserPlayer.uid] = { nickname: loserPlayer.nickname || 'Người thua', balance: resolveInitialVipBalance(loserPlayer.nickname) };
             }
 
             balances[winnerPlayer.uid].balance += VIP_MATCH_STAKE;
@@ -2306,11 +2328,8 @@ Trúng Thưởng</textarea>
             state.lastMoneyEventId = eventId;
             renderVipBalancesUI();
 
-            if (winnerPlayer.uid === userId) {
-                showVipMatchResultPopup(true, VIP_MATCH_STAKE, loserPlayer.nickname, gameLabel);
-            } else if (loserPlayer.uid === userId) {
-                showVipMatchResultPopup(false, VIP_MATCH_STAKE, winnerPlayer.nickname, gameLabel);
-            }
+            if (winnerPlayer.uid === userId) showVipMatchResultPopup(true, VIP_MATCH_STAKE, loserPlayer.nickname, gameLabel);
+            else if (loserPlayer.uid === userId) showVipMatchResultPopup(false, VIP_MATCH_STAKE, winnerPlayer.nickname, gameLabel);
 
             try {
                 await updateDoc(getRoomDocRef(state.roomId), {
@@ -2339,20 +2358,13 @@ Trúng Thưởng</textarea>
             if (!isVipRoom() || !userId) return;
             const amount = getCustomCheatMoneyAmount();
             const balances = { ...state.vipBalances };
-            if (!balances[userId]) {
-                balances[userId] = { nickname: state.nickname, balance: resolveInitialVipBalance(state.nickname) };
-            }
+            if (!balances[userId]) balances[userId] = { nickname: state.nickname, balance: resolveInitialVipBalance(state.nickname) };
             balances[userId].balance += amount;
             state.vipBalances = balances;
             const updatedNamedWallets = syncNamedWalletFromBalances(balances, state.vipNamedWallets);
             renderVipBalancesUI();
             showToast(`🤑 Đã cộng +${formatMoneyVnd(amount)} vào ví VIP của bạn!`, "success");
-            try {
-                await updateDoc(getRoomDocRef(state.roomId), {
-                    vipBalances: balances,
-                    vipNamedWallets: updatedNamedWallets
-                });
-            } catch (e) {}
+            try { await updateDoc(getRoomDocRef(state.roomId), { vipBalances: balances, vipNamedWallets: updatedNamedWallets }); } catch (e) {}
         });
 
         els.cheatDeductOtherMoneyBtn?.addEventListener('click', async () => {
@@ -2370,12 +2382,7 @@ Trúng Thưởng</textarea>
             const updatedNamedWallets = syncNamedWalletFromBalances(balances, state.vipNamedWallets);
             renderVipBalancesUI();
             showToast(`💸 Đã trừ -${formatMoneyVnd(amount)} của ${targetName}!`, "success");
-            try {
-                await updateDoc(getRoomDocRef(state.roomId), {
-                    vipBalances: balances,
-                    vipNamedWallets: updatedNamedWallets
-                });
-            } catch (e) {}
+            try { await updateDoc(getRoomDocRef(state.roomId), { vipBalances: balances, vipNamedWallets: updatedNamedWallets }); } catch (e) {}
         });
 
         function saveVipTabsToLocal() {
@@ -2409,9 +2416,7 @@ Trúng Thưởng</textarea>
             const payload = type === 'yt'
                 ? { ytTabs: state.ytTabs, ytActiveTabId: state.ytActiveTabId, ytQueue: activeTab?.tracks || [] }
                 : { scTabs: state.scTabs, scActiveTabId: state.scActiveTabId, scQueue: activeTab?.tracks || [] };
-            try {
-                await updateDoc(getRoomDocRef(state.roomId), payload);
-            } catch (e) {}
+            try { await updateDoc(getRoomDocRef(state.roomId), payload); } catch (e) {}
         }
 
         function renderPlaylistTabsUI(type) {
@@ -2505,11 +2510,11 @@ Trúng Thưởng</textarea>
         });
 
         // ------------------------------------------
-        // 8. FULL-WIDTH ROUNDED SPECTRUM VISUALIZER
+        // 8. SYNCHRONIZED SPECTRUM VISUALIZER (SAME STYLE FOR YOUTUBE, SOUNDCLOUD & DYNAMIC ISLAND)
         // ------------------------------------------
         let scIsPlayingState = false;
 
-        function drawSpectrumBars(canvas, isPlaying, paletteType, barCount) {
+        function drawSpectrumBars(canvas, isPlaying, barCount) {
             if (!canvas) return;
             const rect = canvas.getBoundingClientRect();
             const targetW = Math.max(48, Math.floor(rect.width || canvas.width || 120));
@@ -2540,16 +2545,10 @@ Trúng Thưởng</textarea>
                 const y = (targetH - bh) / 2;
 
                 const grad = ctx.createLinearGradient(0, 0, targetW, 0);
-                if (paletteType === 'soundcloud') {
-                    grad.addColorStop(0, '#f97316');
-                    grad.addColorStop(0.5, '#facc15');
-                    grad.addColorStop(1, '#fb7185');
-                } else {
-                    grad.addColorStop(0, '#a855f7');
-                    grad.addColorStop(0.35, '#ec4899');
-                    grad.addColorStop(0.7, '#f59e0b');
-                    grad.addColorStop(1, '#38bdf8');
-                }
+                grad.addColorStop(0, '#a855f7');
+                grad.addColorStop(0.35, '#ec4899');
+                grad.addColorStop(0.7, '#f59e0b');
+                grad.addColorStop(1, '#38bdf8');
                 ctx.fillStyle = grad;
                 ctx.beginPath();
                 if (ctx.roundRect) ctx.roundRect(x, y, barW, bh, 999);
@@ -2562,16 +2561,17 @@ Trúng Thưởng</textarea>
             function tick() {
                 requestAnimationFrame(tick);
                 const ytPlaying = Boolean(state.roomData?.isPlaying);
-                drawSpectrumBars(els.visualizerCanvas, ytPlaying, 'youtube');
-                drawSpectrumBars(els.islandWaveCanvas, ytPlaying || scIsPlayingState, 'youtube', 11);
-                drawSpectrumBars(els.islandPopupWaveCanvas, ytPlaying || scIsPlayingState, 'youtube');
-                drawSpectrumBars(els.scVisualizerCanvas, scIsPlayingState, 'soundcloud');
+                const anyPlaying = ytPlaying || scIsPlayingState;
+                drawSpectrumBars(els.visualizerCanvas, ytPlaying);
+                drawSpectrumBars(els.scVisualizerCanvas, scIsPlayingState);
+                drawSpectrumBars(els.islandWaveCanvas, anyPlaying, 11);
+                drawSpectrumBars(els.islandPopupWaveCanvas, anyPlaying);
             }
             tick();
         }
 
         // ------------------------------------------
-        // 9. YOUTUBE ENGINE & HIGHLIGHT QUEUE
+        // 9. YOUTUBE ENGINE & HIGHLIGHT QUEUE (FIXED PAUSE & SEEK)
         // ------------------------------------------
         function unlockMobileMediaSession() {
             state.userGestureUnlocked = true;
@@ -2660,22 +2660,14 @@ Trúng Thưởng</textarea>
                 els.trackTitle.textContent = title;
                 els.trackArtist.textContent = artist;
                 els.trackCover.src = cover;
-
-                els.islandCoverImg.src = cover;
-                els.islandMiniTitle.textContent = title;
-                els.islandPopupCover.src = cover;
-                els.islandPopupTitle.textContent = title;
-                els.islandPopupArtist.textContent = artist;
             }
 
             els.ytPlayerCard?.classList.toggle('active-playing-glow', isPlaying);
             els.vinylDisc.classList.toggle('vinyl-paused', !isPlaying);
-            els.islandCoverImg.classList.toggle('vinyl-paused', !isPlaying);
             els.playPauseIcon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
-            els.islandPlayIcon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
             els.ytProgressPet?.classList.toggle('progress-pet-paused', !isPlaying);
-            els.islandProgressPet?.classList.toggle('progress-pet-paused', !isPlaying);
             lucide.createIcons();
+            syncDynamicIslandDisplay();
         }
 
         let lastLoadedYtId = null;
@@ -2700,10 +2692,13 @@ Trúng Thưởng</textarea>
                     return;
                 }
                 const cur = state.ytPlayer.getCurrentTime ? state.ytPlayer.getCurrentTime() : 0;
-                if (Math.abs(cur - targetPos) > 2.5) state.ytPlayer.seekTo(targetPos, true);
+                if (Math.abs(cur - targetPos) > 1.8) state.ytPlayer.seekTo(targetPos, true);
                 const pState = state.ytPlayer.getPlayerState ? state.ytPlayer.getPlayerState() : -1;
-                if (isPlaying && pState !== YT.PlayerState.PLAYING && pState !== YT.PlayerState.BUFFERING) state.ytPlayer.playVideo();
-                else if (!isPlaying && pState === YT.PlayerState.PLAYING) state.ytPlayer.pauseVideo();
+                if (isPlaying && pState !== YT.PlayerState.PLAYING && pState !== YT.PlayerState.BUFFERING) {
+                    state.ytPlayer.playVideo();
+                } else if (!isPlaying && (pState === YT.PlayerState.PLAYING || pState === YT.PlayerState.BUFFERING)) {
+                    state.ytPlayer.pauseVideo();
+                }
             }
         }
 
@@ -2716,17 +2711,17 @@ Trúng Thưởng</textarea>
                     const dur = state.ytPlayer.getDuration() || 0;
                     els.currentTimeLabel.textContent = formatTime(cur);
                     els.durationLabel.textContent = dur > 0 ? formatTime(dur) : '--:--';
-                    els.islandCurTime.textContent = formatTime(cur);
-                    els.islandDurTime.textContent = dur > 0 ? formatTime(dur) : '--:--';
                     if (dur > 0) {
                         const pct = Math.min(100, Math.max(0, (cur / dur) * 100));
                         els.seekSlider.value = pct;
                         els.seekSlider.style.setProperty('--progress', `${pct}%`);
-                        if (!state.islandSeeking) {
+                        updateProgressPetPosition('youtube', pct, Boolean(state.roomData?.isPlaying));
+                        if (state.islandActiveSource === 'youtube' && !state.islandSeeking) {
+                            els.islandCurTime.textContent = formatTime(cur);
+                            els.islandDurTime.textContent = formatTime(dur);
                             els.islandSeekSlider.value = pct;
                             els.islandSeekSlider.style.setProperty('--progress', `${pct}%`);
                         }
-                        updateProgressPetPosition('youtube', pct, Boolean(state.roomData?.isPlaying));
                     }
                 }
                 if (!state.scIsSeeking && state.scReady && state.scWidget) {
@@ -2734,6 +2729,7 @@ Trúng Thưởng</textarea>
                         state.scWidget.getDuration((durMs) => {
                             const curSec = (posMs || 0) / 1000;
                             const durSec = (durMs || 0) / 1000;
+                            state.scCurSec = curSec;
                             state.scDurationSec = durSec;
                             els.scCurrentTimeLabel.textContent = formatTime(curSec);
                             els.scDurationLabel.textContent = durSec > 0 ? formatTime(durSec) : '--:--';
@@ -2742,6 +2738,12 @@ Trúng Thưởng</textarea>
                                 els.scSeekSlider.value = pct;
                                 els.scSeekSlider.style.setProperty('--progress', `${pct}%`);
                                 updateProgressPetPosition('soundcloud', pct, scIsPlayingState);
+                                if (state.islandActiveSource === 'soundcloud' && !state.islandSeeking) {
+                                    els.islandCurTime.textContent = formatTime(curSec);
+                                    els.islandDurTime.textContent = formatTime(durSec);
+                                    els.islandSeekSlider.value = pct;
+                                    els.islandSeekSlider.style.setProperty('--progress', `${pct}%`);
+                                }
                             }
                         });
                     });
@@ -2774,6 +2776,17 @@ Trúng Thưởng</textarea>
             const nextPlaying = !state.roomData.isPlaying;
             let curPos = getExpectedPosition(state.roomData);
             if (state.ytReady && state.ytPlayer?.getCurrentTime) curPos = state.ytPlayer.getCurrentTime();
+
+            // Immediate local response
+            state.roomData.isPlaying = nextPlaying;
+            state.roomData.position = curPos;
+            state.roomData.updatedAt = Date.now();
+            if (state.ytReady && state.ytPlayer) {
+                if (nextPlaying) state.ytPlayer.playVideo();
+                else state.ytPlayer.pauseVideo();
+            }
+            updatePlayerUI(state.roomData);
+
             try {
                 await updateDoc(getRoomDocRef(state.roomId), { isPlaying: nextPlaying, position: curPos, updatedAt: Date.now() });
             } catch (e) {}
@@ -2804,6 +2817,9 @@ Trúng Thưởng</textarea>
             let dur = state.ytReady && state.ytPlayer?.getDuration ? (state.ytPlayer.getDuration() || 0) : 0;
             if (dur <= 0) return;
             const newPos = (Number(els.seekSlider.value) / 100) * dur;
+            state.roomData.position = newPos;
+            state.roomData.updatedAt = Date.now();
+            if (state.ytReady && state.ytPlayer?.seekTo) state.ytPlayer.seekTo(newPos, true);
             try { await updateDoc(getRoomDocRef(state.roomId), { position: newPos, updatedAt: Date.now() }); } catch (e) {}
         });
 
@@ -2946,6 +2962,7 @@ Trúng Thưởng</textarea>
         async function playTrackImmediately(trackObj) {
             if (!state.roomId || !currentUser) return;
             unlockMobileMediaSession();
+            state.islandActiveSource = 'youtube';
             const cleanTrack = {
                 type: trackObj.type || 'youtube',
                 url: trackObj.url,
@@ -2972,7 +2989,7 @@ Trúng Thưởng</textarea>
         }
 
         // ------------------------------------------
-        // 10. SOUNDCLOUD ENGINE & HIGHLIGHT QUEUE
+        // 10. SOUNDCLOUD ENGINE & DYNAMIC ISLAND SYNC
         // ------------------------------------------
         function initSoundCloudWidget() {
             if (state.scWidget) return;
@@ -2984,11 +3001,12 @@ Trúng Thưởng</textarea>
             });
             state.scWidget.bind(window.SC.Widget.Events.PLAY, () => {
                 scIsPlayingState = true;
+                state.islandActiveSource = 'soundcloud';
                 els.scPlayerCard?.classList.add('active-playing-glow');
                 els.scVinylDisc?.classList.remove('vinyl-paused');
                 els.scProgressPet?.classList.remove('progress-pet-paused');
                 els.scPlayIcon.setAttribute('data-lucide', 'pause');
-                lucide.createIcons();
+                syncDynamicIslandDisplay();
             });
             state.scWidget.bind(window.SC.Widget.Events.PAUSE, () => {
                 scIsPlayingState = false;
@@ -2996,7 +3014,7 @@ Trúng Thưởng</textarea>
                 els.scVinylDisc?.classList.add('vinyl-paused');
                 els.scProgressPet?.classList.add('progress-pet-paused');
                 els.scPlayIcon.setAttribute('data-lucide', 'play');
-                lucide.createIcons();
+                syncDynamicIslandDisplay();
             });
             state.scWidget.bind(window.SC.Widget.Events.FINISH, () => {
                 const activeTab = getActiveTabObj(state.scTabs, state.scActiveTabId);
@@ -3030,6 +3048,10 @@ Trúng Thưởng</textarea>
             state.scCurrentUrl = cleanUrl;
             state.scLoadedTrackKey = embedSrc || cleanUrl;
             if (displayTitle) els.scTrackTitle.textContent = displayTitle;
+            if (autoPlay) {
+                state.islandActiveSource = 'soundcloud';
+                syncDynamicIslandDisplay();
+            }
 
             const finalSrc = embedSrc
                 ? embedSrc.replace(/auto_play=(true|false)/i, `auto_play=${autoPlay}`)
@@ -3078,6 +3100,7 @@ Trúng Thưởng</textarea>
 
         els.scPlayPauseBtn.addEventListener('click', () => {
             unlockMobileMediaSession();
+            state.islandActiveSource = 'soundcloud';
             if (state.scReady && state.scWidget) state.scWidget.toggle();
         });
         els.scSyncNowBtn.addEventListener('click', () => {
@@ -3170,6 +3193,7 @@ Trúng Thưởng</textarea>
 
         async function playSoundCloudDirect(scUrl, customTitle = '') {
             unlockMobileMediaSession();
+            state.islandActiveSource = 'soundcloud';
             const cleanUrl = extractSoundCloudUrl(scUrl);
             const meta = await fetchSoundCloudOEmbed(cleanUrl);
             const titleToUse = (meta?.title ? `${meta.title}${meta.author ? ' - ' + meta.author : ''}` : customTitle) || cleanUrl;
@@ -3491,15 +3515,9 @@ Trúng Thưởng</textarea>
             await pushCaroState(false);
         }
 
-        // Troll popup on clicking "Ver 1.5" in game panel
-        els.gameVerSecretBtn?.addEventListener('click', () => {
-            els.trollVerModal.classList.remove('hidden');
-        });
-        els.closeTrollVerBtn?.addEventListener('click', () => {
-            els.trollVerModal.classList.add('hidden');
-        });
+        els.gameVerSecretBtn?.addEventListener('click', () => els.trollVerModal.classList.remove('hidden'));
+        els.closeTrollVerBtn?.addEventListener('click', () => els.trollVerModal.classList.add('hidden'));
 
-        // Hidden game cheat trigger ONLY on clicking "Cù Trọng Xoay" in footer
         els.secretGameCheatTrigger?.addEventListener('click', () => {
             if (state.caro.cheatUnlocked) {
                 if (state.activeGameTab === 'caro') els.caroCheatBar.classList.toggle('hidden');
@@ -3760,9 +3778,7 @@ Trúng Thưởng</textarea>
             const rawLines = (els.wheelNamesInput.value || '').split('\n').map(s => s.trim()).filter(Boolean);
             const fallbackNames = rawLines.length ? rawLines : ['Ô 1', 'Ô 2'];
             const slices = [];
-            for (let i = 0; i < count; i++) {
-                slices.push(fallbackNames[i % fallbackNames.length]);
-            }
+            for (let i = 0; i < count; i++) slices.push(fallbackNames[i % fallbackNames.length]);
             state.wheelSlices = slices;
             if (state.forcedWheelIdx !== null && state.forcedWheelIdx >= slices.length) state.forcedWheelIdx = null;
             renderWheelCheatTargets();
@@ -3827,16 +3843,16 @@ Trúng Thưởng</textarea>
                 ctx.rotate(start + arc / 2);
                 ctx.textAlign = 'right';
                 ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.font = 'bold 11px Inter, sans-serif';
                 ctx.shadowColor = 'rgba(0,0,0,0.8)';
                 ctx.shadowBlur = 4;
-                const shortLabel = label.length > 14 ? label.slice(0, 13) + '…' : label;
-                ctx.fillText(shortLabel, r - 14, 4);
+                const shortLabel = label.length > 13 ? label.slice(0, 12) + '…' : label;
+                ctx.fillText(shortLabel, r - 12, 4);
                 ctx.restore();
             });
 
             ctx.beginPath();
-            ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+            ctx.arc(cx, cy, 16, 0, Math.PI * 2);
             ctx.fillStyle = '#09090b';
             ctx.fill();
             ctx.lineWidth = 3;
@@ -3863,7 +3879,7 @@ Trúng Thưởng</textarea>
                     requestAnimationFrame(step);
                 } else {
                     els.wheelResultBox.classList.remove('hidden');
-                    els.wheelResultBox.innerHTML = `<span class="text-zinc-400"><b>${escapeHtml(wheelData.spinner || 'Thành viên')}</b> quay trúng:</span> <span class="text-sm font-black text-amber-300 ml-1">🎉 ${escapeHtml(slices[winIdx])}</span>`;
+                    els.wheelResultBox.innerHTML = `<span class="text-zinc-400"><b>${escapeHtml(wheelData.spinner || 'Thành viên')}</b> quay trúng:</span> <span class="text-xs font-black text-amber-300 ml-1">🎉 ${escapeHtml(slices[winIdx])}</span>`;
                 }
             }
             requestAnimationFrame(step);
@@ -3879,9 +3895,7 @@ Trúng Thưởng</textarea>
             state.wheelLastSpinAt = spunAt;
             const wheelPayload = { slices, winIdx, spinner: state.nickname, spunAt };
             animateLuckyWheelToResult(wheelPayload);
-            try {
-                await updateDoc(getRoomDocRef(state.roomId), { wheelGame: wheelPayload });
-            } catch (e) {}
+            try { await updateDoc(getRoomDocRef(state.roomId), { wheelGame: wheelPayload }); } catch (e) {}
         });
 
         function switchMiniGameTab(tab) {
@@ -3924,7 +3938,7 @@ Trúng Thưởng</textarea>
         els.tabDrawBtn?.addEventListener('click', () => switchMiniGameTab('draw'));
 
         // ------------------------------------------
-        // 14B. PICTIONARY FREEHAND DRAWING ENGINE (SYNCED WITH ROOM)
+        // 14B. PICTIONARY FREEHAND DRAWING ENGINE
         // ------------------------------------------
         let drawBrushColor = '#ffffff';
         let isDrawingStroke = false;
@@ -3968,20 +3982,13 @@ Trúng Thưởng</textarea>
                 const ts = Date.now();
                 lastAppliedDrawAt = ts;
                 await updateDoc(getRoomDocRef(state.roomId), {
-                    pictionaryBoard: {
-                        image: dataUrl,
-                        artist: state.nickname,
-                        updatedAt: ts
-                    }
+                    pictionaryBoard: { image: dataUrl, artist: state.nickname, updatedAt: ts }
                 });
             } catch (e) {}
         }
 
         if (els.pictionaryCanvas) {
-            const startStroke = (x, y) => {
-                isDrawingStroke = true;
-                lastDrawPoint = getCanvasCoords(els.pictionaryCanvas, x, y);
-            };
+            const startStroke = (x, y) => { isDrawingStroke = true; lastDrawPoint = getCanvasCoords(els.pictionaryCanvas, x, y); };
             const moveStroke = (x, y) => {
                 if (!isDrawingStroke || !lastDrawPoint) return;
                 const pt = getCanvasCoords(els.pictionaryCanvas, x, y);
@@ -3999,16 +4006,8 @@ Trúng Thưởng</textarea>
             els.pictionaryCanvas.addEventListener('mousemove', (e) => moveStroke(e.clientX, e.clientY));
             window.addEventListener('mouseup', endStroke);
 
-            els.pictionaryCanvas.addEventListener('touchstart', (e) => {
-                e.preventDefault();
-                const t = e.touches[0];
-                if (t) startStroke(t.clientX, t.clientY);
-            }, { passive: false });
-            els.pictionaryCanvas.addEventListener('touchmove', (e) => {
-                e.preventDefault();
-                const t = e.touches[0];
-                if (t) moveStroke(t.clientX, t.clientY);
-            }, { passive: false });
+            els.pictionaryCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); const t = e.touches[0]; if (t) startStroke(t.clientX, t.clientY); }, { passive: false });
+            els.pictionaryCanvas.addEventListener('touchmove', (e) => { e.preventDefault(); const t = e.touches[0]; if (t) moveStroke(t.clientX, t.clientY); }, { passive: false });
             els.pictionaryCanvas.addEventListener('touchend', endStroke);
         }
 
@@ -4155,7 +4154,6 @@ Trúng Thưởng</textarea>
             }, 10100);
         }
 
-        // Hidden Admin Broadcast trigger on clicking "Giáo sư" in footer
         els.secretAdminBroadcastTrigger?.addEventListener('click', () => {
             els.adminBroadcastModal.classList.remove('hidden');
             els.adminModalPassInput.focus();
@@ -4184,7 +4182,6 @@ Trúng Thưởng</textarea>
             }
         });
 
-        // Rename Member Modal
         els.openRenameModalBtn?.addEventListener('click', () => {
             els.renameMemberInput.value = state.nickname;
             els.renameModal.classList.remove('hidden');
@@ -4216,10 +4213,7 @@ Trúng Thưởng</textarea>
                         state.vipBalances = balances;
                         const updatedNamedWallets = syncNamedWalletFromBalances(balances, state.vipNamedWallets);
                         renderVipBalancesUI();
-                        await updateDoc(getRoomDocRef(state.roomId), {
-                            vipBalances: balances,
-                            vipNamedWallets: updatedNamedWallets
-                        });
+                        await updateDoc(getRoomDocRef(state.roomId), { vipBalances: balances, vipNamedWallets: updatedNamedWallets });
                     }
                     showToast(`Đã đổi tên thành "${state.nickname}"!`, "success");
                 } catch (e) {}
@@ -4298,9 +4292,7 @@ Trúng Thưởng</textarea>
             els.vipMoneyBar?.classList.toggle('hidden', !isVip);
             els.ytVipSavedTag?.classList.toggle('hidden', !isVip);
             els.scVipSavedTag?.classList.toggle('hidden', !isVip);
-            document.querySelectorAll('.vip-only-badge').forEach(badge => {
-                badge.classList.toggle('hidden', !isVip);
-            });
+            document.querySelectorAll('.vip-only-badge').forEach(badge => badge.classList.toggle('hidden', !isVip));
 
             if (isVip) {
                 state.vipNamedWallets = loadLocalNamedWallets();
@@ -4369,10 +4361,7 @@ Trúng Thưởng</textarea>
                 state.vipBalances = mergedBalances;
                 const updatedNamed = syncNamedWalletFromBalances(mergedBalances, serverNamed);
                 renderVipBalancesUI();
-                await updateDoc(roomRef, {
-                    vipBalances: mergedBalances,
-                    vipNamedWallets: updatedNamed
-                });
+                await updateDoc(roomRef, { vipBalances: mergedBalances, vipNamedWallets: updatedNamed });
             }
 
             await setDoc(getListenerDocRef(roomId, userId), { uid: userId, nickname: state.nickname, lastSeen: Date.now() }, { merge: true });
@@ -4413,14 +4402,16 @@ Trúng Thưởng</textarea>
                 renderYouTubeQueue();
                 renderSoundCloudQueue();
                 updatePlayerUI(data);
+                syncPlaybackEngine(data);
+                if (data.soundCloudTrack) syncSoundCloudFromRoom(data.soundCloudTrack);
+                if (data.caroGame) syncCaroFromRoom(data.caroGame);
+                if (data.chessGame) syncChessFromRoom(data.chessGame);
+
                 if (isVip && (data.vipBalances || data.vipNamedWallets)) {
                     const serverNamed = data.vipNamedWallets || {};
                     state.vipBalances = { ...(data.vipBalances || {}) };
                     if (!state.vipBalances[userId]) {
-                        state.vipBalances[userId] = {
-                            nickname: state.nickname,
-                            balance: resolveInitialVipBalance(state.nickname, serverNamed)
-                        };
+                        state.vipBalances[userId] = { nickname: state.nickname, balance: resolveInitialVipBalance(state.nickname, serverNamed) };
                     }
                     syncNamedWalletFromBalances(state.vipBalances, serverNamed);
                     renderVipBalancesUI();
