@@ -14,6 +14,7 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://www.youtube.com/iframe_api"></script>
     <script src="https://w.soundcloud.com/player/api.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
 
     <style>
         :root {
@@ -767,8 +768,8 @@
                         <button type="button" data-theme="obsidian" title="Vàng Đồng Đen"
                             class="theme-btn w-4 h-4 rounded-full bg-gradient-to-br from-amber-700 to-stone-900 opacity-75 hover:opacity-100 transition transform hover:scale-110"></button>
 
-                        <!-- VIP Special Effects (Drops to New Line on Mobile When Unlocked) -->
-                        <div id="vip-theme-effects-group" class="hidden basis-full sm:basis-auto flex items-center flex-wrap gap-1.5 pt-1.5 sm:pt-0 mt-1 sm:mt-0 border-t sm:border-t-0 border-zinc-800 sm:pl-1.5 sm:border-l">
+                        <!-- VIP Special Effects (Hidden Completely Until LIVE Password 2303 Unlocked) -->
+                        <div id="vip-theme-effects-group" style="display: none;" class="hidden basis-full sm:basis-auto items-center flex-wrap gap-1.5 pt-1.5 sm:pt-0 mt-1 sm:mt-0 border-t sm:border-t-0 border-zinc-800 sm:pl-1.5 sm:border-l">
                             <button type="button" data-theme="money" title="💸 Mưa Tiền Tung Tóe"
                                 class="theme-btn px-1.5 py-0.5 rounded-full bg-emerald-600/80 text-[10px] leading-none transition transform hover:scale-110">💸</button>
                             <button type="button" data-theme="rain" title="🌧️ Mưa Đêm Lofi"
@@ -2187,6 +2188,20 @@ Trúng Thưởng</textarea>
             });
         }
 
+        function setVipThemesVisibility(unlocked) {
+            state.effectsUnlocked = Boolean(unlocked);
+            if (!els.vipThemeEffectsGroup) return;
+            if (state.effectsUnlocked) {
+                els.vipThemeEffectsGroup.style.display = 'flex';
+                els.vipThemeEffectsGroup.classList.remove('hidden');
+                els.vipThemeEffectsGroup.classList.add('flex');
+            } else {
+                els.vipThemeEffectsGroup.style.display = 'none';
+                els.vipThemeEffectsGroup.classList.add('hidden');
+                els.vipThemeEffectsGroup.classList.remove('flex');
+            }
+        }
+
         function applyTheme(themeName, mtpIdx = state.activeMtpIndex) {
             const validThemes = ['cyberpunk', 'crimson', 'indigo', 'matrix', 'sunset', 'obsidian', 'money', 'rain', 'noon', 'noel', 'tet', 'mtp'];
             const nextTheme = validThemes.includes(themeName) ? themeName : 'cyberpunk';
@@ -2219,6 +2234,13 @@ Trúng Thưởng</textarea>
             btn.addEventListener('click', async () => {
                 const theme = btn.getAttribute('data-theme');
                 if (!theme) return;
+                const vipThemes = ['money', 'rain', 'noon', 'noel', 'tet', 'mtp'];
+                if (vipThemes.includes(theme) && !state.effectsUnlocked) {
+                    els.themePasswordBox?.classList.remove('hidden');
+                    els.themePassInput?.focus();
+                    showToast("🔒 Bấm LIVE & nhập mật khẩu 2303 để dùng màu hiệu ứng VIP!", "error");
+                    return;
+                }
                 if (theme === 'mtp') {
                     els.mtpPhotoPickerBar?.classList.toggle('hidden');
                     renderMtpPhotoOptions();
@@ -2235,8 +2257,17 @@ Trúng Thưởng</textarea>
         els.mtpPickerCloseBtn?.addEventListener('click', () => els.mtpPhotoPickerBar?.classList.add('hidden'));
 
         els.themeSecretTrigger?.addEventListener('click', () => {
-            if (state.effectsUnlocked || isVipRoom()) {
-                els.vipThemeEffectsGroup?.classList.toggle('hidden');
+            if (state.effectsUnlocked) {
+                const isCurrentlyHidden = els.vipThemeEffectsGroup?.style.display === 'none' || els.vipThemeEffectsGroup?.classList.contains('hidden');
+                if (isCurrentlyHidden) {
+                    els.vipThemeEffectsGroup.style.display = 'flex';
+                    els.vipThemeEffectsGroup.classList.remove('hidden');
+                    els.vipThemeEffectsGroup.classList.add('flex');
+                } else {
+                    els.vipThemeEffectsGroup.style.display = 'none';
+                    els.vipThemeEffectsGroup.classList.add('hidden');
+                    els.vipThemeEffectsGroup.classList.remove('flex');
+                }
                 return;
             }
             els.themePasswordBox?.classList.toggle('hidden');
@@ -2247,41 +2278,51 @@ Trúng Thưởng</textarea>
             if (els.themePassInput.value.trim() === THEME_SECRET_PASSWORD) {
                 els.themePassInput.value = '';
                 els.themePasswordBox.classList.add('hidden');
-                state.effectsUnlocked = true;
-                els.vipThemeEffectsGroup?.classList.remove('hidden');
+                setVipThemesVisibility(true);
                 showToast("✨ Đã mở khóa hiệu ứng màu nền đặc biệt!", "success");
             } else {
                 showToast("Sai mật khẩu hiệu ứng!", "error");
             }
         });
+        els.leaveRoomBtn?.addEventListener('click', async () => {
+            const oldRoomId = state.roomId;
+            cleanupSubscriptions();
+            state.roomId = null;
+            state.roomData = null;
+            if (state.ytFallbackMode) sendYouTubeIframeCommand('pauseVideo');
+            else if (state.ytReady && state.ytPlayer) { try { state.ytPlayer.pauseVideo(); } catch (e) {} }
+            if (state.scReady && state.scWidget) { try { state.scWidget.pause(); } catch (e) {} }
+            els.html5Audio.pause();
+            if (oldRoomId && db && currentUser && !currentUser.isMock) {
+                try { await deleteDoc(getListenerDocRef(oldRoomId, userId)); } catch (e) {}
+            }
+            els.roomView.classList.add('hidden');
+            els.lobbyView.classList.remove('hidden');
+            setVipThemesVisibility(false);
+            els.mtpPhotoPickerBar?.classList.add('hidden');
+            els.themePasswordBox?.classList.add('hidden');
+        });
 
-        els.blurSettingsBtn?.addEventListener('click', () => {
-            els.blurSettingsPopover?.classList.toggle('hidden');
+        els.footerAdminSecretBtn?.addEventListener('click', () => {
+            els.adminMsgModal?.classList.remove('hidden');
+            if (els.adminMsgInput) els.adminMsgInput.focus();
         });
-        els.cardBlurSlider?.addEventListener('input', () => {
-            applyCardBlurLevel(els.cardBlurSlider.value);
-        });
-        els.cardBlurSlider?.addEventListener('change', async () => {
-            const val = Number(els.cardBlurSlider.value);
-            applyCardBlurLevel(val);
+        els.closeAdminMsgBtn?.addEventListener('click', () => els.adminMsgModal?.classList.add('hidden'));
+        els.cancelAdminMsgBtn?.addEventListener('click', () => els.adminMsgModal?.classList.add('hidden'));
+        els.sendAdminMsgBtn?.addEventListener('click', async () => {
+            const text = (els.adminMsgInput?.value || '').trim();
+            if (!text) return;
+            els.adminMsgInput.value = '';
+            els.adminMsgModal?.classList.add('hidden');
+            const sentAt = Date.now();
+            state.lastAdminBroadcastAt = sentAt;
+            showAdminFullScreenBanner(text);
             if (state.roomId && currentUser) {
-                await safeUpdateRoom(state.roomId, { cardBlurPx: val });
+                await safeUpdateRoom(state.roomId, {
+                    adminBroadcast: { text, sender: state.nickname, sentAt }
+                });
             }
         });
-
-        function syncHeaderSpacerPadding() {
-            if (!els.roomStickyHeader || !els.roomView) return;
-            const h = els.roomStickyHeader.offsetHeight;
-            if (h > 0) els.roomView.style.paddingTop = `${h + 18}px`;
-        }
-        window.addEventListener('resize', syncHeaderSpacerPadding);
-
-        // ------------------------------------------
-        // 5. VIP ROOM (2303) WALLETS & HISTORY STORAGE
-        // ------------------------------------------
-        function isVipRoom() {
-            return state.roomId === VIP_ROOM_ID;
-        }
 
         function updateVipUiBadges() {
             const vip = isVipRoom();
@@ -2290,375 +2331,245 @@ Trúng Thưởng</textarea>
             els.ytVipSavedTag?.classList.toggle('hidden', !vip);
             els.scVipSavedTag?.classList.toggle('hidden', !vip);
             document.querySelectorAll('.vip-only-badge').forEach(el => el.classList.toggle('hidden', !vip));
-            if (vip) {
-                state.effectsUnlocked = true;
-                els.vipThemeEffectsGroup?.classList.remove('hidden');
-            }
+            setVipThemesVisibility(state.effectsUnlocked);
         }
 
-        function loadLocalNamedWallets() {
-            try {
-                return JSON.parse(localStorage.getItem(VIP_NAMED_WALLETS_KEY) || '{}') || {};
-            } catch (e) {
-                return {};
-            }
+        function isVipRoom() {
+            return String(state.roomId || '').trim() === VIP_ROOM_ID;
         }
 
-        function saveLocalNamedWallets(map) {
-            try {
-                localStorage.setItem(VIP_NAMED_WALLETS_KEY, JSON.stringify(map || {}));
-            } catch (e) {}
+        function extractYouTubeId(raw) {
+            if (!raw) return null;
+            const s = String(raw).trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+            const m = s.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|v\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+            return m ? m[1] : null;
         }
 
-        function loadVipHistoryLocally() {
-            try {
-                return JSON.parse(localStorage.getItem(VIP_STORAGE_KEY) || 'null');
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function saveVipHistoryLocally(ytTabs = state.ytTabs, ytActiveTabId = state.ytActiveTabId, scTabs = state.scTabs, scActiveTabId = state.scActiveTabId) {
-            if (!isVipRoom()) return;
-            try {
-                localStorage.setItem(VIP_STORAGE_KEY, JSON.stringify({
-                    ytTabs, ytActiveTabId, scTabs, scActiveTabId, savedAt: Date.now()
-                }));
-            } catch (e) {}
-        }
-
-        async function ensureMyVipWalletInitialized() {
-            if (!isVipRoom() || !state.roomId) return;
-            const named = loadLocalNamedWallets();
-            const existingBal = state.vipBalances[userId]?.balance
-                ?? named[state.nickname]
-                ?? INITIAL_VIP_BALANCE;
-            state.vipBalances[userId] = { nickname: state.nickname, balance: existingBal };
-            state.vipNamedWallets[state.nickname] = existingBal;
-            saveLocalNamedWallets(state.vipNamedWallets);
-            renderVipMoneyUI();
-            await safeUpdateRoom(state.roomId, {
-                vipBalances: state.vipBalances,
-                vipNamedWallets: state.vipNamedWallets
-            });
-        }
-
-        function renderVipMoneyUI() {
-            if (!isVipRoom()) return;
-            const myEntry = state.vipBalances[userId] || { nickname: state.nickname, balance: INITIAL_VIP_BALANCE };
-            if (els.myVipBalanceLabel) els.myVipBalanceLabel.textContent = formatVnd(myEntry.balance);
-
-            const entries = Object.entries(state.vipBalances);
-            if (els.vipAllBalancesList) {
-                els.vipAllBalancesList.innerHTML = entries.map(([uid, info]) => `
-                    <span class="px-2 py-0.5 rounded-full ${uid === userId ? 'bg-amber-500/25 border border-amber-400/50 text-amber-200 font-bold' : 'bg-zinc-900 border border-zinc-700 text-zinc-300'}">
-                        ${escapeHtml(info.nickname)}: <b class="font-mono text-emerald-300">${formatVnd(info.balance)}</b>
-                    </span>
-                `).join('');
-            }
-            if (els.cheatDeductTargetSelect) {
-                const prevVal = els.cheatDeductTargetSelect.value;
-                els.cheatDeductTargetSelect.innerHTML = `<option value="">-- Chọn người trừ tiền --</option>` +
-                    entries.filter(([uid]) => uid !== userId).map(([uid, info]) =>
-                        `<option value="${escapeHtml(uid)}">${escapeHtml(info.nickname)} (${formatVnd(info.balance)})</option>`
-                    ).join('');
-                if (prevVal) els.cheatDeductTargetSelect.value = prevVal;
-            }
-        }
-
-        function triggerVipMoneyBurst() {
-            if (!els.vipBurstLayer) return;
-            const icons = ['💰', '💵', '💎', '🤑', '🪙', '👑'];
-            for (let i = 0; i < 18; i++) {
-                const el = document.createElement('span');
-                el.className = 'vip-burst-item text-3xl';
-                el.textContent = icons[i % icons.length];
-                const angle = (Math.PI * 2 * i) / 18;
-                const dist = 110 + (i % 4) * 45;
-                el.style.setProperty('--tx', `${Math.round(Math.cos(angle) * dist)}px`);
-                el.style.setProperty('--ty', `${Math.round(Math.sin(angle) * dist - 60)}px`);
-                el.style.setProperty('--rot', `${(i % 2 === 0 ? 1 : -1) * 320}deg`);
-                els.vipBurstLayer.appendChild(el);
-                setTimeout(() => el.remove(), 2500);
-            }
-        }
-
-        function showVipMatchResultPopup(isWinner, amount, gameName, otherName) {
-            if (!els.vipMatchResultOverlay) return;
-            els.vipMatchResultEmoji.textContent = isWinner ? '🤑💰🎉' : '😭💸💔';
-            els.vipMatchResultTitle.textContent = isWinner
-                ? `THẮNG ${gameName.toUpperCase()}! +${formatVnd(amount)}`
-                : `THUA ${gameName.toUpperCase()}! -${formatVnd(amount)}`;
-            els.vipMatchResultTitle.className = isWinner
-                ? 'text-xl font-black text-emerald-300 tracking-wide'
-                : 'text-xl font-black text-rose-400 tracking-wide';
-            els.vipMatchResultSubtitle.textContent = isWinner
-                ? `Bạn đã húp trọn ${formatVnd(amount)} từ ${otherName || 'đối thủ'}!`
-                : `Bạn đã chuyển ${formatVnd(amount)} cho ${otherName || 'đối thủ'}!`;
-            els.vipMatchResultOverlay.classList.remove('hidden');
-            if (isWinner) triggerVipMoneyBurst();
-        }
-        els.vipMatchResultCloseBtn?.addEventListener('click', () => els.vipMatchResultOverlay?.classList.add('hidden'));
-
-        async function settleVipMatchMoney(winPlayer, losePlayer, gameName) {
-            if (!isVipRoom() || !winPlayer || !losePlayer || winPlayer.uid === losePlayer.uid) return;
-            const winCur = state.vipBalances[winPlayer.uid]?.balance ?? INITIAL_VIP_BALANCE;
-            const loseCur = state.vipBalances[losePlayer.uid]?.balance ?? INITIAL_VIP_BALANCE;
-            const transfer = Math.min(MATCH_BET_AMOUNT, Math.max(0, loseCur));
-            state.vipBalances[winPlayer.uid] = { nickname: winPlayer.nickname, balance: winCur + transfer };
-            state.vipBalances[losePlayer.uid] = { nickname: losePlayer.nickname, balance: Math.max(0, loseCur - transfer) };
-            state.vipNamedWallets[winPlayer.nickname] = state.vipBalances[winPlayer.uid].balance;
-            state.vipNamedWallets[losePlayer.nickname] = state.vipBalances[losePlayer.uid].balance;
-            saveLocalNamedWallets(state.vipNamedWallets);
-            renderVipMoneyUI();
-            const eventObj = {
-                id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                winnerUid: winPlayer.uid,
-                winnerName: winPlayer.nickname,
-                loserUid: losePlayer.uid,
-                loserName: losePlayer.nickname,
-                amount: transfer,
-                gameName
-            };
-            state.lastMoneyEventId = eventObj.id;
-            if (winPlayer.uid === userId) showVipMatchResultPopup(true, transfer, gameName, losePlayer.nickname);
-            else if (losePlayer.uid === userId) showVipMatchResultPopup(false, transfer, gameName, winPlayer.nickname);
-            await safeUpdateRoom(state.roomId, {
-                vipBalances: state.vipBalances,
-                vipNamedWallets: state.vipNamedWallets,
-                vipMoneyEvent: eventObj
-            });
-        }
-
-        els.cheatAddMyMoneyBtn?.addEventListener('click', async () => {
-            if (!isVipRoom()) return;
-            const amt = Math.max(1000, Number(els.cheatMoneyAmountInput?.value) || 0);
-            const cur = state.vipBalances[userId]?.balance ?? INITIAL_VIP_BALANCE;
-            state.vipBalances[userId] = { nickname: state.nickname, balance: cur + amt };
-            state.vipNamedWallets[state.nickname] = cur + amt;
-            saveLocalNamedWallets(state.vipNamedWallets);
-            renderVipMoneyUI();
-            triggerVipMoneyBurst();
-            await safeUpdateRoom(state.roomId, { vipBalances: state.vipBalances, vipNamedWallets: state.vipNamedWallets });
-            showToast(`💰 Đã cộng ${formatVnd(amt)} vào ví của bạn!`, "success");
-        });
-
-        els.cheatDeductOtherMoneyBtn?.addEventListener('click', async () => {
-            if (!isVipRoom()) return;
-            const targetUid = els.cheatDeductTargetSelect?.value;
-            if (!targetUid || !state.vipBalances[targetUid]) {
-                showToast("Hãy chọn thành viên cần trừ tiền!", "error");
-                return;
-            }
-            const amt = Math.max(1000, Number(els.cheatMoneyAmountInput?.value) || 0);
-            const target = state.vipBalances[targetUid];
-            target.balance = Math.max(0, (target.balance || 0) - amt);
-            state.vipNamedWallets[target.nickname] = target.balance;
-            saveLocalNamedWallets(state.vipNamedWallets);
-            renderVipMoneyUI();
-            await safeUpdateRoom(state.roomId, { vipBalances: state.vipBalances, vipNamedWallets: state.vipNamedWallets });
-            showToast(`💸 Đã trừ ${formatVnd(amt)} của ${target.nickname}!`, "info");
-        });
-
-        // ------------------------------------------
-        // 6. DYNAMIC ISLAND & AUDIO VISUALIZER
-        // ------------------------------------------
-        const TRACK_PETS = ['🐱', '🐶', '🐰', '🦊', '🐼', '🐨', '🐯', '🦁', '🐸', '🐧', '🦄', '🐥'];
-
-        function assignPetForTrack(source, key) {
-            const str = String(key || source || '');
+        const PET_POOL = ['🐱', '🐶', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐸', '🐵', '🐧', '🐥', '🦄'];
+        function assignPetForTrack(platform, key) {
             let hash = 0;
+            const str = String(key || platform);
             for (let i = 0; i < str.length; i++) hash = ((hash << 5) - hash) + str.charCodeAt(i);
-            const pet = TRACK_PETS[Math.abs(hash) % TRACK_PETS.length];
-            if (source === 'youtube') {
-                state.ytPetEmoji = pet;
-                if (els.ytProgressPet) els.ytProgressPet.textContent = pet;
-            } else {
+            const pet = PET_POOL[Math.abs(hash) % PET_POOL.length];
+            if (platform === 'soundcloud') {
                 state.scPetEmoji = pet;
                 if (els.scProgressPet) els.scProgressPet.textContent = pet;
+            } else {
+                state.ytPetEmoji = pet;
+                if (els.ytProgressPet) els.ytProgressPet.textContent = pet;
             }
+            if (els.islandProgressPet) els.islandProgressPet.textContent = pet;
         }
 
-        function updateProgressPetPosition(source, pct, isPlaying) {
+        function updateProgressPetPosition(platform, pct, isPlaying) {
             const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
-            const leftCalc = `calc(${clamped}% + ${7 - clamped * 0.14}px)`;
-            if (source === 'youtube' && els.ytProgressPet) {
-                els.ytProgressPet.style.left = leftCalc;
-                els.ytProgressPet.classList.toggle('progress-pet-paused', !isPlaying);
-            } else if (source === 'soundcloud' && els.scProgressPet) {
-                els.scProgressPet.style.left = leftCalc;
-                els.scProgressPet.classList.toggle('progress-pet-paused', !isPlaying);
+            const petEl = platform === 'soundcloud' ? els.scProgressPet : els.ytProgressPet;
+            if (petEl) {
+                petEl.style.left = `calc(${clamped}% + ${7 - clamped * 0.14}px)`;
+                petEl.classList.toggle('progress-pet-paused', !isPlaying);
             }
-            const ytPlaying = Boolean(state.roomData?.isPlaying);
-            const useSc = (state.islandActiveSource === 'soundcloud' && !ytPlaying) || (!ytPlaying && scIsPlayingState);
-            if (((useSc && source === 'soundcloud') || (!useSc && source === 'youtube')) && els.islandProgressPet) {
-                els.islandProgressPet.style.left = leftCalc;
-                els.islandProgressPet.textContent = source === 'soundcloud' ? state.scPetEmoji : state.ytPetEmoji;
+            if (els.islandProgressPet) {
+                els.islandProgressPet.style.left = `calc(${clamped}% + ${7 - clamped * 0.14}px)`;
                 els.islandProgressPet.classList.toggle('progress-pet-paused', !isPlaying);
             }
         }
 
         function syncDynamicIslandDisplay() {
-            const ytTrack = state.roomData?.currentTrack;
             const ytPlaying = Boolean(state.roomData?.isPlaying);
-            const scTrack = state.roomData?.soundCloudTrack;
             const useSc = (state.islandActiveSource === 'soundcloud' && !ytPlaying) || (!ytPlaying && scIsPlayingState);
-
             if (useSc) {
-                const title = scTrack?.title || els.scTrackTitle?.textContent || 'SoundCloud Live';
-                if (els.islandMiniTitle) els.islandMiniTitle.textContent = `☁️ ${title}`;
+                const title = els.scTrackTitle?.textContent || 'SoundCloud Live';
+                if (els.islandMiniTitle) els.islandMiniTitle.textContent = title;
+                if (els.islandPopTitle) els.islandPopTitle.textContent = title;
+                if (els.islandPopArtist) els.islandPopArtist.textContent = 'SoundCloud Live';
+                if (els.islandPopSource) els.islandPopSource.textContent = 'SOUNDCLOUD LIVE';
                 if (els.islandMiniCover) els.islandMiniCover.src = 'https://placehold.co/80x80/ea580c/ffffff?text=SC';
                 if (els.islandPopCover) els.islandPopCover.src = 'https://placehold.co/120x120/ea580c/ffffff?text=SC';
-                if (els.islandPopSource) els.islandPopSource.textContent = 'SoundCloud Live';
-                if (els.islandPopTitle) els.islandPopTitle.textContent = title;
-                if (els.islandPopArtist) els.islandPopArtist.textContent = `Thêm bởi ${scTrack?.addedBy || 'Gà'}`;
                 if (els.islandPlayIcon) els.islandPlayIcon.setAttribute('data-lucide', scIsPlayingState ? 'pause' : 'play');
             } else {
-                const title = ytTrack?.title || 'Đang chờ phát nhạc...';
-                const cover = ytTrack?.cover || 'https://placehold.co/80x80/18181b/a855f7?text=♪';
+                const track = state.roomData?.currentTrack;
+                const title = track?.title || 'Đang chờ phát nhạc...';
+                const cover = track?.cover || 'https://placehold.co/80x80/18181b/a855f7?text=♪';
                 if (els.islandMiniTitle) els.islandMiniTitle.textContent = title;
+                if (els.islandPopTitle) els.islandPopTitle.textContent = track?.title || 'Chưa có bài hát';
+                if (els.islandPopArtist) els.islandPopArtist.textContent = track?.artist || 'NgheNhacNao SuperGa';
+                if (els.islandPopSource) els.islandPopSource.textContent = 'YOUTUBE LIVE';
                 if (els.islandMiniCover) els.islandMiniCover.src = cover;
                 if (els.islandPopCover) els.islandPopCover.src = cover;
-                if (els.islandPopSource) els.islandPopSource.textContent = 'YouTube Live';
-                if (els.islandPopTitle) els.islandPopTitle.textContent = title;
-                if (els.islandPopArtist) els.islandPopArtist.textContent = ytTrack?.artist || 'NgheNhacNao SuperGa';
                 if (els.islandPlayIcon) els.islandPlayIcon.setAttribute('data-lucide', ytPlaying ? 'pause' : 'play');
             }
             lucide.createIcons();
-        }
-
-        function flashDynamicIslandChatNotification(senderName, text) {
-            if (!els.islandMiniTitle) return;
-            els.islandMiniTitle.textContent = `💬 ${senderName}: ${text}`;
-            if (state.islandChatAlertTimer) clearTimeout(state.islandChatAlertTimer);
-            state.islandChatAlertTimer = setTimeout(() => {
-                syncDynamicIslandDisplay();
-            }, 4200);
         }
 
         els.dynamicIslandPill?.addEventListener('click', () => {
             els.dynamicIslandPopover?.classList.toggle('hidden');
             syncDynamicIslandDisplay();
         });
-        els.islandCloseBtn?.addEventListener('click', (e) => {
-            e.stopPropagation();
-            els.dynamicIslandPopover?.classList.add('hidden');
-        });
-        els.islandPlayBtn?.addEventListener('click', (e) => {
-            e.stopPropagation();
+        els.islandCloseBtn?.addEventListener('click', () => els.dynamicIslandPopover?.classList.add('hidden'));
+        els.islandPlayBtn?.addEventListener('click', () => {
             const ytPlaying = Boolean(state.roomData?.isPlaying);
             const useSc = (state.islandActiveSource === 'soundcloud' && !ytPlaying) || (!ytPlaying && scIsPlayingState);
             if (useSc) els.scPlayPauseBtn?.click();
             else els.playPauseBtn?.click();
         });
-        els.islandNextBtn?.addEventListener('click', (e) => {
-            e.stopPropagation();
+        els.islandNextBtn?.addEventListener('click', () => {
             const ytPlaying = Boolean(state.roomData?.isPlaying);
             const useSc = (state.islandActiveSource === 'soundcloud' && !ytPlaying) || (!ytPlaying && scIsPlayingState);
             if (useSc) els.scNextBtn?.click();
             else els.ytNextBtn?.click();
         });
-        els.islandSyncBtn?.addEventListener('click', (e) => {
-            e.stopPropagation();
+        els.islandSyncBtn?.addEventListener('click', () => {
             const ytPlaying = Boolean(state.roomData?.isPlaying);
             const useSc = (state.islandActiveSource === 'soundcloud' && !ytPlaying) || (!ytPlaying && scIsPlayingState);
             if (useSc) els.scSyncNowBtn?.click();
             else els.syncNowBtn?.click();
         });
-        els.islandSeekSlider?.addEventListener('change', (e) => {
+        els.islandSeekSlider?.addEventListener('change', () => {
             const ytPlaying = Boolean(state.roomData?.isPlaying);
             const useSc = (state.islandActiveSource === 'soundcloud' && !ytPlaying) || (!ytPlaying && scIsPlayingState);
             if (useSc && els.scSeekSlider) {
-                els.scSeekSlider.value = e.target.value;
+                els.scSeekSlider.value = els.islandSeekSlider.value;
                 els.scSeekSlider.dispatchEvent(new Event('change'));
             } else if (els.seekSlider) {
-                els.seekSlider.value = e.target.value;
+                els.seekSlider.value = els.islandSeekSlider.value;
                 els.seekSlider.dispatchEvent(new Event('change'));
             }
         });
 
         function initUnifiedSpectrumVisualizer() {
-            let tick = 0;
-            function drawBars(canvas, active, c1, c2) {
-                if (!canvas) return;
-                const dpr = window.devicePixelRatio || 1;
-                const rect = canvas.getBoundingClientRect();
-                if (rect.width <= 0 || rect.height <= 0) return;
-                if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
-                    canvas.width = Math.round(rect.width * dpr);
-                    canvas.height = Math.round(rect.height * dpr);
-                }
-                const ctx = canvas.getContext('2d');
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                const bars = Math.max(10, Math.floor(canvas.width / (5 * dpr)));
-                const barW = (canvas.width / bars) * 0.62;
-                const step = canvas.width / bars;
-                const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
-                grad.addColorStop(0, c1);
-                grad.addColorStop(1, c2);
-                ctx.fillStyle = grad;
+            const targets = [
+                { canvas: els.audioVisualizerCanvas, active: () => Boolean(state.roomData?.isPlaying), colors: ['#a855f7', '#ec4899', '#38bdf8'] },
+                { canvas: els.scVisualizerCanvas, active: () => Boolean(scIsPlayingState), colors: ['#f97316', '#facc15', '#fb7185'] },
+                { canvas: els.islandMiniVisualizer, active: () => Boolean(state.roomData?.isPlaying || scIsPlayingState), colors: ['#c084fc', '#f472b6', '#38bdf8'] },
+                { canvas: els.islandPopVisualizer, active: () => Boolean(state.roomData?.isPlaying || scIsPlayingState), colors: ['#a855f7', '#ec4899', '#f59e0b'] }
+            ];
+            let phase = 0;
+            function drawFrame() {
+                phase += 0.14;
+                targets.forEach((item, tIdx) => {
+                    const c = item.canvas;
+                    if (!c) return;
+                    const rect = c.getBoundingClientRect();
+                    if (rect.width > 0 && rect.height > 0) {
+                        const w = Math.round(rect.width);
+                        const h = Math.round(rect.height);
+                        if (c.width !== w) c.width = w;
+                        if (c.height !== h) c.height = h;
+                    }
+                    const ctx = c.getContext('2d');
+                    if (!ctx) return;
+                    const w = c.width || 120;
+                    const h = c.height || 16;
+                    ctx.clearRect(0, 0, w, h);
 
-                for (let i = 0; i < bars; i++) {
-                    const wave = active
-                        ? (0.25 + 0.75 * Math.abs(Math.sin(tick * 0.14 + i * 0.55) * Math.cos(tick * 0.07 - i * 0.3)))
-                        : 0.16;
-                    const h = Math.max(2 * dpr, wave * canvas.height * 0.9);
-                    const y = (canvas.height - h) / 2;
-                    ctx.fillRect(i * step, y, barW, h);
-                }
-            }
+                    const bars = Math.max(8, Math.floor(w / 5));
+                    const barW = Math.max(2, (w / bars) - 1.5);
+                    const isPlaying = item.active();
 
-            function loop() {
-                tick++;
-                const ytActive = Boolean(state.roomData?.isPlaying);
-                drawBars(els.audioVisualizerCanvas, ytActive, '#a855f7', '#ec4899');
-                drawBars(els.scVisualizerCanvas, scIsPlayingState, '#f97316', '#facc15');
-                drawBars(els.islandMiniVisualizer, ytActive || scIsPlayingState, '#38bdf8', '#e879f9');
-                if (!els.dynamicIslandPopover?.classList.contains('hidden')) {
-                    drawBars(els.islandPopVisualizer, ytActive || scIsPlayingState, '#a855f7', '#38bdf8');
-                }
-                requestAnimationFrame(loop);
+                    for (let i = 0; i < bars; i++) {
+                        const wave = isPlaying
+                            ? (0.25 + 0.75 * Math.abs(Math.sin(phase + i * 0.45 + tIdx) * Math.cos(phase * 0.6 - i * 0.25)))
+                            : 0.14;
+                        const bh = Math.max(2, wave * (h - 2));
+                        const x = i * (w / bars);
+                        const y = (h - bh) / 2;
+                        ctx.fillStyle = item.colors[i % item.colors.length];
+                        ctx.beginPath();
+                        if (ctx.roundRect) ctx.roundRect(x, y, barW, bh, 2);
+                        else ctx.rect(x, y, barW, bh);
+                        ctx.fill();
+                    }
+                });
+                requestAnimationFrame(drawFrame);
             }
-            requestAnimationFrame(loop);
+            requestAnimationFrame(drawFrame);
         }
 
-        // ------------------------------------------
-        // 7. LISTENERS, CHAT, REACTIONS & ADMIN BANNER
-        // ------------------------------------------
+        function syncHeaderSpacerPadding() {
+            if (!els.roomStickyHeader || !els.roomView) return;
+            const h = els.roomStickyHeader.offsetHeight || 88;
+            els.roomView.style.paddingTop = `${h + 16}px`;
+        }
+        window.addEventListener('resize', syncHeaderSpacerPadding);
+
+        els.blurSettingsBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            els.blurSettingsPopover?.classList.toggle('hidden');
+        });
+        els.cardBlurSlider?.addEventListener('input', () => {
+            applyCardBlurLevel(els.cardBlurSlider.value);
+        });
+        els.cardBlurSlider?.addEventListener('change', async () => {
+            const val = Number(els.cardBlurSlider.value);
+            if (state.roomId && currentUser) {
+                await safeUpdateRoom(state.roomId, { cardBlurPx: val });
+            }
+        });
+
+        function triggerVipDiamondMoneyBurst() {
+            if (!els.vipBurstLayer) return;
+            const icons = ['💎', '💰', '💵', '🤑', '🪙', '👑', '✨'];
+            for (let wave = 0; wave < 3; wave++) {
+                setTimeout(() => {
+                    for (let i = 0; i < 24; i++) {
+                        const el = document.createElement('span');
+                        el.className = 'vip-burst-item text-2xl sm:text-3xl';
+                        el.textContent = icons[(i + wave) % icons.length];
+                        const angle = (Math.PI * 2 * i) / 24 + (wave * 0.2);
+                        const dist = 140 + Math.random() * 240;
+                        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                        el.style.setProperty('--ty', `${Math.sin(angle) * dist - 30}px`);
+                        el.style.setProperty('--rot', `${(Math.random() - 0.5) * 540}deg`);
+                        els.vipBurstLayer.appendChild(el);
+                        setTimeout(() => el.remove(), 2500);
+                    }
+                }, wave * 380);
+            }
+        }
+
         function triggerWelcomeEffect(nickname, roomId) {
+            const vip = String(roomId) === VIP_ROOM_ID;
+            if (vip) triggerVipDiamondMoneyBurst();
             if (!els.welcomeOverlay) return;
-            els.welcomeTitle.textContent = `Chào mừng ${nickname}!`;
-            els.welcomeSubtitle.textContent = `Bạn đã kết nối vào phòng #${roomId}`;
+            if (els.welcomeEmojiRow) els.welcomeEmojiRow.textContent = vip ? '👑💎💰✨🎉' : '🎉✨🎧';
+            if (els.welcomeTitle) els.welcomeTitle.textContent = vip ? `Chào Mừng VIP ${nickname}!` : `Welcome, ${nickname}!`;
+            if (els.welcomeSubtitle) {
+                els.welcomeSubtitle.textContent = vip
+                    ? 'Bạn đã bước vào Phòng Hoàng Gia VIP 2303!'
+                    : `Chào mừng bạn đã vào phòng ${roomId}!`;
+            }
             els.welcomeOverlay.classList.remove('hidden');
-            els.welcomeCard.classList.remove('welcome-overlay-anim');
-            void els.welcomeCard.offsetWidth;
-            els.welcomeCard.classList.add('welcome-overlay-anim');
-            setTimeout(() => els.welcomeOverlay.classList.add('hidden'), 3450);
+            els.welcomeCard?.classList.remove('welcome-overlay-anim');
+            void els.welcomeCard?.offsetWidth;
+            els.welcomeCard?.classList.add('welcome-overlay-anim');
+            setTimeout(() => els.welcomeOverlay?.classList.add('hidden'), 3400);
         }
 
+        let adminBannerTimer = null;
         function showAdminFullScreenBanner(text) {
             if (!els.adminBroadcastOverlay || !els.adminBroadcastText) return;
-            els.adminBroadcastText.textContent = text || 'Thông báo từ Admin!';
+            els.adminBroadcastText.textContent = text;
             els.adminBroadcastOverlay.classList.remove('hidden');
             if (els.adminBroadcastMarquee) {
                 els.adminBroadcastMarquee.classList.remove('admin-marquee-track');
                 void els.adminBroadcastMarquee.offsetWidth;
                 els.adminBroadcastMarquee.classList.add('admin-marquee-track');
             }
-            setTimeout(() => {
-                els.adminBroadcastOverlay.classList.add('hidden');
-            }, 15200);
+            if (adminBannerTimer) clearTimeout(adminBannerTimer);
+            adminBannerTimer = setTimeout(() => {
+                els.adminBroadcastOverlay?.classList.add('hidden');
+            }, 15000);
         }
 
-        function spawnFloatingEmoji(emoji, senderName = '') {
+        function spawnFloatingEmoji(emoji, sender = '') {
             if (!els.reactionsLayer) return;
-            const el = document.createElement('div');
-            el.className = 'floating-emoji flex flex-col items-center';
-            el.style.left = `${12 + Math.random() * 76}%`;
-            el.innerHTML = `<span class="text-3xl sm:text-4xl">${escapeHtml(emoji)}</span>` +
-                (senderName ? `<span class="px-1.5 py-0.5 rounded-full bg-black/70 text-[10px] font-bold text-white mt-0.5">${escapeHtml(senderName)}</span>` : '');
-            els.reactionsLayer.appendChild(el);
-            setTimeout(() => el.remove(), 2650);
+            const wrap = document.createElement('div');
+            wrap.className = 'floating-emoji flex flex-col items-center';
+            wrap.style.left = `${12 + Math.random() * 76}%`;
+            wrap.innerHTML = `<span class="text-3xl sm:text-4xl">${escapeHtml(emoji)}</span>${sender ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-black/70 text-white mt-0.5">${escapeHtml(sender)}</span>` : ''}`;
+            els.reactionsLayer.appendChild(wrap);
+            setTimeout(() => wrap.remove(), 2650);
         }
 
         document.querySelectorAll('.reaction-btn').forEach(btn => {
@@ -2666,39 +2577,28 @@ Trúng Thưởng</textarea>
                 const emoji = btn.getAttribute('data-emoji') || '❤️';
                 spawnFloatingEmoji(emoji, state.nickname);
                 if (!state.roomId) return;
-                const reactionPayload = {
-                    id: `${userId}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-                    emoji,
-                    sender: state.nickname
-                };
-                state.lastReactionIds.add(reactionPayload.id);
+                const reactionObj = { id: `${userId}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, emoji, sender: state.nickname };
+                state.lastReactionIds.add(reactionObj.id);
                 if (roomBroadcastChannel) {
-                    try { roomBroadcastChannel.postMessage({ type: 'REACTION', reaction: reactionPayload }); } catch (e) {}
+                    try { roomBroadcastChannel.postMessage({ type: 'REACTION', reaction: reactionObj }); } catch (e) {}
                 }
+                publishCloudPacket(state.roomId, { type: 'REACTION', reaction: reactionObj });
                 if (db && currentUser && !currentUser.isMock) {
-                    try {
-                        await addDoc(getReactionsColRef(state.roomId), {
-                            emoji, sender: state.nickname, createdAt: serverTimestamp()
-                        });
-                    } catch (e) {}
+                    try { await addDoc(getReactionsColRef(state.roomId), { emoji, sender: state.nickname, createdAt: serverTimestamp() }); } catch (e) {}
                 }
             });
         });
 
         function renderListenersList(list) {
+            const arr = Array.isArray(list) && list.length ? list : [{ uid: userId, nickname: state.nickname }];
+            if (els.onlineCountBadge) els.onlineCountBadge.textContent = `${arr.length} online`;
             if (!els.listenersList) return;
-            const safeList = Array.isArray(list) ? list : [];
-            if (els.onlineCountBadge) els.onlineCountBadge.textContent = `${safeList.length} online`;
-            els.listenersList.innerHTML = safeList.map(u => {
+            els.listenersList.innerHTML = arr.map(u => {
                 const isMe = u.uid === userId;
-                return `
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${isMe
-                        ? 'bg-purple-500/25 text-purple-200 border border-purple-400/50'
-                        : 'bg-zinc-900/90 text-zinc-300 border border-zinc-700/80'}">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                        <span class="truncate max-w-[110px]">${escapeHtml(u.nickname || 'Gà')}</span>
-                    </span>
-                `;
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${isMe ? 'bg-purple-500/20 text-purple-200 border-purple-400/50' : 'bg-zinc-900/90 text-zinc-300 border-zinc-700'}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span>${escapeHtml(u.nickname || 'Gà')}${isMe ? ' (Bạn)' : ''}</span>
+                </span>`;
             }).join('');
         }
 
@@ -2708,36 +2608,23 @@ Trúng Thưởng</textarea>
                 els.chatMessages.innerHTML = `<div class="text-center text-xs text-zinc-500 py-4">Chào mừng đến phòng nghe nhạc! Hãy gửi lời chào nhé 👋</div>`;
                 return;
             }
-            const newest = msgs[msgs.length - 1];
-            if (state.initialChatLoaded && newest && newest.id !== state.lastNotifiedChatId && newest.senderId !== userId) {
-                state.lastNotifiedChatId = newest.id;
-                flashDynamicIslandChatNotification(newest.senderName || 'Gà', newest.text || '');
-            } else if (!state.initialChatLoaded && newest) {
-                state.lastNotifiedChatId = newest.id;
-            }
-            state.initialChatLoaded = true;
-
             els.chatMessages.innerHTML = msgs.map(m => {
                 const isMe = m.senderId === userId;
-                return `
-                    <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
-                        <span class="text-[10px] text-zinc-400 px-1 mb-0.5">${escapeHtml(m.senderName || 'Gà')}</span>
-                        <div class="px-3 py-1.5 rounded-2xl text-xs max-w-[88%] break-words ${isMe
-                            ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-br-sm'
-                            : 'bg-zinc-900/95 text-zinc-100 border border-zinc-800 rounded-bl-sm'}">
-                            ${escapeHtml(m.text || '')}
-                        </div>
+                return `<div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                    <span class="text-[10px] text-zinc-400 px-1 mb-0.5">${escapeHtml(m.senderName || 'Gà')}</span>
+                    <div class="max-w-[85%] px-3 py-1.5 rounded-2xl text-xs break-words ${isMe ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-br-xs' : 'bg-zinc-900/95 border border-zinc-800 text-zinc-100 rounded-bl-xs'}">
+                        ${escapeHtml(m.text)}
                     </div>
-                `;
+                </div>`;
             }).join('');
             els.chatMessages.scrollTop = els.chatMessages.scrollHeight;
         }
 
         els.chatForm?.addEventListener('submit', async (e) => {
             e.preventDefault();
-            if (state.chatLocked || !state.roomId) return;
+            if (state.chatLocked) { showToast("🔒 Chat đang tạm khóa!", "error"); return; }
             const text = (els.chatInput?.value || '').trim();
-            if (!text) return;
+            if (!text || !state.roomId) return;
             els.chatInput.value = '';
             const msgObj = {
                 id: `${userId}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
@@ -2754,49 +2641,41 @@ Trúng Thưởng</textarea>
             if (roomBroadcastChannel) {
                 try { roomBroadcastChannel.postMessage({ type: 'CHAT_MSG', message: msgObj }); } catch (err) {}
             }
+            publishCloudPacket(state.roomId, { type: 'CHAT_MSG', message: msgObj });
             if (db && currentUser && !currentUser.isMock) {
                 try {
                     await addDoc(getChatColRef(state.roomId), {
-                        senderId: userId,
-                        senderName: state.nickname,
-                        text,
-                        createdAt: serverTimestamp()
+                        senderId: userId, senderName: state.nickname, text, createdAt: serverTimestamp()
                     });
                 } catch (err) {}
             }
         });
 
-        els.chatLockSecretBtn?.addEventListener('click', () => {
-            els.chatLockAuthBox?.classList.toggle('hidden');
-            if (!els.chatLockAuthBox?.classList.contains('hidden')) els.chatLockPassInput?.focus();
-        });
+        els.chatLockSecretBtn?.addEventListener('click', () => els.chatLockAuthBox?.classList.toggle('hidden'));
         els.chatLockCloseBtn?.addEventListener('click', () => els.chatLockAuthBox?.classList.add('hidden'));
         els.chatLockSubmitBtn?.addEventListener('click', async () => {
-            if (els.chatLockPassInput.value.trim() !== THEME_SECRET_PASSWORD) {
-                showToast("Sai mật khẩu khóa chat!", "error");
-                return;
+            if ((els.chatLockPassInput?.value || '').trim() === THEME_SECRET_PASSWORD) {
+                els.chatLockPassInput.value = '';
+                els.chatLockAuthBox?.classList.add('hidden');
+                state.chatLocked = !state.chatLocked;
+                els.chatLockBadge?.classList.toggle('hidden', !state.chatLocked);
+                if (els.chatInput) els.chatInput.disabled = state.chatLocked;
+                if (els.chatSendBtn) els.chatSendBtn.disabled = state.chatLocked;
+                if (state.roomId) await safeUpdateRoom(state.roomId, { chatLocked: state.chatLocked });
+                showToast(state.chatLocked ? "🔒 Đã khóa trò chuyện phòng!" : "🔓 Đã mở khóa trò chuyện!", "info");
+            } else {
+                showToast("Sai mật khẩu!", "error");
             }
-            els.chatLockPassInput.value = '';
-            els.chatLockAuthBox.classList.add('hidden');
-            const nextLocked = !state.chatLocked;
-            state.chatLocked = nextLocked;
-            els.chatLockBadge.classList.toggle('hidden', !nextLocked);
-            els.chatInput.disabled = nextLocked;
-            els.chatSendBtn.disabled = nextLocked;
-            if (state.roomId) await safeUpdateRoom(state.roomId, { chatLocked: nextLocked });
-            showToast(nextLocked ? "🔒 Đã khóa khung chat cả phòng!" : "🔓 Đã mở khóa khung chat!", "info");
         });
 
-        // Header Copy Room Code, Rename Modal, Leave Room & Footer Admin Broadcast
         els.copyRoomBtn?.addEventListener('click', () => {
             if (!state.roomId) return;
-            const ta = document.createElement('textarea');
-            ta.value = state.roomId;
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); } catch (e) {}
-            ta.remove();
-            showToast(`Đã sao chép mã phòng: ${state.roomId}`, "success");
+            const tmp = document.createElement('textarea');
+            tmp.value = state.roomId;
+            document.body.appendChild(tmp);
+            tmp.select();
+            try { document.execCommand('copy'); showToast(`Đã sao chép mã phòng: ${state.roomId}`, "success"); } catch (e) {}
+            tmp.remove();
         });
 
         els.openRenameModalBtn?.addEventListener('click', () => {
@@ -2810,167 +2689,189 @@ Trúng Thưởng</textarea>
             if (!nextName) return;
             state.nickname = nextName;
             els.renameModal?.classList.add('hidden');
-            state.listeners = state.listeners.map(u => u.uid === userId ? { ...u, nickname: nextName } : u);
+            const me = state.listeners.find(u => u.uid === userId);
+            if (me) me.nickname = nextName;
             renderListenersList(state.listeners);
-            if (state.roomId && db && currentUser && !currentUser.isMock) {
-                try {
-                    await setDoc(getListenerDocRef(state.roomId, userId), { uid: userId, nickname: nextName, lastSeen: Date.now() }, { merge: true });
-                } catch (e) {}
+            if (state.roomId) {
+                publishCloudPacket(state.roomId, { type: 'PRESENCE', listener: { uid: userId, nickname: nextName, lastSeen: Date.now() } });
+                if (db && currentUser && !currentUser.isMock) {
+                    try { await setDoc(getListenerDocRef(state.roomId, userId), { uid: userId, nickname: nextName, lastSeen: Date.now() }, { merge: true }); } catch (e) {}
+                }
             }
-            if (isVipRoom()) await ensureMyVipWalletInitialized();
             showToast(`Đã đổi tên thành: ${nextName}`, "success");
         });
 
-        els.leaveRoomBtn?.addEventListener('click', async () => {
-            const oldRoomId = state.roomId;
-            cleanupSubscriptions();
-            state.roomId = null;
-            state.roomData = null;
-            if (state.ytFallbackMode) sendYouTubeIframeCommand('pauseVideo');
-            else if (state.ytReady && state.ytPlayer) { try { state.ytPlayer.pauseVideo(); } catch (e) {} }
-            if (state.scReady && state.scWidget) { try { state.scWidget.pause(); } catch (e) {} }
-            els.html5Audio.pause();
-            if (oldRoomId && db && currentUser && !currentUser.isMock) {
-                try { await deleteDoc(getListenerDocRef(oldRoomId, userId)); } catch (e) {}
+        // VIP 2303 Saved History & Wallet Helpers
+        function saveVipHistoryLocally() {
+            if (!isVipRoom()) return;
+            try {
+                localStorage.setItem(VIP_STORAGE_KEY, JSON.stringify({
+                    ytTabs: state.ytTabs,
+                    ytActiveTabId: state.ytActiveTabId,
+                    scTabs: state.scTabs,
+                    scActiveTabId: state.scActiveTabId
+                }));
+            } catch (e) {}
+        }
+
+        function loadVipHistoryLocally() {
+            try {
+                return JSON.parse(localStorage.getItem(VIP_STORAGE_KEY) || 'null');
+            } catch (e) {
+                return null;
             }
-            els.roomView.classList.add('hidden');
-            els.lobbyView.classList.remove('hidden');
+        }
+
+        function renderVipMoneyUI() {
+            if (!isVipRoom()) return;
+            const myBal = state.vipBalances[userId] ?? INITIAL_VIP_BALANCE;
+            if (els.myVipBalanceLabel) els.myVipBalanceLabel.textContent = formatVnd(myBal);
+            if (els.vipAllBalancesList) {
+                els.vipAllBalancesList.innerHTML = state.listeners.map(u => {
+                    const bal = state.vipBalances[u.uid] ?? INITIAL_VIP_BALANCE;
+                    return `<span class="px-2 py-0.5 rounded-full bg-zinc-900 border border-amber-500/30 text-zinc-200">${escapeHtml(u.nickname)}: <b class="text-amber-300">${formatVnd(bal)}</b></span>`;
+                }).join('');
+            }
+            if (els.cheatDeductTargetSelect) {
+                const curVal = els.cheatDeductTargetSelect.value;
+                els.cheatDeductTargetSelect.innerHTML = `<option value="">-- Chọn người trừ tiền --</option>` +
+                    state.listeners.filter(u => u.uid !== userId).map(u => `<option value="${escapeHtml(u.uid)}">${escapeHtml(u.nickname)}</option>`).join('');
+                els.cheatDeductTargetSelect.value = curVal;
+            }
+        }
+
+        async function ensureMyVipWalletInitialized() {
+            if (!isVipRoom()) return;
+            if (typeof state.vipBalances[userId] !== 'number') {
+                state.vipBalances[userId] = INITIAL_VIP_BALANCE;
+                renderVipMoneyUI();
+                if (state.roomId) await safeUpdateRoom(state.roomId, { vipBalances: state.vipBalances });
+            }
+        }
+
+        function showVipMatchResultPopup(isWin, amount, gameName, oppName) {
+            if (!els.vipMatchResultOverlay) return;
+            if (els.vipMatchResultEmoji) els.vipMatchResultEmoji.textContent = isWin ? '🤑💰🎉' : '💸😭💔';
+            if (els.vipMatchResultTitle) {
+                els.vipMatchResultTitle.textContent = isWin
+                    ? `THẮNG ${gameName.toUpperCase()}! +${formatVnd(amount)}`
+                    : `THUA ${gameName.toUpperCase()}! -${formatVnd(amount)}`;
+                els.vipMatchResultTitle.className = isWin
+                    ? 'text-xl font-black text-emerald-300 tracking-wide'
+                    : 'text-xl font-black text-rose-400 tracking-wide';
+            }
+            if (els.vipMatchResultSubtitle) {
+                els.vipMatchResultSubtitle.textContent = isWin
+                    ? `Bạn đã nhận thưởng từ ${oppName || 'đối thủ'}!`
+                    : `Bạn đã chuyển tiền thưởng cho ${oppName || 'đối thủ'}!`;
+            }
+            els.vipMatchResultOverlay.classList.remove('hidden');
+        }
+
+        els.vipMatchResultCloseBtn?.addEventListener('click', () => els.vipMatchResultOverlay?.classList.add('hidden'));
+
+        async function settleVipMatchMoney(winPlayer, losePlayer, gameName) {
+            if (!isVipRoom() || !winPlayer || !losePlayer) return;
+            const winBal = (state.vipBalances[winPlayer.uid] ?? INITIAL_VIP_BALANCE) + MATCH_BET_AMOUNT;
+            const loseBal = Math.max(0, (state.vipBalances[losePlayer.uid] ?? INITIAL_VIP_BALANCE) - MATCH_BET_AMOUNT);
+            state.vipBalances[winPlayer.uid] = winBal;
+            state.vipBalances[losePlayer.uid] = loseBal;
+            renderVipMoneyUI();
+            const ev = {
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                winnerUid: winPlayer.uid,
+                winnerName: winPlayer.nickname,
+                loserUid: losePlayer.uid,
+                loserName: losePlayer.nickname,
+                amount: MATCH_BET_AMOUNT,
+                gameName
+            };
+            state.lastMoneyEventId = ev.id;
+            if (winPlayer.uid === userId) showVipMatchResultPopup(true, MATCH_BET_AMOUNT, gameName, losePlayer.nickname);
+            else if (losePlayer.uid === userId) showVipMatchResultPopup(false, MATCH_BET_AMOUNT, gameName, winPlayer.nickname);
+            if (state.roomId) await safeUpdateRoom(state.roomId, { vipBalances: state.vipBalances, vipMoneyEvent: ev });
+        }
+
+        els.cheatAddMyMoneyBtn?.addEventListener('click', async () => {
+            if (!isVipRoom()) return;
+            const amt = Math.max(1000, Number(els.cheatMoneyAmountInput?.value) || 0);
+            state.vipBalances[userId] = (state.vipBalances[userId] ?? INITIAL_VIP_BALANCE) + amt;
+            renderVipMoneyUI();
+            if (state.roomId) await safeUpdateRoom(state.roomId, { vipBalances: state.vipBalances });
+            showToast(`💰 Đã cộng +${formatVnd(amt)} vào ví của bạn!`, "success");
         });
 
-        els.footerAdminSecretBtn?.addEventListener('click', () => {
-            els.adminMsgModal?.classList.remove('hidden');
-            els.adminMsgInput?.focus();
-        });
-        els.closeAdminMsgBtn?.addEventListener('click', () => els.adminMsgModal?.classList.add('hidden'));
-        els.cancelAdminMsgBtn?.addEventListener('click', () => els.adminMsgModal?.classList.add('hidden'));
-        els.sendAdminMsgBtn?.addEventListener('click', async () => {
-            const text = (els.adminMsgInput?.value || '').trim();
-            if (!text) return;
-            els.adminMsgInput.value = '';
-            els.adminMsgModal?.classList.add('hidden');
-            const sentAt = Date.now();
-            state.lastAdminBroadcastAt = sentAt;
-            showAdminFullScreenBanner(text);
-            if (state.roomId) {
-                await safeUpdateRoom(state.roomId, { adminBroadcast: { text, sentAt, sender: state.nickname } });
-            }
+        els.cheatDeductOtherMoneyBtn?.addEventListener('click', async () => {
+            if (!isVipRoom()) return;
+            const targetUid = els.cheatDeductTargetSelect?.value;
+            if (!targetUid) { showToast("Hãy chọn người muốn trừ tiền!", "info"); return; }
+            const amt = Math.max(1000, Number(els.cheatMoneyAmountInput?.value) || 0);
+            state.vipBalances[targetUid] = Math.max(0, (state.vipBalances[targetUid] ?? INITIAL_VIP_BALANCE) - amt);
+            renderVipMoneyUI();
+            if (state.roomId) await safeUpdateRoom(state.roomId, { vipBalances: state.vipBalances });
+            showToast(`💸 Đã trừ -${formatVnd(amt)} của đối thủ!`, "success");
         });
 
         // ------------------------------------------
         // 8. YOUTUBE & SOUNDCLOUD SEARCH + LINK PARSERS
         // ------------------------------------------
-        function extractYouTubeId(input) {
-            if (!input) return null;
-            const trimmed = input.trim();
-            if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
-            const match = trimmed.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-            return match ? match[1] : null;
+        async function resolveYouTubeInputToTrack(raw) {
+            const ytId = extractYouTubeId(raw);
+            if (!ytId) return null;
+            const watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
+            let title = `YouTube Video (${ytId})`;
+            let artist = 'YouTube';
+            try {
+                const res = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(watchUrl)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.title) title = data.title;
+                    if (data.author_name) artist = data.author_name;
+                }
+            } catch (e) {}
+            return {
+                type: 'youtube',
+                url: watchUrl,
+                youtubeId: ytId,
+                title,
+                artist,
+                cover: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+                addedBy: state.nickname
+            };
         }
 
-        async function resolveYouTubeInputToTrack(rawInput) {
-            const ytId = extractYouTubeInputToId(rawInput);
-            if (ytId) {
-                let title = `YouTube Video (${ytId})`;
-                let artist = 'YouTube';
-                try {
-                    const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${ytId}`);
-                    if (res.ok) {
-                        const data = await res.json();
-                        if (data.title) title = data.title;
-                        if (data.author_name) artist = data.author_name;
-                    }
-                } catch (e) {}
-                return {
-                    type: 'youtube',
-                    url: `https://www.youtube.com/watch?v=${ytId}`,
-                    youtubeId: ytId,
-                    title,
-                    artist,
-                    cover: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
-                    addedBy: state.nickname
-                };
-            }
-            if (/^https?:\/\/.+\.(mp3|ogg|wav|m4a)(\?.*)?$/i.test(rawInput.trim())) {
-                return {
-                    type: 'audio',
-                    url: rawInput.trim(),
-                    youtubeId: null,
-                    title: rawInput.trim().split('/').pop().split('?')[0],
-                    artist: 'Audio Stream',
-                    cover: 'https://placehold.co/200x200/18181b/a855f7?text=Audio',
-                    addedBy: state.nickname
-                };
-            }
-            return null;
-        }
-
-        function extractYouTubeInputToId(rawInput) {
-            return extractYouTubeId(rawInput);
-        }
-
-        async function searchYouTubeTracks(query) {
-            els.ytSearchResultsContainer?.classList.remove('hidden');
-            els.ytSearchResultsContainer?.classList.add('flex');
-            els.ytSearchStatus.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin text-purple-400"></i><span>Đang tìm "${escapeHtml(query)}"...</span>`;
-            lucide.createIcons();
-
-            const pipedInstances = [
-                'https://pipedapi.kavin.rocks',
-                'https://pipedapi.tokhmi.xyz',
-                'https://api.piped.yt'
-            ];
-            let items = [];
-            for (const base of pipedInstances) {
-                try {
-                    const res = await fetch(`${base}/search?q=${encodeURIComponent(query)}&filter=videos`);
-                    if (res.ok) {
-                        const data = await res.json();
-                        const list = Array.isArray(data.items) ? data.items : [];
-                        items = list.filter(it => it.url && it.url.includes('/watch?v=')).slice(0, 8).map(it => {
-                            const vid = extractYouTubeId('https://youtube.com' + it.url);
-                            return {
-                                type: 'youtube',
-                                url: `https://www.youtube.com/watch?v=${vid}`,
-                                youtubeId: vid,
-                                title: it.title || query,
-                                artist: it.uploaderName || 'YouTube',
-                                cover: it.thumbnail || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`
-                            };
-                        }).filter(x => x.youtubeId);
-                        if (items.length) break;
-                    }
-                } catch (e) {}
-            }
-
-            if (!items.length) {
-                els.ytSearchStatus.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-400"></i><span>Không tìm được tự động — hãy dán trực tiếp link YouTube vào ô trên!</span>`;
-                els.ytSearchResultsList.innerHTML = '';
-                lucide.createIcons();
+        function renderYouTubeSearchResults(items) {
+            if (!els.ytSearchResultsContainer || !els.ytSearchResultsList) return;
+            els.ytSearchResultsContainer.classList.remove('hidden');
+            els.ytSearchResultsContainer.classList.add('flex');
+            if (!items || !items.length) {
+                els.ytSearchResultsList.innerHTML = `<p class="text-[11px] text-zinc-400 text-center py-2">Không tìm thấy kết quả phù hợp. Hãy thử dán trực tiếp link YouTube!</p>`;
                 return;
             }
-
-            els.ytSearchStatus.innerHTML = `<i data-lucide="search" class="w-3.5 h-3.5 text-purple-400"></i><span>Kết quả cho "${escapeHtml(query)}"</span>`;
             els.ytSearchResultsList.innerHTML = items.map((item, idx) => `
-                <div class="flex items-center justify-between gap-2 p-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-purple-500/40">
+                <div class="flex items-center justify-between gap-2 p-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-purple-500/40 transition">
                     <div class="flex items-center gap-2 min-w-0">
-                        <img src="${escapeHtml(item.cover)}" class="w-9 h-9 rounded-lg object-cover shrink-0" alt="">
+                        <img src="${escapeHtml(item.cover)}" alt="" class="w-10 h-7 rounded object-cover shrink-0">
                         <div class="min-w-0">
                             <p class="text-xs font-semibold text-white truncate">${escapeHtml(item.title)}</p>
-                            <p class="text-[10px] text-zinc-400 truncate">${escapeHtml(item.artist)}</p>
+                            <p class="text-[10px] text-zinc-400 truncate">${escapeHtml(item.artist || 'YouTube')}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
                         <button type="button" data-yt-res-play="${idx}" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold">Phát</button>
-                        <button type="button" data-yt-res-queue="${idx}" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-purple-600/40 text-purple-200 border border-purple-500/30 text-[10px] font-bold">+ Tiếp</button>
+                        <button type="button" data-yt-res-queue="${idx}" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-purple-600/40 text-purple-200 border border-purple-500/30 text-[10px] font-semibold">+ Hàng đợi</button>
                     </div>
                 </div>
             `).join('');
-            lucide.createIcons();
 
             els.ytSearchResultsList.querySelectorAll('[data-yt-res-play]').forEach(btn => {
                 btn.addEventListener('click', async () => {
                     const item = items[Number(btn.getAttribute('data-yt-res-play'))];
-                    if (item) await playTrackImmediately(item);
+                    if (item) {
+                        els.ytSearchResultsContainer.classList.add('hidden');
+                        els.ytSearchResultsContainer.classList.remove('flex');
+                        await playTrackImmediately(item);
+                    }
                 });
             });
             els.ytSearchResultsList.querySelectorAll('[data-yt-res-queue]').forEach(btn => {
@@ -2979,6 +2880,47 @@ Trúng Thưởng</textarea>
                     if (item) await addYouTubeToQueue(item);
                 });
             });
+        }
+
+        async function searchYouTubeTracks(query) {
+            if (els.ytSearchResultsContainer && els.ytSearchResultsList) {
+                els.ytSearchResultsContainer.classList.remove('hidden');
+                els.ytSearchResultsContainer.classList.add('flex');
+                els.ytSearchResultsList.innerHTML = `<p class="text-[11px] text-purple-300 text-center py-2">Đang tìm kiếm "${escapeHtml(query)}"...</p>`;
+            }
+            const pipedInstances = [
+                'https://pipedapi.kavin.rocks',
+                'https://pipedapi.tokhmi.xyz',
+                'https://pipedapi.moomoo.me'
+            ];
+            for (const base of pipedInstances) {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 3500);
+                    const res = await fetch(`${base}/search?q=${encodeURIComponent(query)}&filter=videos`, { signal: controller.signal });
+                    clearTimeout(timer);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const items = (data.items || []).filter(i => i.url && i.url.includes('v=')).slice(0, 8).map(i => {
+                            const vid = extractYouTubeId(i.url) || '';
+                            return {
+                                type: 'youtube',
+                                url: `https://www.youtube.com/watch?v=${vid}`,
+                                youtubeId: vid,
+                                title: i.title || vid,
+                                artist: i.uploaderName || 'YouTube',
+                                cover: i.thumbnail || `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+                                addedBy: state.nickname
+                            };
+                        }).filter(x => x.youtubeId);
+                        if (items.length) {
+                            renderYouTubeSearchResults(items);
+                            return;
+                        }
+                    }
+                } catch (e) {}
+            }
+            renderYouTubeSearchResults([]);
         }
 
         els.trackUrlInput?.addEventListener('input', () => {
@@ -3021,6 +2963,58 @@ Trúng Thưởng</textarea>
         });
 
         // SoundCloud Search / Direct Link Form
+        function renderSoundCloudSearchResults(items) {
+            if (!els.scSearchResultsContainer || !els.scSearchResultsList) return;
+            els.scSearchResultsContainer.classList.remove('hidden');
+            els.scSearchResultsContainer.classList.add('flex');
+            if (!items || !items.length) {
+                els.scSearchResultsList.innerHTML = `<p class="text-[11px] text-zinc-400 text-center py-2">Không tìm thấy bài SoundCloud phù hợp. Hãy thử dán trực tiếp link SoundCloud!</p>`;
+                return;
+            }
+            els.scSearchResultsList.innerHTML = items.map((item, idx) => `
+                <div class="flex items-center justify-between gap-2 p-1.5 rounded-xl bg-zinc-900/90 border border-zinc-800 hover:border-orange-500/40 transition">
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold text-white truncate">${escapeHtml(item.title)}</p>
+                        <p class="text-[10px] text-zinc-400 truncate">${escapeHtml(item.artist || 'SoundCloud')}</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-sc-res-play="${idx}" class="px-2 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-[10px] font-bold">Phát</button>
+                        <button type="button" data-sc-res-queue="${idx}" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-orange-600/40 text-orange-200 border border-orange-500/30 text-[10px] font-semibold">+ Hàng đợi</button>
+                    </div>
+                </div>
+            `).join('');
+
+            els.scSearchResultsList.querySelectorAll('[data-sc-res-play]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const item = items[Number(btn.getAttribute('data-sc-res-play'))];
+                    if (item) {
+                        els.scSearchResultsContainer.classList.add('hidden');
+                        els.scSearchResultsContainer.classList.remove('flex');
+                        await playSoundCloudDirect(item.url, item.title);
+                    }
+                });
+            });
+            els.scSearchResultsList.querySelectorAll('[data-sc-res-queue]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const item = items[Number(btn.getAttribute('data-sc-res-queue'))];
+                    if (item) await addSoundCloudToQueue(item.url, item.title);
+                });
+            });
+        }
+
+        async function searchSoundCloudTracks(query) {
+            const presets = [
+                { url: 'https://soundcloud.com/chillhopdotcom/sets/lofi-hip-hop-beats', title: 'Chillhop Lofi Beats', artist: 'Chillhop Music' },
+                { url: 'https://soundcloud.com/sontungmtp-official/chung-ta-cua-hien-tai', title: 'Chúng Ta Của Hiện Tại - Sơn Tùng M-TP', artist: 'Sơn Tùng M-TP' },
+                { url: 'https://soundcloud.com/sontungmtp-official/hay-trao-cho-anh', title: 'Hãy Trao Cho Anh - Sơn Tùng M-TP', artist: 'Sơn Tùng M-TP' },
+                { url: 'https://soundcloud.com/sontungmtp-official/noi-nay-co-anh', title: 'Nơi Này Có Anh - Sơn Tùng M-TP', artist: 'Sơn Tùng M-TP' },
+                { url: 'https://soundcloud.com/sontungmtp-official/muon-roi-ma-sao-con', title: 'Muộn Rồi Mà Sao Còn - Sơn Tùng M-TP', artist: 'Sơn Tùng M-TP' }
+            ];
+            const qLower = query.toLowerCase();
+            const filtered = presets.filter(p => p.title.toLowerCase().includes(qLower) || p.artist.toLowerCase().includes(qLower));
+            renderSoundCloudSearchResults(filtered.length ? filtered : presets);
+        }
+
         els.closeScResultsBtn?.addEventListener('click', () => {
             els.scSearchResultsContainer?.classList.add('hidden');
             els.scSearchResultsContainer?.classList.remove('flex');
@@ -3034,18 +3028,7 @@ Trúng Thưởng</textarea>
                 els.scUrlInput.value = '';
                 await playSoundCloudDirect(raw);
             } else {
-                const searchUrl = `https://soundcloud.com/search?q=${encodeURIComponent(raw)}`;
-                els.scSearchResultsContainer?.classList.remove('hidden');
-                els.scSearchResultsContainer?.classList.add('flex');
-                els.scSearchResultsList.innerHTML = `
-                    <div class="p-2 rounded-xl bg-zinc-900/90 border border-orange-500/30 flex items-center justify-between gap-2 text-xs">
-                        <span class="text-zinc-200 truncate">Dán trực tiếp link bài hát SoundCloud (ví dụ: https://soundcloud.com/...) để phát đồng bộ!</span>
-                        <a href="${searchUrl}" target="_blank" rel="noopener noreferrer"
-                            class="shrink-0 px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-bold text-[11px]">
-                            Mở SoundCloud ↗
-                        </a>
-                    </div>
-                `;
+                await searchSoundCloudTracks(raw);
             }
         });
 
@@ -3056,7 +3039,7 @@ Trúng Thưởng</textarea>
                 els.scUrlInput.value = '';
                 await addSoundCloudToQueue(raw);
             } else {
-                showToast("Hãy dán link bài hát SoundCloud (https://soundcloud.com/...)!", "info");
+                await searchSoundCloudTracks(raw);
             }
         });
 
@@ -4677,6 +4660,234 @@ Trúng Thưởng</textarea>
         // ------------------------------------------
         let roomBroadcastChannel = null;
         let localMessagesCache = [];
+        let cloudSyncTimer = null;
+        let lastCloudRev = 0;
+        let gunInstance = null;
+        let gunRoomNode = null;
+        let ntfyEventSource = null;
+        let cloudStateReqTimer = null;
+
+        const NTFY_TOPIC_PREFIX = 'nghenhacnao_superga_v3_';
+        const GUN_PEERS = [
+            'https://gun-manhattan.herokuapp.com/gun',
+            'https://peer.wallie.io/gun',
+            'https://relay.peer.ooo/gun'
+        ];
+
+        function initGlobalGunPeer() {
+            if (gunInstance || typeof window.Gun === 'undefined') return gunInstance;
+            try {
+                gunInstance = window.Gun({ peers: GUN_PEERS, localStorage: false, radisk: false });
+            } catch (e) {
+                console.warn('Gun peer init skipped:', e);
+            }
+            return gunInstance;
+        }
+
+        function stopCloudNetworkSync() {
+            if (cloudSyncTimer) {
+                clearInterval(cloudSyncTimer);
+                cloudSyncTimer = null;
+            }
+            if (cloudStateReqTimer) {
+                clearTimeout(cloudStateReqTimer);
+                cloudStateReqTimer = null;
+            }
+            if (ntfyEventSource) {
+                try { ntfyEventSource.close(); } catch (e) {}
+                ntfyEventSource = null;
+            }
+            if (gunRoomNode) {
+                try { gunRoomNode.off(); } catch (e) {}
+                gunRoomNode = null;
+            }
+        }
+
+        function handleIncomingNetworkPacket(pkt) {
+            if (!pkt || !pkt.type || pkt.senderUid === userId) return;
+            const incomingRev = Number(pkt.rev || 0);
+
+            if (pkt.type === 'ROOM_PATCH' && pkt.payload) {
+                if (incomingRev > lastCloudRev) lastCloudRev = incomingRev;
+                const merged = { ...(state.roomData || {}), ...pkt.payload };
+                try {
+                    const key = `nghenhacnao_room_sync_${state.roomId}`;
+                    localStorage.setItem(key, JSON.stringify({ ...merged, _localSyncTs: Date.now() }));
+                } catch (e) {}
+                applyRoomSnapshotData(merged);
+            } else if (pkt.type === 'FULL_SYNC_RES' && pkt.fullState) {
+                if (incomingRev > lastCloudRev) {
+                    lastCloudRev = incomingRev;
+                    const merged = { ...(state.roomData || {}), ...pkt.fullState };
+                    applyRoomSnapshotData(merged);
+                }
+            } else if (pkt.type === 'REQ_FULL_SYNC') {
+                if (state.roomData && state.roomId) {
+                    publishCloudPacket(state.roomId, {
+                        type: 'FULL_SYNC_RES',
+                        rev: lastCloudRev || Date.now(),
+                        fullState: state.roomData
+                    });
+                }
+            } else if (pkt.type === 'CHAT_MSG' && pkt.message) {
+                if (!localMessagesCache.some(m => m.id === pkt.message.id)) {
+                    localMessagesCache.push(pkt.message);
+                    localMessagesCache.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+                    renderChatMessages(localMessagesCache);
+                    try {
+                        localStorage.setItem(`nghenhacnao_chat_sync_${state.roomId}`, JSON.stringify(localMessagesCache.slice(-80)));
+                    } catch (e) {}
+                }
+            } else if (pkt.type === 'REACTION' && pkt.reaction) {
+                if (!state.lastReactionIds.has(pkt.reaction.id)) {
+                    state.lastReactionIds.add(pkt.reaction.id);
+                    spawnFloatingEmoji(pkt.reaction.emoji, pkt.reaction.sender || 'Gà');
+                }
+            } else if (pkt.type === 'PRESENCE' && pkt.listener) {
+                const now = Date.now();
+                const incoming = { ...pkt.listener, lastSeen: now };
+                const idx = state.listeners.findIndex(u => u.uid === incoming.uid);
+                if (idx !== -1) state.listeners[idx] = incoming;
+                else state.listeners.push(incoming);
+                state.listeners = state.listeners.filter(u => u.uid === userId || (now - (u.lastSeen || 0) < 45000));
+                renderListenersList(state.listeners);
+                renderVipMoneyUI();
+            }
+        }
+
+        function publishCloudPacket(roomId, packet) {
+            if (!roomId || !packet) return;
+            const envelope = {
+                ...packet,
+                senderUid: userId,
+                roomId,
+                ts: Date.now()
+            };
+            const serialized = JSON.stringify(envelope);
+
+            // Channel A: Gun.js P2P Real-time Relay
+            const gun = initGlobalGunPeer();
+            if (gun) {
+                try {
+                    const node = gun.get(`nghenhacnao_superga_room_${roomId}`);
+                    if (packet.type === 'ROOM_PATCH' || packet.type === 'FULL_SYNC_RES') {
+                        node.get('state').put({ raw: serialized, rev: envelope.rev || Date.now() });
+                    } else if (packet.type === 'CHAT_MSG') {
+                        node.get('chat').put({ raw: serialized, id: packet.message?.id || String(Date.now()) });
+                    } else if (packet.type === 'REACTION') {
+                        node.get('reaction').put({ raw: serialized, id: packet.reaction?.id || String(Date.now()) });
+                    } else if (packet.type === 'PRESENCE') {
+                        node.get('presence').get(userId).put({ raw: serialized, ts: Date.now() });
+                    } else if (packet.type === 'REQ_FULL_SYNC') {
+                        node.get('req').put({ raw: serialized, ts: Date.now() });
+                    }
+                } catch (e) {}
+            }
+
+            // Channel B: Ntfy Public Real-Time Pub/Sub (CORS-enabled HTTP SSE)
+            if (serialized.length <= 3900) {
+                fetch(`https://ntfy.sh/${NTFY_TOPIC_PREFIX}${encodeURIComponent(roomId)}`, {
+                    method: 'POST',
+                    body: serialized
+                }).catch(() => {});
+            } else if (packet.type === 'ROOM_PATCH' && packet.payload) {
+                // Split large payload into smaller chunks for guaranteed delivery
+                const entries = Object.entries(packet.payload);
+                for (const [k, v] of entries) {
+                    const subEnv = JSON.stringify({
+                        type: 'ROOM_PATCH',
+                        rev: envelope.rev || Date.now(),
+                        senderUid: userId,
+                        roomId,
+                        payload: { [k]: v }
+                    });
+                    if (subEnv.length <= 3900) {
+                        fetch(`https://ntfy.sh/${NTFY_TOPIC_PREFIX}${encodeURIComponent(roomId)}`, {
+                            method: 'POST',
+                            body: subEnv
+                        }).catch(() => {});
+                    }
+                }
+            }
+        }
+
+        function startCloudNetworkSync(roomId) {
+            stopCloudNetworkSync();
+            if (!roomId) return;
+
+            // 1. Subscribe via Gun.js P2P Graph
+            const gun = initGlobalGunPeer();
+            if (gun) {
+                try {
+                    gunRoomNode = gun.get(`nghenhacnao_superga_room_${roomId}`);
+                    gunRoomNode.get('state').on((data) => {
+                        if (data && data.raw) {
+                            try { handleIncomingNetworkPacket(JSON.parse(data.raw)); } catch (e) {}
+                        }
+                    });
+                    gunRoomNode.get('chat').on((data) => {
+                        if (data && data.raw) {
+                            try { handleIncomingNetworkPacket(JSON.parse(data.raw)); } catch (e) {}
+                        }
+                    });
+                    gunRoomNode.get('reaction').on((data) => {
+                        if (data && data.raw) {
+                            try { handleIncomingNetworkPacket(JSON.parse(data.raw)); } catch (e) {}
+                        }
+                    });
+                    gunRoomNode.get('req').on((data) => {
+                        if (data && data.raw) {
+                            try { handleIncomingNetworkPacket(JSON.parse(data.raw)); } catch (e) {}
+                        }
+                    });
+                    gunRoomNode.get('presence').map().on((data) => {
+                        if (data && data.raw) {
+                            try { handleIncomingNetworkPacket(JSON.parse(data.raw)); } catch (e) {}
+                        }
+                    });
+                } catch (e) {}
+            }
+
+            // 2. Subscribe via Server-Sent Events (Ntfy SSE) for instant cross-network push
+            if (typeof EventSource !== 'undefined') {
+                try {
+                    ntfyEventSource = new EventSource(`https://ntfy.sh/${NTFY_TOPIC_PREFIX}${encodeURIComponent(roomId)}/sse`);
+                    ntfyEventSource.onmessage = (ev) => {
+                        if (!ev.data) return;
+                        try {
+                            const outer = JSON.parse(ev.data);
+                            if (outer && outer.event === 'message' && outer.message) {
+                                const pkt = JSON.parse(outer.message);
+                                handleIncomingNetworkPacket(pkt);
+                            }
+                        } catch (e) {}
+                    };
+                } catch (e) {}
+            }
+
+            // 3. Announce presence & ask peers in the room for latest full state
+            const announcePresence = () => {
+                if (!state.roomId) return;
+                publishCloudPacket(state.roomId, {
+                    type: 'PRESENCE',
+                    listener: { uid: userId, nickname: state.nickname, lastSeen: Date.now() }
+                });
+            };
+            announcePresence();
+            cloudStateReqTimer = setTimeout(() => {
+                if (state.roomId) publishCloudPacket(state.roomId, { type: 'REQ_FULL_SYNC' });
+            }, 650);
+
+            cloudSyncTimer = setInterval(() => {
+                announcePresence();
+                const now = Date.now();
+                const filtered = state.listeners.filter(u => u.uid === userId || (now - (u.lastSeen || 0) < 45000));
+                if (filtered.length !== state.listeners.length) {
+                    state.listeners = filtered;
+                    renderListenersList(state.listeners);
+                }
+            }, 7000);
+        }
 
         function setupRoomBroadcastChannel(roomId) {
             if (roomBroadcastChannel) {
@@ -4730,17 +4941,20 @@ Trúng Thưởng</textarea>
             }
         });
 
-        // Cross-tab fallback sync via localStorage & BroadcastChannel
+        // Cross-tab & Cross-network fallback sync via localStorage, BroadcastChannel, Gun.js & Ntfy
         function saveLocalRoomFallback(roomId, patch) {
+            const rev = Date.now();
+            lastCloudRev = Math.max(lastCloudRev, rev);
             try {
                 const key = `nghenhacnao_room_sync_${roomId}`;
                 const prev = JSON.parse(localStorage.getItem(key) || '{}');
-                const next = { ...prev, ...patch, _localSyncTs: Date.now() };
+                const next = { ...prev, ...patch, _localSyncTs: rev };
                 localStorage.setItem(key, JSON.stringify(next));
             } catch (e) {}
             if (roomBroadcastChannel && state.roomId === roomId) {
                 try { roomBroadcastChannel.postMessage({ type: 'ROOM_PATCH', payload: patch }); } catch (e) {}
             }
+            publishCloudPacket(roomId, { type: 'ROOM_PATCH', rev, payload: patch });
         }
 
         async function safeUpdateRoom(roomId, payload) {
@@ -4759,47 +4973,644 @@ Trúng Thưởng</textarea>
             const key = `nghenhacnao_room_sync_${state.roomId}`;
             if (e.key === key && e.newValue) {
                 try {
-                    const data = JSON.parse(e.newValue);
-                    applyRoomSnapshotData(data);
+                    const parsed = JSON.parse(e.newValue);
+                    if (parsed && (!parsed._localSyncTs || parsed._localSyncTs > lastCloudRev)) {
+                        lastCloudRev = parsed._localSyncTs || Date.now();
+                        applyRoomSnapshotData(parsed);
+                    }
                 } catch (err) {}
             }
             const chatKey = `nghenhacnao_chat_sync_${state.roomId}`;
             if (e.key === chatKey && e.newValue) {
                 try {
-                    const msgs = JSON.parse(e.newValue);
-                    if (Array.isArray(msgs)) {
-                        localMessagesCache = msgs;
-                        renderChatMessages(msgs);
+                    const parsedMsgs = JSON.parse(e.newValue);
+                    if (Array.isArray(parsedMsgs)) {
+                        localMessagesCache = parsedMsgs;
+                        renderChatMessages(localMessagesCache);
                     }
                 } catch (err) {}
             }
         });
 
         async function initAuth() {
-            try {
-                if (!auth) throw new Error("No Firebase Auth");
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
-                else await signInAnonymously(auth);
-                currentUser = auth.currentUser;
-                userId = currentUser.uid;
-            } catch (err) {
-                console.warn("Using offline/local sync mode:", err);
-                currentUser = { uid: userId, isMock: true };
-            }
-            els.authStatusDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
-            els.authStatusText.textContent = "Đã kết nối";
-            els.createRoomBtn.disabled = false;
-            els.joinRoomBtn.disabled = false;
-            initUnifiedSpectrumVisualizer();
-            initSoundCloudWidget();
-            renderCaroBoard();
-        }
-        initAuth();
+            const setReady = (msg) => {
+                if (els.authStatusDot) {
+                    els.authStatusDot.classList.remove('bg-amber-400', 'animate-pulse');
+                    els.authStatusDot.classList.add('bg-emerald-400');
+                }
+                if (els.authStatusText) els.authStatusText.textContent = msg;
+                if (els.joinRoomBtn) els.joinRoomBtn.disabled = false;
+                if (els.createRoomBtn) els.createRoomBtn.disabled = false;
+            };
 
-        function generateRoomCode() { return String(Math.floor(Math.random() * 301) + 200); }
+            if (!auth) {
+                currentUser = { uid: userId, isMock: true };
+                setReady('Sẵn sàng đồng bộ P2P');
+                return;
+            }
+
+            try {
+                let cred = null;
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    cred = await signInWithCustomToken(auth, __initial_auth_token);
+                } else if (!isCustomFirebase) {
+                    cred = await signInAnonymously(auth);
+                }
+                if (cred && cred.user) {
+                    currentUser = cred.user;
+                    userId = cred.user.uid;
+                    setReady('Đã kết nối máy chủ');
+                    return;
+                }
+            } catch (err) {
+                console.warn('Auth fallback to P2P mode:', err);
+            }
+            currentUser = { uid: userId, isMock: true };
+            setReady('Sẵn sàng đồng bộ P2P');
+        }
+
+        function generateRoomCode() {
+            return String(Math.floor(200 + Math.random() * 301));
+        }
+
         function getUserNickname() {
-            const raw = els.nicknameInput.value.trim();
-            return raw ? raw.slice(0, 24) : `Gà_${Math.floor(100 + Math.random() * 900)}`;
+            const raw = (els.nicknameInput?.value || '').trim();
+            return (raw || `Gà_${Math.floor(100 + Math.random() * 900)}`).slice(0, 24);
+        }
+
+        function cleanupSubscriptions() {
+            stopCloudNetworkSync();
+            if (roomBroadcastChannel) {
+                try { roomBroadcastChannel.close(); } catch (e) {}
+                roomBroadcastChannel = null;
+            }
+            if (state.heartbeatTimer) {
+                clearInterval(state.heartbeatTimer);
+                state.heartbeatTimer = null;
+            }
+            if (state.progressTimer) {
+                clearInterval(state.progressTimer);
+                state.progressTimer = null;
+            }
+            while (state.unsubscribers.length) {
+                const unsub = state.unsubscribers.pop();
+                try { if (typeof unsub === 'function') unsub(); } catch (e) {}
+            }
+        }
+
+        function sendYouTubeIframeCommand(func, args = []) {
+            const iframe = els.ytVideoWrapper?.querySelector('iframe');
+            if (!iframe || !iframe.contentWindow) return;
+            try {
+                iframe.contentWindow.postMessage(JSON.stringify({
+                    event: 'command',
+                    func,
+                    args
+                }), '*');
+            } catch (e) {}
+        }
+
+        function mountYouTubeIframeFallback(videoId, startSec = 0, autoPlay = true) {
+            if (!els.ytVideoWrapper || !videoId) return;
+            state.ytFallbackMode = true;
+            state.ytLoadedVideoId = videoId;
+            els.ytVideoWrapper.innerHTML = '';
+            const iframe = document.createElement('iframe');
+            iframe.id = 'youtube-player';
+            iframe.className = 'w-full h-full';
+            iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+            iframe.allowFullscreen = true;
+            iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?enablejsapi=1&autoplay=${autoPlay ? 1 : 0}&start=${Math.max(0, Math.floor(startSec))}&rel=0&modestbranding=1&playsinline=1`;
+            els.ytVideoWrapper.appendChild(iframe);
+            setTimeout(() => applyLocalVolume(), 700);
+        }
+
+        function loadOrSyncYouTubeVideo(videoId, startSec = 0, shouldPlay = true) {
+            if (!videoId) return;
+            assignPetForTrack('youtube', videoId);
+            const isNewVideo = state.ytLoadedVideoId !== videoId;
+
+            if (state.ytReady && state.ytPlayer && !state.ytFallbackMode) {
+                try {
+                    if (isNewVideo) {
+                        state.ytLoadedVideoId = videoId;
+                        if (shouldPlay) state.ytPlayer.loadVideoById({ videoId, startSeconds: startSec });
+                        else state.ytPlayer.cueVideoById({ videoId, startSeconds: startSec });
+                    } else {
+                        const pState = typeof state.ytPlayer.getPlayerState === 'function' ? state.ytPlayer.getPlayerState() : -1;
+                        if (shouldPlay && pState !== 1 && pState !== 3) {
+                            state.ytPlayer.playVideo();
+                        } else if (!shouldPlay && pState === 1) {
+                            state.ytPlayer.pauseVideo();
+                        }
+                        if (pState === 1 && typeof state.ytPlayer.getCurrentTime === 'function') {
+                            const cur = state.ytPlayer.getCurrentTime() || 0;
+                            if (Math.abs(cur - startSec) > 4.5) {
+                                state.ytPlayer.seekTo(startSec, true);
+                            }
+                        }
+                    }
+                    applyLocalVolume();
+                    return;
+                } catch (e) {}
+            }
+
+            if (window.YT && window.YT.Player && !state.ytInitializing && !state.ytFallbackMode) {
+                state.ytInitializing = true;
+                state.ytLoadedVideoId = videoId;
+                if (els.ytVideoWrapper) {
+                    els.ytVideoWrapper.innerHTML = '<div id="youtube-player" class="w-full h-full"></div>';
+                }
+                if (state.ytInitTimeout) clearTimeout(state.ytInitTimeout);
+                state.ytInitTimeout = setTimeout(() => {
+                    if (!state.ytReady) {
+                        state.ytInitializing = false;
+                        mountYouTubeIframeFallback(videoId, startSec, shouldPlay);
+                    }
+                }, 4000);
+
+                try {
+                    state.ytPlayer = new window.YT.Player('youtube-player', {
+                        videoId,
+                        playerVars: {
+                            autoplay: shouldPlay ? 1 : 0,
+                            start: Math.max(0, Math.floor(startSec)),
+                            rel: 0,
+                            modestbranding: 1,
+                            playsinline: 1
+                        },
+                        events: {
+                            onReady: (ev) => {
+                                state.ytReady = true;
+                                state.ytInitializing = false;
+                                if (state.ytInitTimeout) clearTimeout(state.ytInitTimeout);
+                                applyLocalVolume();
+                                if (shouldPlay) {
+                                    try { ev.target.playVideo(); } catch (e) {}
+                                }
+                            },
+                            onStateChange: (ev) => {
+                                if (ev.data === 0) {
+                                    const activeTab = getActiveTabObj(state.ytTabs, state.ytActiveTabId);
+                                    if (activeTab?.tracks?.length > 0) playNextYouTubeFromQueue(false);
+                                }
+                            },
+                            onError: () => {
+                                state.ytInitializing = false;
+                                mountYouTubeIframeFallback(videoId, startSec, shouldPlay);
+                            }
+                        }
+                    });
+                    return;
+                } catch (e) {
+                    state.ytInitializing = false;
+                }
+            }
+
+            if (isNewVideo || !els.ytVideoWrapper?.querySelector('iframe')) {
+                mountYouTubeIframeFallback(videoId, startSec, shouldPlay);
+            } else {
+                sendYouTubeIframeCommand(shouldPlay ? 'playVideo' : 'pauseVideo');
+            }
+        }
+
+        function applyLocalVolume() {
+            const vol = state.isMuted ? 0 : state.localVolume;
+            if (els.volumeSlider) els.volumeSlider.style.setProperty('--progress', `${vol}%`);
+            if (els.html5Audio) {
+                els.html5Audio.volume = vol / 100;
+                els.html5Audio.muted = state.isMuted;
+            }
+            if (state.ytReady && state.ytPlayer && !state.ytFallbackMode) {
+                try {
+                    if (state.isMuted || vol === 0) state.ytPlayer.mute();
+                    else {
+                        state.ytPlayer.unMute();
+                        state.ytPlayer.setVolume(vol);
+                    }
+                } catch (e) {}
+            } else if (state.ytFallbackMode) {
+                if (state.isMuted || vol === 0) sendYouTubeIframeCommand('mute');
+                else {
+                    sendYouTubeIframeCommand('unMute');
+                    sendYouTubeIframeCommand('setVolume', [vol]);
+                }
+            }
+            if (els.volumeIcon) {
+                if (state.isMuted || vol === 0) els.volumeIcon.setAttribute('data-lucide', 'volume-x');
+                else if (vol < 50) els.volumeIcon.setAttribute('data-lucide', 'volume-1');
+                else els.volumeIcon.setAttribute('data-lucide', 'volume-2');
+                lucide.createIcons();
+            }
+        }
+
+        function getExpectedYouTubePosition(roomData) {
+            if (!roomData) return 0;
+            const base = Number(roomData.position || 0);
+            if (!roomData.isPlaying || !roomData.updatedAt) return base;
+            return base + Math.max(0, (Date.now() - Number(roomData.updatedAt)) / 1000);
+        }
+
+        function syncPlaybackEngine(roomData) {
+            if (!roomData) return;
+            const track = roomData.currentTrack;
+            const isPlaying = Boolean(roomData.isPlaying);
+            const expectedPos = getExpectedYouTubePosition(roomData);
+
+            if (els.trackTitle) els.trackTitle.textContent = track?.title || 'Chưa có bài hát nào đang phát';
+            if (els.trackArtist) els.trackArtist.textContent = track?.artist || 'Tìm bài hát hoặc dán link YouTube bên dưới';
+            if (els.trackCover && track?.cover) els.trackCover.src = track.cover;
+
+            els.ytPlayerCard?.classList.toggle('active-playing-glow', isPlaying);
+            els.vinylDisc?.classList.toggle('vinyl-paused', !isPlaying);
+            els.ytProgressPet?.classList.toggle('progress-pet-paused', !isPlaying);
+            if (els.playPauseIcon) {
+                els.playPauseIcon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
+                lucide.createIcons();
+            }
+            syncDynamicIslandDisplay();
+
+            if (!track) return;
+            if (track.type === 'audio' && track.url) {
+                if (els.html5Audio.src !== track.url) els.html5Audio.src = track.url;
+                if (Math.abs((els.html5Audio.currentTime || 0) - expectedPos) > 3) {
+                    try { els.html5Audio.currentTime = expectedPos; } catch (e) {}
+                }
+                if (isPlaying) els.html5Audio.play().catch(() => {});
+                else els.html5Audio.pause();
+            } else {
+                const ytId = track.youtubeId || extractYouTubeId(track.url);
+                if (ytId) loadOrSyncYouTubeVideo(ytId, expectedPos, isPlaying);
+            }
+        }
+
+        function startProgressTicker() {
+            if (state.progressTimer) clearInterval(state.progressTimer);
+            state.progressTimer = setInterval(() => {
+                // YouTube / Audio Progress
+                let ytCur = 0, ytDur = 0;
+                const ytPlaying = Boolean(state.roomData?.isPlaying);
+                if (state.roomData?.currentTrack?.type === 'audio' && els.html5Audio) {
+                    ytCur = els.html5Audio.currentTime || 0;
+                    ytDur = els.html5Audio.duration || 0;
+                } else if (state.ytReady && state.ytPlayer && !state.ytFallbackMode) {
+                    try {
+                        ytCur = state.ytPlayer.getCurrentTime() || 0;
+                        ytDur = state.ytPlayer.getDuration() || 0;
+                    } catch (e) {}
+                } else {
+                    ytCur = getExpectedYouTubePosition(state.roomData);
+                    ytDur = state.ytFallbackDuration || 240;
+                }
+
+                if (ytDur > 0 && !state.isSeeking) {
+                    const pct = Math.min(100, Math.max(0, (ytCur / ytDur) * 100));
+                    if (els.seekSlider) {
+                        els.seekSlider.value = pct;
+                        els.seekSlider.style.setProperty('--progress', `${pct}%`);
+                    }
+                    if (els.currentTimeLabel) els.currentTimeLabel.textContent = formatTime(ytCur);
+                    if (els.durationLabel) els.durationLabel.textContent = formatTime(ytDur);
+                    updateProgressPetPosition('youtube', pct, ytPlaying);
+                }
+
+                // SoundCloud Progress
+                if (state.scReady && state.scWidget && !state.scIsSeeking) {
+                    state.scWidget.getDuration((durMs) => {
+                        state.scDurationSec = (durMs || 0) / 1000;
+                        state.scWidget.getPosition((posMs) => {
+                            state.scCurSec = (posMs || 0) / 1000;
+                            if (state.scDurationSec > 0) {
+                                const pct = Math.min(100, Math.max(0, (state.scCurSec / state.scDurationSec) * 100));
+                                if (els.scSeekSlider) {
+                                    els.scSeekSlider.value = pct;
+                                    els.scSeekSlider.style.setProperty('--progress', `${pct}%`);
+                                }
+                                if (els.scCurrentTimeLabel) els.scCurrentTimeLabel.textContent = formatTime(state.scCurSec);
+                                if (els.scDurationLabel) els.scDurationLabel.textContent = formatTime(state.scDurationSec);
+                                updateProgressPetPosition('soundcloud', pct, scIsPlayingState);
+                            }
+                        });
+                    });
+                }
+
+                // Dynamic Island Seek Sync
+                const useSc = (state.islandActiveSource === 'soundcloud' && !ytPlaying) || (!ytPlaying && scIsPlayingState);
+                if (els.islandSeekSlider) {
+                    if (useSc && state.scDurationSec > 0) {
+                        const pct = Math.min(100, (state.scCurSec / state.scDurationSec) * 100);
+                        els.islandSeekSlider.value = pct;
+                        els.islandSeekSlider.style.setProperty('--progress', `${pct}%`);
+                        if (els.islandCurTime) els.islandCurTime.textContent = formatTime(state.scCurSec);
+                        if (els.islandDurTime) els.islandDurTime.textContent = formatTime(state.scDurationSec);
+                    } else if (ytDur > 0) {
+                        const pct = Math.min(100, (ytCur / ytDur) * 100);
+                        els.islandSeekSlider.value = pct;
+                        els.islandSeekSlider.style.setProperty('--progress', `${pct}%`);
+                        if (els.islandCurTime) els.islandCurTime.textContent = formatTime(ytCur);
+                        if (els.islandDurTime) els.islandDurTime.textContent = formatTime(ytDur);
+                    }
+                }
+            }, 500);
+        }
+
+        // Player Controls Event Listeners
+        els.playPauseBtn?.addEventListener('click', async () => {
+            if (!state.roomId || !state.roomData) return;
+            unlockMobileMediaSession();
+            state.islandActiveSource = 'youtube';
+            const nextPlaying = !state.roomData.isPlaying;
+            let curPos = getExpectedYouTubePosition(state.roomData);
+            if (state.ytReady && state.ytPlayer && !state.ytFallbackMode) {
+                try { curPos = state.ytPlayer.getCurrentTime() || curPos; } catch (e) {}
+            }
+            const patch = { isPlaying: nextPlaying, position: curPos, updatedAt: Date.now() };
+            Object.assign(state.roomData, patch);
+            syncPlaybackEngine(state.roomData);
+            await safeUpdateRoom(state.roomId, patch);
+        });
+
+        els.ytNextBtn?.addEventListener('click', () => playNextYouTubeFromQueue(true));
+
+        els.syncNowBtn?.addEventListener('click', () => {
+            if (state.roomData) {
+                syncPlaybackEngine(state.roomData);
+                showToast("Đã đồng bộ lại nhịp YouTube!", "info");
+            }
+        });
+
+        els.seekSlider?.addEventListener('input', () => {
+            state.isSeeking = true;
+            const pct = Number(els.seekSlider.value);
+            els.seekSlider.style.setProperty('--progress', `${pct}%`);
+            updateProgressPetPosition('youtube', pct, Boolean(state.roomData?.isPlaying));
+        });
+
+        els.seekSlider?.addEventListener('change', async () => {
+            state.isSeeking = false;
+            if (!state.roomId || !state.roomData) return;
+            let dur = state.ytFallbackDuration || 240;
+            if (state.ytReady && state.ytPlayer && !state.ytFallbackMode) {
+                try { dur = state.ytPlayer.getDuration() || dur; } catch (e) {}
+            } else if (state.roomData.currentTrack?.type === 'audio' && els.html5Audio.duration) {
+                dur = els.html5Audio.duration;
+            }
+            const newPos = (Number(els.seekSlider.value) / 100) * dur;
+            if (state.ytReady && state.ytPlayer && !state.ytFallbackMode) {
+                try { state.ytPlayer.seekTo(newPos, true); } catch (e) {}
+            } else if (state.ytFallbackMode) {
+                sendYouTubeIframeCommand('seekTo', [newPos, true]);
+            }
+            const patch = { position: newPos, updatedAt: Date.now() };
+            Object.assign(state.roomData, patch);
+            await safeUpdateRoom(state.roomId, patch);
+        });
+
+        els.volumeSlider?.addEventListener('input', () => {
+            state.localVolume = Number(els.volumeSlider.value);
+            state.isMuted = state.localVolume === 0;
+            applyLocalVolume();
+        });
+
+        els.muteBtn?.addEventListener('click', () => {
+            state.isMuted = !state.isMuted;
+            if (!state.isMuted && state.localVolume === 0) state.localVolume = 80;
+            if (els.volumeSlider) els.volumeSlider.value = state.isMuted ? 0 : state.localVolume;
+            applyLocalVolume();
+        });
+
+        els.enableAudioBtn?.addEventListener('click', () => {
+            state.isMuted = false;
+            applyLocalVolume();
+            els.autoplayBanner?.classList.add('hidden');
+        });
+
+        els.toggleVideoBtn?.addEventListener('click', () => {
+            const collapsed = els.ytVideoWrapper?.classList.toggle('hidden');
+            if (els.toggleVideoLabel) els.toggleVideoLabel.textContent = collapsed ? 'Mở Video' : 'Thu gọn Video';
+        });
+
+        function applyRoomSnapshotData(data) {
+            if (!data) return;
+            state.roomData = { ...(state.roomData || {}), ...data };
+
+            if (data.roomTheme && (data.roomTheme !== state.currentTheme || data.mtpPhotoIndex !== state.activeMtpIndex)) {
+                applyTheme(data.roomTheme, data.mtpPhotoIndex || 0);
+            }
+            if (typeof data.cardBlurPx === 'number' && data.cardBlurPx !== state.cardBlurPx) {
+                applyCardBlurLevel(data.cardBlurPx);
+            }
+            if (typeof data.chatLocked === 'boolean' && data.chatLocked !== state.chatLocked) {
+                state.chatLocked = data.chatLocked;
+                els.chatLockBadge?.classList.toggle('hidden', !data.chatLocked);
+                if (els.chatInput) els.chatInput.disabled = data.chatLocked;
+                if (els.chatSendBtn) els.chatSendBtn.disabled = data.chatLocked;
+            }
+            if (data.adminBroadcast && data.adminBroadcast.sentAt > state.lastAdminBroadcastAt) {
+                state.lastAdminBroadcastAt = data.adminBroadcast.sentAt;
+                showAdminFullScreenBanner(data.adminBroadcast.text);
+            }
+            if (Array.isArray(data.ytTabs) && data.ytTabs.length) {
+                state.ytTabs = data.ytTabs;
+                if (data.ytActiveTabId) state.ytActiveTabId = data.ytActiveTabId;
+                renderYouTubeQueue();
+                if (isVipRoom()) saveVipHistoryLocally();
+            }
+            if (Array.isArray(data.scTabs) && data.scTabs.length) {
+                state.scTabs = data.scTabs;
+                if (data.scActiveTabId) state.scActiveTabId = data.scActiveTabId;
+                renderSoundCloudQueue();
+                if (isVipRoom()) saveVipHistoryLocally();
+            }
+            if (data.currentTrack) {
+                syncPlaybackEngine(state.roomData);
+            }
+            if (data.soundCloudTrack) {
+                syncSoundCloudFromRoom(data.soundCloudTrack, false);
+            }
+            if (data.caroGame) {
+                state.caro = {
+                    ...state.caro,
+                    ...data.caroGame,
+                    board: Array.isArray(data.caroGame.board) && data.caroGame.board.length === CARO_CELLS
+                        ? data.caroGame.board
+                        : state.caro.board
+                };
+                renderCaroBoard();
+            }
+            if (data.chessGame) {
+                state.chess = {
+                    ...state.chess,
+                    ...data.chessGame,
+                    board: Array.isArray(data.chessGame.board) && data.chessGame.board.length === 64
+                        ? data.chessGame.board
+                        : state.chess.board
+                };
+                renderChessBoard();
+            }
+            if (Array.isArray(data.luckyWheelSlices) && data.luckyWheelSlices.length) {
+                state.wheelSlices = data.luckyWheelSlices;
+                if (els.wheelNamesInput) els.wheelNamesInput.value = state.wheelSlices.join('\n');
+                if (els.wheelSliceCountInput) els.wheelSliceCountInput.value = state.wheelSlices.length;
+                drawLuckyWheel(state.wheelAngle);
+            }
+            if (data.luckyWheel && data.luckyWheel.spunAt > state.wheelLastSpinAt) {
+                state.wheelLastSpinAt = data.luckyWheel.spunAt;
+                animateWheelToAngle(data.luckyWheel.targetAngle, data.luckyWheel.winnerLabel, data.luckyWheel.spinnerName || 'Gà');
+            }
+            if (data.drawGame) {
+                if (data.drawGame.clearedAt && data.drawGame.clearedAt > state.lastDrawClearAt) {
+                    state.lastDrawClearAt = data.drawGame.clearedAt;
+                    clearPictionaryCanvasLocal();
+                }
+                if (data.drawGame.strokeId && data.drawGame.strokeId !== state.lastDrawStrokeId) {
+                    state.lastDrawStrokeId = data.drawGame.strokeId;
+                    drawStrokeOnCanvas(data.drawGame.points, data.drawGame.color);
+                }
+            }
+            if (isVipRoom()) {
+                if (data.vipBalances) state.vipBalances = { ...state.vipBalances, ...data.vipBalances };
+                if (data.vipNamedWallets) state.vipNamedWallets = { ...state.vipNamedWallets, ...data.vipNamedWallets };
+                renderVipMoneyUI();
+                if (data.vipMoneyEvent && data.vipMoneyEvent.id !== state.lastMoneyEventId) {
+                    state.lastMoneyEventId = data.vipMoneyEvent.id;
+                    const ev = data.vipMoneyEvent;
+                    if (ev.winnerUid === userId) showVipMatchResultPopup(true, ev.amount, ev.gameName, ev.loserName);
+                    else if (ev.loserUid === userId) showVipMatchResultPopup(false, ev.amount, ev.gameName, ev.winnerName);
+                }
+            }
+        }
+
+        async function enterRoom(roomId, nickname, initialData = null) {
+            cleanupSubscriptions();
+            state.roomId = roomId;
+            state.nickname = nickname;
+            state.initialChatLoaded = false;
+            state.initialReactionsLoaded = false;
+            setVipThemesVisibility(false);
+            localMessagesCache = [];
+
+            if (els.displayRoomCode) els.displayRoomCode.textContent = roomId;
+            els.lobbyView?.classList.add('hidden');
+            els.roomView?.classList.remove('hidden');
+            syncHeaderSpacerPadding();
+            updateVipUiBadges();
+
+            if (isVipRoom()) {
+                const savedHist = loadVipHistoryLocally();
+                if (savedHist) {
+                    if (Array.isArray(savedHist.ytTabs) && savedHist.ytTabs.length) state.ytTabs = savedHist.ytTabs;
+                    if (savedHist.ytActiveTabId) state.ytActiveTabId = savedHist.ytActiveTabId;
+                    if (Array.isArray(savedHist.scTabs) && savedHist.scTabs.length) state.scTabs = savedHist.scTabs;
+                    if (savedHist.scActiveTabId) state.scActiveTabId = savedHist.scActiveTabId;
+                }
+                await ensureMyVipWalletInitialized();
+                if (state.ytTabs.some(t => t.tracks?.length) || state.scTabs.some(t => t.tracks?.length)) {
+                    await safeUpdateRoom(roomId, {
+                        ytTabs: state.ytTabs,
+                        ytActiveTabId: state.ytActiveTabId,
+                        scTabs: state.scTabs,
+                        scActiveTabId: state.scActiveTabId
+                    });
+                }
+            } else {
+                state.ytTabs = createDefaultTabs();
+                state.ytActiveTabId = 'tab_default';
+                state.scTabs = createDefaultTabs();
+                state.scActiveTabId = 'tab_default';
+            }
+
+            state.listeners = [{ uid: userId, nickname, lastSeen: Date.now() }];
+            renderListenersList(state.listeners);
+            renderYouTubeQueue();
+            renderSoundCloudQueue();
+            renderCaroBoard();
+            renderChessBoard();
+            drawLuckyWheel(state.wheelAngle);
+            initSoundCloudWidget();
+            startProgressTicker();
+            triggerWelcomeEffect(nickname, roomId);
+
+            if (initialData) {
+                applyRoomSnapshotData(initialData);
+            } else {
+                try {
+                    const cached = JSON.parse(localStorage.getItem(`nghenhacnao_room_sync_${roomId}`) || 'null');
+                    if (cached) applyRoomSnapshotData(cached);
+                } catch (e) {}
+            }
+
+            setupRoomBroadcastChannel(roomId);
+            startCloudNetworkSync(roomId);
+
+            if (db && currentUser && !currentUser.isMock) {
+                try {
+                    const unsubRoom = onSnapshot(getRoomDocRef(roomId), (snap) => {
+                        if (snap.exists()) applyRoomSnapshotData(snap.data());
+                    });
+                    state.unsubscribers.push(unsubRoom);
+
+                    await setDoc(getListenerDocRef(roomId, userId), {
+                        uid: userId, nickname, lastSeen: Date.now()
+                    }, { merge: true });
+
+                    const unsubListeners = onSnapshot(getListenersColRef(roomId), (snap) => {
+                        const now = Date.now();
+                        const active = [];
+                        snap.forEach(d => {
+                            const u = d.data();
+                            if (u && (u.uid === userId || now - (u.lastSeen || 0) < 45000)) active.push(u);
+                        });
+                        if (active.length) {
+                            state.listeners = active;
+                            renderListenersList(active);
+                        }
+                    });
+                    state.unsubscribers.push(unsubListeners);
+
+                    const unsubChat = onSnapshot(getChatColRef(roomId), (snap) => {
+                        const arr = [];
+                        snap.forEach(d => {
+                            const m = d.data();
+                            arr.push({
+                                id: d.id,
+                                ...m,
+                                createdAtMs: m.createdAt?.toMillis ? m.createdAt.toMillis() : Date.now()
+                            });
+                        });
+                        arr.sort((a, b) => a.createdAtMs - b.createdAtMs);
+                        localMessagesCache = arr;
+                        renderChatMessages(arr);
+                    });
+                    state.unsubscribers.push(unsubChat);
+
+                    const unsubReactions = onSnapshot(getReactionsColRef(roomId), (snap) => {
+                        if (!state.initialReactionsLoaded) {
+                            snap.forEach(d => state.lastReactionIds.add(d.id));
+                            state.initialReactionsLoaded = true;
+                            return;
+                        }
+                        snap.docChanges().forEach(chg => {
+                            if (chg.type === 'added' && !state.lastReactionIds.has(chg.doc.id)) {
+                                state.lastReactionIds.add(chg.doc.id);
+                                const r = chg.doc.data();
+                                if (r && r.sender !== state.nickname) spawnFloatingEmoji(r.emoji, r.sender);
+                            }
+                        });
+                    });
+                    state.unsubscribers.push(unsubReactions);
+
+                    state.heartbeatTimer = setInterval(() => {
+                        if (state.roomId === roomId) {
+                            setDoc(getListenerDocRef(roomId, userId), {
+                                uid: userId, nickname: state.nickname, lastSeen: Date.now()
+                            }, { merge: true }).catch(() => {});
+                        }
+                    }, 15000);
+                } catch (err) {
+                    console.warn('Firestore realtime listener fallback to P2P:', err);
+                }
+            }
         }
 
         els.createRoomBtn.addEventListener('click', async () => {
@@ -4828,8 +5639,10 @@ Trúng Thưởng</textarea>
                         addedBy: nickname,
                         updatedAt: Date.now()
                     },
-                    ytTabs: createDefaultTabs(), ytActiveTabId: 'tab_default',
-                    scTabs: createDefaultTabs(), scActiveTabId: 'tab_default',
+                    ytTabs: createDefaultTabs(),
+                    ytActiveTabId: 'tab_default',
+                    scTabs: createDefaultTabs(),
+                    scActiveTabId: 'tab_default',
                     isPlaying: true, position: 0, updatedAt: Date.now(), createdAt: Date.now()
                 };
                 saveLocalRoomFallback(roomId, initialRoomData);
@@ -4849,689 +5662,44 @@ Trúng Thưởng</textarea>
         els.joinRoomForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!currentUser) return;
+            const roomId = (els.roomCodeInput?.value || '').trim();
+            if (roomId.length < 3) {
+                showToast("Vui lòng nhập mã phòng 3 hoặc 4 số!", "error");
+                return;
+            }
             unlockMobileMediaSession();
-            const roomId = els.roomCodeInput.value.trim().replace(/[^0-9]/g, '');
-            if (roomId.length < 3 || roomId.length > 4) { showToast("Vui lòng nhập mã phòng 3 hoặc 4 chữ số!", "error"); return; }
             const nickname = getUserNickname();
             state.nickname = nickname;
             els.joinRoomBtn.disabled = true;
             try {
                 let existingData = null;
                 if (db && !currentUser.isMock) {
-                    const snap = await getDoc(getRoomDocRef(roomId));
-                    if (snap.exists()) existingData = snap.data();
+                    try {
+                        const snap = await getDoc(getRoomDocRef(roomId));
+                        if (snap.exists()) existingData = snap.data();
+                    } catch (err) {}
                 }
                 if (!existingData) {
                     try {
-                        const localRaw = localStorage.getItem(`nghenhacnao_room_sync_${roomId}`);
-                        if (localRaw) existingData = JSON.parse(localRaw);
+                        existingData = JSON.parse(localStorage.getItem(`nghenhacnao_room_sync_${roomId}`) || 'null');
                     } catch (err) {}
-                }
-
-                if (!existingData) {
-                    const savedVip = roomId === VIP_ROOM_ID ? loadVipHistoryLocally() : null;
-                    const newRoomPayload = {
-                        roomId, hostId: userId, roomTheme: 'cyberpunk', mtpPhotoIndex: 0, cardBlurPx: 7, chatLocked: false,
-                        currentTrack: {
-                            type: 'youtube',
-                            url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
-                            youtubeId: 'jfKfPfyJRdk',
-                            title: 'lofi hip hop radio 📚 beats to relax/study to',
-                            artist: 'Lofi Girl',
-                            cover: 'https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg',
-                            addedBy: nickname
-                        },
-                        soundCloudTrack: {
-                            url: 'https://soundcloud.com/chillhopdotcom/sets/lofi-hip-hop-beats',
-                            title: 'Chillhop Lofi Beats',
-                            isPlaying: false,
-                            position: 0,
-                            addedBy: nickname,
-                            updatedAt: Date.now()
-                        },
-                        ytTabs: savedVip?.ytTabs?.length ? savedVip.ytTabs : createDefaultTabs(),
-                        ytActiveTabId: savedVip?.ytActiveTabId || 'tab_default',
-                        scTabs: savedVip?.scTabs?.length ? savedVip.scTabs : createDefaultTabs(),
-                        scActiveTabId: savedVip?.scActiveTabId || 'tab_default',
-                        isPlaying: true, position: 0, updatedAt: Date.now(), createdAt: Date.now()
-                    };
-                    saveLocalRoomFallback(roomId, newRoomPayload);
-                    if (db && !currentUser.isMock) {
-                        await setDoc(getRoomDocRef(roomId), newRoomPayload);
-                    }
-                    existingData = newRoomPayload;
                 }
                 playSamsungUnlockSuccessAnimation(async () => {
                     await enterRoom(roomId, nickname, existingData);
                 });
             } catch (err) {
-                showToast("Lỗi khi vào phòng!", "error");
+                showToast("Không thể vào phòng.", "error");
             } finally {
                 els.joinRoomBtn.disabled = false;
             }
         });
 
-        function applyRoomSnapshotData(data) {
-            if (!data) return;
-            state.roomData = data;
-            if (typeof data.cardBlurPx === 'number') applyCardBlurLevel(data.cardBlurPx);
-
-            // Sync background theme & MTP photo index for everyone in the room
-            const incomingTheme = data.roomTheme || 'cyberpunk';
-            const incomingMtpIdx = typeof data.mtpPhotoIndex === 'number' ? data.mtpPhotoIndex : state.activeMtpIndex;
-            if (incomingTheme !== state.currentTheme || incomingMtpIdx !== state.activeMtpIndex) {
-                applyTheme(incomingTheme, incomingMtpIdx);
-            }
-
-            if (isVipRoom()) {
-                if (data.vipBalances) state.vipBalances = data.vipBalances;
-                if (data.vipNamedWallets) {
-                    state.vipNamedWallets = { ...loadLocalNamedWallets(), ...data.vipNamedWallets };
-                    saveLocalNamedWallets(state.vipNamedWallets);
-                }
-                renderVipMoneyUI();
-                if (data.vipMoneyEvent && data.vipMoneyEvent.id && data.vipMoneyEvent.id !== state.lastMoneyEventId) {
-                    state.lastMoneyEventId = data.vipMoneyEvent.id;
-                    const ev = data.vipMoneyEvent;
-                    if (ev.winnerUid === userId) showVipMatchResultPopup(true, ev.amount, ev.gameName, ev.loserName);
-                    else if (ev.loserUid === userId) showVipMatchResultPopup(false, ev.amount, ev.gameName, ev.winnerName);
-                }
-            }
-
-            if (Array.isArray(data.ytTabs) && data.ytTabs.length) state.ytTabs = data.ytTabs;
-            if (data.ytActiveTabId) state.ytActiveTabId = data.ytActiveTabId;
-            if (Array.isArray(data.scTabs) && data.scTabs.length) state.scTabs = data.scTabs;
-            if (data.scActiveTabId) state.scActiveTabId = data.scActiveTabId;
-            saveVipHistoryLocally(state.ytTabs, state.ytActiveTabId, state.scTabs, state.scActiveTabId);
-
-            state.chatLocked = Boolean(data.chatLocked);
-            els.chatLockBadge.classList.toggle('hidden', !state.chatLocked);
-            els.chatInput.disabled = state.chatLocked;
-            els.chatSendBtn.disabled = state.chatLocked;
-            els.chatInput.placeholder = state.chatLocked ? "Chat đang tạm khóa..." : "Nhập tin nhắn...";
-
-            if (data.adminBroadcast && data.adminBroadcast.sentAt > state.lastAdminBroadcastAt) {
-                state.lastAdminBroadcastAt = data.adminBroadcast.sentAt;
-                showAdminFullScreenBanner(data.adminBroadcast.text);
-            }
-
-            if (data.caroGame) {
-                const prevLag = state.caro.fakeLagAt;
-                state.caro = {
-                    ...state.caro,
-                    board: Array.isArray(data.caroGame.board) && data.caroGame.board.length === CARO_CELLS ? data.caroGame.board : Array(CARO_CELLS).fill(''),
-                    turn: data.caroGame.turn || 'X',
-                    playerX: data.caroGame.playerX || null,
-                    playerO: data.caroGame.playerO || null,
-                    winner: data.caroGame.winner || null,
-                    winLine: data.caroGame.winLine || [],
-                    lastMove: typeof data.caroGame.lastMove === 'number' ? data.caroGame.lastMove : -1,
-                    freezeSymbol: data.caroGame.freezeSymbol || null,
-                    doubleMoveSymbol: data.caroGame.doubleMoveSymbol || null,
-                    trappedCells: Array.isArray(data.caroGame.trappedCells) ? data.caroGame.trappedCells : [],
-                    dangerCells: data.caroGame.dangerCells || [],
-                    doubleThreatCells: data.caroGame.doubleThreatCells || []
-                };
-                if (data.caroGame.fakeLagAt && data.caroGame.fakeLagAt !== prevLag) {
-                    state.caro.fakeLagAt = data.caroGame.fakeLagAt;
-                    const lagOverlay = document.getElementById('caro-fakelag-overlay');
-                    if (lagOverlay) { lagOverlay.classList.remove('hidden'); setTimeout(() => lagOverlay.classList.add('hidden'), 1100); }
-                }
-                renderCaroBoard();
-            }
-
-            if (data.chessGame) {
-                state.chess = {
-                    ...state.chess,
-                    board: Array.isArray(data.chessGame.board) && data.chessGame.board.length === 64 ? data.chessGame.board : createInitialChessBoard(),
-                    turn: data.chessGame.turn || 'w',
-                    whitePlayer: data.chessGame.whitePlayer || null,
-                    blackPlayer: data.chessGame.blackPlayer || null,
-                    lastFrom: typeof data.chessGame.lastFrom === 'number' ? data.chessGame.lastFrom : -1,
-                    lastTo: typeof data.chessGame.lastTo === 'number' ? data.chessGame.lastTo : -1,
-                    winner: data.chessGame.winner || null
-                };
-                renderChessBoard();
-            }
-
-            if (Array.isArray(data.luckyWheelSlices) && data.luckyWheelSlices.length) {
-                state.wheelSlices = data.luckyWheelSlices;
-                drawLuckyWheel(state.wheelAngle);
-                renderWheelCheatTargets();
-            }
-            if (data.luckyWheel && data.luckyWheel.spunAt > state.wheelLastSpinAt) {
-                state.wheelLastSpinAt = data.luckyWheel.spunAt;
-                animateWheelToAngle(data.luckyWheel.targetAngle, data.luckyWheel.winnerLabel, data.luckyWheel.spinnerName || 'Thành viên');
-            }
-
-            if (data.drawGame) {
-                if (data.drawGame.clearedAt && data.drawGame.clearedAt > state.lastDrawClearAt) {
-                    state.lastDrawClearAt = data.drawGame.clearedAt;
-                    clearPictionaryCanvasLocal();
-                }
-                if (data.drawGame.strokeId && data.drawGame.strokeId !== state.lastDrawStrokeId) {
-                    state.lastDrawStrokeId = data.drawGame.strokeId;
-                    drawStrokeOnCanvas(data.drawGame.points, data.drawGame.color);
-                }
-            }
-
-            syncPlaybackEngine(data);
-            renderYouTubeQueue();
-            renderSoundCloudQueue();
-            if (data.soundCloudTrack) syncSoundCloudFromRoom(data.soundCloudTrack);
-        }
-
-        async function enterRoom(roomId, nickname, initialData = null) {
-            cleanupSubscriptions();
-            state.roomId = roomId;
-            state.initialChatLoaded = false;
-            state.lastNotifiedChatId = '';
-            state.initialReactionsLoaded = false;
-            state.lastReactionIds.clear();
-            localMessagesCache = [];
-            els.displayRoomCode.textContent = roomId;
-            updateVipUiBadges();
-            setupRoomBroadcastChannel(roomId);
-
-            if (isVipRoom()) {
-                state.vipNamedWallets = loadLocalNamedWallets();
-                const saved = loadVipHistoryLocally();
-                if (saved) {
-                    if (Array.isArray(saved.ytTabs) && saved.ytTabs.length) state.ytTabs = saved.ytTabs;
-                    if (saved.ytActiveTabId) state.ytActiveTabId = saved.ytActiveTabId;
-                    if (Array.isArray(saved.scTabs) && saved.scTabs.length) state.scTabs = saved.scTabs;
-                    if (saved.scActiveTabId) state.scActiveTabId = saved.scActiveTabId;
-                }
-            } else {
-                state.ytTabs = createDefaultTabs();
-                state.ytActiveTabId = 'tab_default';
-                state.scTabs = createDefaultTabs();
-                state.scActiveTabId = 'tab_default';
-            }
-
-            els.lobbyView.classList.add('hidden');
-            els.roomView.classList.remove('hidden');
-            setTimeout(syncHeaderSpacerPadding, 50);
-
-            if (initialData) {
-                applyRoomSnapshotData(initialData);
-            }
-
-            triggerWelcomeEffect(nickname, roomId);
-            drawLuckyWheel(state.wheelAngle);
-            renderChessBoard();
-            renderCaroBoard();
-
-            if (db && currentUser && !currentUser.isMock) {
-                try {
-                    await setDoc(getListenerDocRef(roomId, userId), { uid: userId, nickname, lastSeen: Date.now() });
-                } catch (e) {}
-
-                state.heartbeatTimer = setInterval(async () => {
-                    if (state.roomId && currentUser) {
-                        try {
-                            await setDoc(getListenerDocRef(state.roomId, userId), { uid: userId, nickname: state.nickname, lastSeen: Date.now() }, { merge: true });
-                        } catch (e) {}
-                    }
-                }, 15000);
-
-                const unsubRoom = onSnapshot(getRoomDocRef(roomId), async (docSnap) => {
-                    if (!docSnap.exists()) return;
-                    const data = docSnap.data();
-                    applyRoomSnapshotData(data);
-
-                    if (isVipRoom() && (!data.vipBalances || !data.vipBalances[userId] || data.vipBalances[userId].nickname !== state.nickname)) {
-                        await ensureMyVipWalletInitialized();
-                    }
-                });
-                state.unsubscribers.push(unsubRoom);
-
-                const unsubListeners = onSnapshot(getListenersColRef(roomId), (snap) => {
-                    const now = Date.now(), active = [];
-                    snap.forEach(d => { const u = d.data(); if (u && (now - (u.lastSeen || 0) < 45000)) active.push(u); });
-                    if (!active.some(u => u.uid === userId)) active.unshift({ uid: userId, nickname: state.nickname });
-                    state.listeners = active;
-                    renderListenersList(active);
-                    renderVipMoneyUI();
-                });
-                state.unsubscribers.push(unsubListeners);
-
-                const unsubChat = onSnapshot(getChatColRef(roomId), (snap) => {
-                    const msgs = [];
-                    snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
-                    msgs.sort((a, b) => (a.createdAt?.toMillis ? a.createdAt.toMillis() : 0) - (b.createdAt?.toMillis ? b.createdAt.toMillis() : 0));
-                    localMessagesCache = msgs;
-                    renderChatMessages(msgs);
-                });
-                state.unsubscribers.push(unsubChat);
-
-                const unsubReactions = onSnapshot(getReactionsColRef(roomId), (snap) => {
-                    if (!state.initialReactionsLoaded) {
-                        snap.forEach(d => state.lastReactionIds.add(d.id));
-                        state.initialReactionsLoaded = true;
-                        return;
-                    }
-                    snap.docChanges().forEach(change => {
-                        if (change.type === 'added' && !state.lastReactionIds.has(change.doc.id)) {
-                            state.lastReactionIds.add(change.doc.id);
-                            const r = change.doc.data();
-                            if (r?.emoji) spawnFloatingEmoji(r.emoji, r.sender || 'Gà');
-                        }
-                    });
-                });
-                state.unsubscribers.push(unsubReactions);
-            } else {
-                const meListener = { uid: userId, nickname: state.nickname, lastSeen: Date.now() };
-                state.listeners = [meListener];
-                renderListenersList(state.listeners);
-                renderVipMoneyUI();
-                if (roomBroadcastChannel) {
-                    try { roomBroadcastChannel.postMessage({ type: 'PRESENCE', listener: meListener }); } catch (e) {}
-                }
-                state.heartbeatTimer = setInterval(() => {
-                    if (roomBroadcastChannel && state.roomId) {
-                        try {
-                            roomBroadcastChannel.postMessage({
-                                type: 'PRESENCE',
-                                listener: { uid: userId, nickname: state.nickname, lastSeen: Date.now() }
-                            });
-                        } catch (e) {}
-                    }
-                }, 5000);
-            }
-
-            startProgressTicker();
-        }
-
-        function cleanupSubscriptions() {
-            state.unsubscribers.forEach(u => u()); state.unsubscribers = [];
-            if (state.heartbeatTimer) clearInterval(state.heartbeatTimer);
-            if (state.progressTimer) clearInterval(state.progressTimer);
-            if (state.caroResetTimer) clearTimeout(state.caroResetTimer);
-            if (state.islandChatAlertTimer) clearTimeout(state.islandChatAlertTimer);
-            if (roomBroadcastChannel) {
-                try { roomBroadcastChannel.close(); } catch (e) {}
-                roomBroadcastChannel = null;
-            }
-        }
-
-        // ------------------------------------------
-        // 16. REAL-TIME YOUTUBE PLAYBACK ENGINE & PROGRESS
-        // ------------------------------------------
-        function getExpectedPosition(roomData) {
-            if (!roomData) return 0;
-            const basePos = Number(roomData.position || 0);
-            if (!roomData.isPlaying || !roomData.updatedAt) return basePos;
-            return basePos + Math.max(0, (Date.now() - Number(roomData.updatedAt)) / 1000);
-        }
-
-        function sendYouTubeIframeCommand(funcName, args = []) {
-            const iframe = document.getElementById('youtube-fallback-iframe') || els.ytVideoWrapper?.querySelector('iframe');
-            if (!iframe || !iframe.contentWindow) return;
-            try {
-                iframe.contentWindow.postMessage(JSON.stringify({
-                    event: 'command',
-                    func: funcName,
-                    args: Array.isArray(args) ? args : [args]
-                }), '*');
-            } catch (e) {}
-        }
-
-        window.addEventListener('message', (event) => {
-            if (!event.data || typeof event.data !== 'string') return;
-            if (!event.origin || (!event.origin.includes('youtube.com') && !event.origin.includes('youtube-nocookie.com'))) return;
-            try {
-                const parsed = JSON.parse(event.data);
-                if (parsed.event === 'infoDelivery' && parsed.info) {
-                    if (typeof parsed.info.currentTime === 'number') state.ytFallbackCurTime = parsed.info.currentTime;
-                    if (typeof parsed.info.duration === 'number' && parsed.info.duration > 0) state.ytFallbackDuration = parsed.info.duration;
-                    if (parsed.info.playerState === 0) playNextYouTubeFromQueue(false);
-                }
-            } catch (e) {}
-        });
-
-        function loadYouTubeDirectIframeFallback(videoId, startPos = 0, shouldPlay = true) {
-            if (!videoId) return;
-            const existingIframe = document.getElementById('youtube-fallback-iframe');
-            if (state.ytFallbackMode && state.ytLoadedVideoId === videoId && existingIframe) {
-                if (shouldPlay) sendYouTubeIframeCommand('playVideo');
-                else sendYouTubeIframeCommand('pauseVideo');
-                return;
-            }
-            state.ytFallbackMode = true;
-            state.ytLoadedVideoId = videoId;
-            state.ytFallbackCurTime = startPos;
-            state.ytFallbackDuration = 0;
-            const startSec = Math.max(0, Math.floor(startPos));
-            const autoPlayParam = shouldPlay ? 1 : 0;
-            const iframe = document.createElement('iframe');
-            iframe.id = 'youtube-fallback-iframe';
-            iframe.className = 'w-full h-full border-0';
-            iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-            iframe.allowFullscreen = true;
-            iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=${autoPlayParam}&start=${startSec}&rel=0&playsinline=1&enablejsapi=1`;
-            iframe.onload = () => {
-                try {
-                    iframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
-                } catch (e) {}
-                setTimeout(() => {
-                    applyLocalVolume();
-                    if (shouldPlay) sendYouTubeIframeCommand('playVideo');
-                    else sendYouTubeIframeCommand('pauseVideo');
-                }, 400);
-            };
-            els.ytVideoWrapper.innerHTML = '';
-            els.ytVideoWrapper.appendChild(iframe);
-        }
-
-        function loadYouTubeVideo(videoId, startPos = 0, shouldPlay = true) {
-            if (!videoId) return;
-            if (state.ytFallbackMode) {
-                loadYouTubeDirectIframeFallback(videoId, startPos, shouldPlay);
-                return;
-            }
-            if (state.ytReady && state.ytPlayer && typeof state.ytPlayer.loadVideoById === 'function') {
-                if (state.ytLoadedVideoId === videoId) return;
-                state.ytLoadedVideoId = videoId;
-                try {
-                    if (shouldPlay) {
-                        state.ytPlayer.loadVideoById({ videoId, startSeconds: startPos });
-                        setTimeout(() => {
-                            try {
-                                if (state.ytPlayer && state.ytPlayer.getPlayerState && state.ytPlayer.getPlayerState() !== 1) {
-                                    state.ytPlayer.mute();
-                                    state.ytPlayer.playVideo();
-                                    els.autoplayBanner.classList.remove('hidden');
-                                }
-                            } catch (e) {}
-                        }, 900);
-                    } else {
-                        state.ytPlayer.cueVideoById({ videoId, startSeconds: startPos });
-                    }
-                    return;
-                } catch (err) {
-                    console.warn("YT loadVideoById fallback:", err);
-                }
-            }
-            if (state.ytInitializing) return;
-            if (!window.YT || !window.YT.Player) {
-                if (!state.ytInitTimeout) {
-                    state.ytInitTimeout = setTimeout(() => {
-                        state.ytInitTimeout = null;
-                        if (!state.ytReady && !state.ytInitializing) {
-                            loadYouTubeDirectIframeFallback(videoId, startPos, shouldPlay);
-                        }
-                    }, 1800);
-                }
-                return;
-            }
-            if (state.ytInitTimeout) {
-                clearTimeout(state.ytInitTimeout);
-                state.ytInitTimeout = null;
-            }
-            state.ytInitializing = true;
-            state.ytLoadedVideoId = videoId;
-            els.ytVideoWrapper.innerHTML = '<div id="youtube-player" class="w-full h-full"></div>';
-            try {
-                state.ytPlayer = new window.YT.Player('youtube-player', {
-                    width: '100%', height: '100%', videoId,
-                    playerVars: {
-                        autoplay: shouldPlay ? 1 : 0,
-                        controls: 1,
-                        rel: 0,
-                        modestbranding: 1,
-                        playsinline: 1,
-                        start: Math.floor(startPos)
-                    },
-                    events: {
-                        onReady: (e) => {
-                            state.ytReady = true; state.ytInitializing = false;
-                            if (state.ytInitTimeout) { clearTimeout(state.ytInitTimeout); state.ytInitTimeout = null; }
-                            applyLocalVolume();
-                            const latestTrack = state.roomData?.currentTrack;
-                            const latestVideoId = latestTrack?.youtubeId || videoId;
-                            const latestShouldPlay = state.roomData ? Boolean(state.roomData.isPlaying) : shouldPlay;
-                            const latestPos = state.roomData ? getExpectedPosition(state.roomData) : startPos;
-                            if (latestVideoId && latestVideoId !== videoId) {
-                                state.ytLoadedVideoId = latestVideoId;
-                                if (latestShouldPlay) e.target.loadVideoById({ videoId: latestVideoId, startSeconds: latestPos });
-                                else e.target.cueVideoById({ videoId: latestVideoId, startSeconds: latestPos });
-                                return;
-                            }
-                            if (latestShouldPlay) {
-                                if (latestPos > 2) e.target.seekTo(latestPos, true);
-                                e.target.playVideo();
-                                setTimeout(() => {
-                                    try {
-                                        if (e.target.getPlayerState() !== 1) {
-                                            e.target.mute();
-                                            e.target.playVideo();
-                                            els.autoplayBanner.classList.remove('hidden');
-                                        }
-                                    } catch (err) {}
-                                }, 900);
-                            }
-                        },
-                        onStateChange: (e) => {
-                            if (e.data === 0) playNextYouTubeFromQueue(false);
-                            if (e.data === 1 && !e.target.isMuted()) els.autoplayBanner.classList.add('hidden');
-                        },
-                        onError: (e) => {
-                            console.warn("YT Player error code:", e?.data);
-                            state.ytInitializing = false;
-                            state.ytReady = false;
-                            loadYouTubeDirectIframeFallback(videoId, startPos, shouldPlay);
-                        }
-                    }
-                });
-            } catch (err) {
-                state.ytInitializing = false;
-                loadYouTubeDirectIframeFallback(videoId, startPos, shouldPlay);
-            }
-        }
-
-        function syncPlaybackEngine(roomData) {
-            if (!roomData?.currentTrack) return;
-            const track = roomData.currentTrack, isPlaying = Boolean(roomData.isPlaying), expectedPos = getExpectedPosition(roomData);
-            assignPetForTrack('youtube', track.youtubeId || track.url);
-            if (isPlaying) state.islandActiveSource = 'youtube';
-
-            els.trackTitle.textContent = track.title || 'Bài hát không tên';
-            els.trackArtist.textContent = `${track.artist || 'YouTube'} • Thêm bởi ${track.addedBy || 'Gà'}`;
-            els.trackCover.src = track.cover || 'https://placehold.co/200x200/18181b/a855f7?text=Music';
-            els.ytPlayerCard?.classList.toggle('active-playing-glow', isPlaying);
-            els.vinylDisc.classList.toggle('vinyl-paused', !isPlaying);
-            els.ytProgressPet?.classList.toggle('progress-pet-paused', !isPlaying);
-            els.playPauseIcon.setAttribute('data-lucide', isPlaying ? 'pause' : 'play');
-            lucide.createIcons();
-            syncDynamicIslandDisplay();
-
-            if (track.type === 'youtube' && track.youtubeId) {
-                els.html5Audio.pause();
-                if (state.ytInitializing) return;
-
-                const currentVideoId = state.ytFallbackMode
-                    ? state.ytLoadedVideoId
-                    : (state.ytReady && state.ytPlayer?.getVideoData ? (state.ytPlayer.getVideoData()?.video_id || state.ytLoadedVideoId) : state.ytLoadedVideoId);
-
-                if (!currentVideoId || currentVideoId !== track.youtubeId || (!state.ytReady && !state.ytFallbackMode)) {
-                    loadYouTubeVideo(track.youtubeId, expectedPos, isPlaying);
-                } else if (state.ytFallbackMode) {
-                    if (isPlaying) sendYouTubeIframeCommand('playVideo');
-                    else sendYouTubeIframeCommand('pauseVideo');
-                    if (Math.abs((state.ytFallbackCurTime || 0) - expectedPos) > 4.5) {
-                        state.ytFallbackCurTime = expectedPos;
-                        sendYouTubeIframeCommand('seekTo', [expectedPos, true]);
-                    }
-                    applyLocalVolume();
-                } else if (state.ytReady && state.ytPlayer) {
-                    const pState = state.ytPlayer.getPlayerState ? state.ytPlayer.getPlayerState() : -1;
-                    if (isPlaying && pState !== 1 && pState !== 3) state.ytPlayer.playVideo();
-                    else if (!isPlaying && pState === 1) state.ytPlayer.pauseVideo();
-                    const cur = state.ytPlayer.getCurrentTime ? state.ytPlayer.getCurrentTime() : 0;
-                    if (pState === 1 && Math.abs(cur - expectedPos) > 4.5) state.ytPlayer.seekTo(expectedPos, true);
-                    applyLocalVolume();
-                }
-            } else {
-                if (state.ytFallbackMode) sendYouTubeIframeCommand('pauseVideo');
-                else if (state.ytReady && state.ytPlayer) { try { state.ytPlayer.pauseVideo(); } catch (e) {} }
-                if (els.html5Audio.src !== track.url) { els.html5Audio.src = track.url; els.html5Audio.load(); }
-                applyLocalVolume();
-                if (Math.abs(els.html5Audio.currentTime - expectedPos) > 2.2) els.html5Audio.currentTime = expectedPos;
-                if (isPlaying && els.html5Audio.paused) els.html5Audio.play().catch(() => els.autoplayBanner.classList.remove('hidden'));
-                else if (!isPlaying && !els.html5Audio.paused) els.html5Audio.pause();
-            }
-        }
-
-        function startProgressTicker() {
-            if (state.progressTimer) clearInterval(state.progressTimer);
-            state.progressTimer = setInterval(() => {
-                // 1. YouTube Progress
-                if (state.roomData?.currentTrack) {
-                    const isPlaying = Boolean(state.roomData.isPlaying);
-                    let cur = getExpectedPosition(state.roomData), dur = 0;
-                    if (state.roomData.currentTrack.type === 'youtube') {
-                        if (state.ytReady && state.ytPlayer && !state.ytFallbackMode) {
-                            cur = state.ytPlayer.getCurrentTime ? state.ytPlayer.getCurrentTime() : cur;
-                            dur = state.ytPlayer.getDuration ? state.ytPlayer.getDuration() : 0;
-                        } else if (state.ytFallbackMode) {
-                            dur = state.ytFallbackDuration || 0;
-                        }
-                    } else {
-                        cur = els.html5Audio.currentTime || cur;
-                        dur = els.html5Audio.duration || 0;
-                    }
-                    els.currentTimeLabel.textContent = formatTime(cur);
-                    els.durationLabel.textContent = dur > 0 ? formatTime(dur) : 'LIVE';
-                    if (!state.isSeeking && dur > 0) {
-                        const pct = Math.min(100, (cur / dur) * 100);
-                        els.seekSlider.value = pct;
-                        els.seekSlider.style.setProperty('--progress', `${pct}%`);
-                        updateProgressPetPosition('youtube', pct, isPlaying);
-
-                        const useSc = (state.islandActiveSource === 'soundcloud' && !isPlaying) || (!isPlaying && scIsPlayingState);
-                        if (!useSc) {
-                            els.islandSeekSlider.value = pct;
-                            els.islandSeekSlider.style.setProperty('--progress', `${pct}%`);
-                            els.islandCurTime.textContent = formatTime(cur);
-                            els.islandDurTime.textContent = formatTime(dur);
-                        }
-                    }
-                }
-
-                // 2. SoundCloud Progress
-                if (state.scReady && state.scWidget && !state.scIsSeeking) {
-                    state.scWidget.getDuration((durMs) => {
-                        if (durMs > 0) {
-                            state.scDurationSec = durMs / 1000;
-                            els.scDurationLabel.textContent = formatTime(state.scDurationSec);
-                            state.scWidget.getPosition((posMs) => {
-                                state.scCurSec = posMs / 1000;
-                                els.scCurrentTimeLabel.textContent = formatTime(state.scCurSec);
-                                const pct = Math.min(100, (state.scCurSec / state.scDurationSec) * 100);
-                                els.scSeekSlider.value = pct;
-                                els.scSeekSlider.style.setProperty('--progress', `${pct}%`);
-                                updateProgressPetPosition('soundcloud', pct, scIsPlayingState);
-
-                                const ytPlaying = Boolean(state.roomData?.isPlaying);
-                                const useSc = (state.islandActiveSource === 'soundcloud' && !ytPlaying) || (!ytPlaying && scIsPlayingState);
-                                if (useSc) {
-                                    els.islandSeekSlider.value = pct;
-                                    els.islandSeekSlider.style.setProperty('--progress', `${pct}%`);
-                                    els.islandCurTime.textContent = formatTime(state.scCurSec);
-                                    els.islandDurTime.textContent = formatTime(state.scDurationSec);
-                                }
-                            });
-                        }
-                    });
-                }
-            }, 500);
-        }
-
-        els.playPauseBtn.addEventListener('click', async () => {
-            if (!state.roomId || !state.roomData?.currentTrack) return;
-            unlockMobileMediaSession();
-            state.islandActiveSource = 'youtube';
-            const nextPlaying = !state.roomData.isPlaying;
-            let pos = getExpectedPosition(state.roomData);
-            if (state.roomData.currentTrack.type === 'youtube' && state.ytReady && state.ytPlayer?.getCurrentTime && !state.ytFallbackMode) {
-                pos = state.ytPlayer.getCurrentTime();
-            }
-            const patch = { isPlaying: nextPlaying, position: pos, updatedAt: Date.now() };
-            Object.assign(state.roomData, patch);
-            syncPlaybackEngine(state.roomData);
-            await safeUpdateRoom(state.roomId, patch);
-        });
-        els.ytNextBtn.addEventListener('click', () => playNextYouTubeFromQueue(true));
-        els.syncNowBtn.addEventListener('click', () => {
-            if (state.roomData) {
-                if (state.ytFallbackMode && state.roomData.currentTrack?.youtubeId) {
-                    loadYouTubeDirectIframeFallback(state.roomData.currentTrack.youtubeId, getExpectedPosition(state.roomData), Boolean(state.roomData.isPlaying));
-                } else {
-                    syncPlaybackEngine(state.roomData);
-                }
-                showToast("Đã đồng bộ nhịp YouTube!", "info");
-            }
-        });
-        els.seekSlider.addEventListener('input', () => {
-            state.isSeeking = true;
-            const pct = Number(els.seekSlider.value);
-            els.seekSlider.style.setProperty('--progress', `${pct}%`);
-            updateProgressPetPosition('youtube', pct, Boolean(state.roomData?.isPlaying));
-        });
-        els.seekSlider.addEventListener('change', async () => {
-            state.isSeeking = false;
-            if (!state.roomId || !state.roomData?.currentTrack) return;
-            let dur = 0;
-            if (state.roomData.currentTrack.type === 'youtube') {
-                dur = state.ytFallbackMode ? state.ytFallbackDuration : (state.ytReady && state.ytPlayer?.getDuration ? state.ytPlayer.getDuration() : 0);
-            } else {
-                dur = els.html5Audio.duration || 0;
-            }
-            if (dur > 0) {
-                const newPos = (Number(els.seekSlider.value) / 100) * dur;
-                const patch = { position: newPos, updatedAt: Date.now() };
-                Object.assign(state.roomData, patch);
-                syncPlaybackEngine(state.roomData);
-                await safeUpdateRoom(state.roomId, patch);
-            }
-        });
-
-        function applyLocalVolume() {
-            const vol = state.isMuted ? 0 : state.localVolume;
-            els.volumeSlider.style.setProperty('--progress', `${vol}%`);
-            els.html5Audio.volume = vol / 100; els.html5Audio.muted = state.isMuted;
-            if (state.ytFallbackMode) {
-                if (state.isMuted || vol === 0) {
-                    sendYouTubeIframeCommand('mute');
-                } else {
-                    sendYouTubeIframeCommand('unMute');
-                    sendYouTubeIframeCommand('setVolume', [vol]);
-                }
-            } else if (state.ytReady && state.ytPlayer) {
-                if (state.isMuted || vol === 0) state.ytPlayer.mute();
-                else { state.ytPlayer.unMute(); state.ytPlayer.setVolume(vol); }
-            }
-            els.volumeIcon.setAttribute('data-lucide', state.isMuted || vol === 0 ? 'volume-x' : (vol < 50 ? 'volume-1' : 'volume-2'));
-            lucide.createIcons();
-        }
-        els.volumeSlider.addEventListener('input', () => { state.localVolume = Number(els.volumeSlider.value); state.isMuted = state.localVolume === 0; applyLocalVolume(); });
-        els.muteBtn.addEventListener('click', () => { state.isMuted = !state.isMuted; if (!state.isMuted && state.localVolume === 0) state.localVolume = 80; els.volumeSlider.value = state.isMuted ? 0 : state.localVolume; applyLocalVolume(); });
-        els.enableAudioBtn.addEventListener('click', () => {
-            unlockMobileMediaSession(); state.isMuted = false;
-            if (state.ytFallbackMode) {
-                sendYouTubeIframeCommand('unMute');
-                sendYouTubeIframeCommand('setVolume', [state.localVolume]);
-                sendYouTubeIframeCommand('playVideo');
-            } else if (state.ytReady && state.ytPlayer) {
-                state.ytPlayer.unMute(); state.ytPlayer.setVolume(state.localVolume); state.ytPlayer.playVideo();
-            }
-            els.html5Audio.muted = false; els.html5Audio.play().catch(() => {}); els.autoplayBanner.classList.add('hidden');
-        });
-        els.toggleVideoBtn.addEventListener('click', () => {
-            const hidden = els.ytVideoWrapper.classList.toggle('hidden');
-            els.toggleVideoLabel.textContent = hidden ? 'Mở Video' : 'Thu gọn Video';
-        });
+        // Boot initial UI & Auth
+        renderCaroBoard();
+        renderChessBoard();
+        drawLuckyWheel(0);
+        initUnifiedSpectrumVisualizer();
+        initAuth();
     </script>
 </body>
 </html>
